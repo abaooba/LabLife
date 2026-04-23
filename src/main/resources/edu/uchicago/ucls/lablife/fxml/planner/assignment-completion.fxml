@@ -9,9 +9,15 @@
       spacing="16"
       style="-fx-background-color: white; -fx-padding: 24;">
 
-    <!-- Header -->
-    <Label text="Homework To-Do List"
-           style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+    <!-- Header row with back button -->
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <Button text="← Calendar" onAction="#onBack"
+                style="-fx-background-color: transparent; -fx-text-fill: #800000;
+                       -fx-font-weight: bold; -fx-font-size: 13; -fx-cursor: hand;
+                       -fx-underline: true; -fx-padding: 0;"/>
+        <Label text="Homework To-Do List"
+               style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+    </HBox>
 
     <!-- Input row -->
     <HBox spacing="8" alignment="CENTER_LEFT">

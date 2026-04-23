@@ -1,5 +1,8 @@
 package edu.uchicago.ucls.lablife.controllers;
 
+import com.google.gson.reflect.TypeToken;
+import edu.uchicago.ucls.lablife.controllers.planner.AssignmentCompletionController;
+import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -13,11 +16,15 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.net.URL;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 public class PlannerController implements Initializable {
 
@@ -45,8 +52,9 @@ public class PlannerController implements Initializable {
         lblMonthYear.setText(currentMonth.format(MONTH_FMT));
         calendarGrid.getChildren().clear();
 
-        // DayOfWeek.getValue() → Mon=1 … Sun=7; we want Sun=0
-        int startCol = currentMonth.atDay(1).getDayOfWeek().getValue() % 7;
+        List<HomeworkRecord> homework = loadHomework();
+
+        int startCol    = currentMonth.atDay(1).getDayOfWeek().getValue() % 7;
         int daysInMonth = currentMonth.lengthOfMonth();
 
         int day = 1;
@@ -55,7 +63,7 @@ public class PlannerController implements Initializable {
                 int cellIndex = row * 7 + col;
                 boolean isActive = cellIndex >= startCol && day <= daysInMonth;
 
-                VBox cell = buildCell(isActive ? currentMonth.atDay(day) : null);
+                VBox cell = buildCell(isActive ? currentMonth.atDay(day) : null, homework);
                 calendarGrid.add(cell, col, row);
 
                 if (isActive) day++;
@@ -63,12 +71,12 @@ public class PlannerController implements Initializable {
         }
     }
 
-    private VBox buildCell(LocalDate date) {
+    private VBox buildCell(LocalDate date, List<HomeworkRecord> homework) {
         VBox cell = new VBox(4);
         cell.setPadding(new Insets(6));
         cell.setAlignment(Pos.TOP_LEFT);
 
-        boolean isToday = date != null && date.equals(today);
+        boolean isToday        = date != null && date.equals(today);
         boolean isCurrentMonth = date != null;
 
         String bg = isCurrentMonth ? "white" : "#fafafa";
@@ -79,7 +87,6 @@ public class PlannerController implements Initializable {
             Label dayNum = new Label(String.valueOf(date.getDayOfMonth()));
 
             if (isToday) {
-                dayNum.setText(String.valueOf(date.getDayOfMonth()));
                 dayNum.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12;");
                 StackPane badge = new StackPane(dayNum);
                 badge.setStyle("-fx-background-color: #800000;"
@@ -92,12 +99,50 @@ public class PlannerController implements Initializable {
                 cell.getChildren().add(dayNum);
             }
 
-            // placeholder region where future assignment chips will live
+            // Homework chips for this date
             VBox entryArea = new VBox(2);
+            String isoDate = date.toString();
+            List<HomeworkRecord> dayItems = homework.stream()
+                    .filter(r -> isoDate.equals(r.dueDate))
+                    .collect(Collectors.toList());
+
+            int shown = 0;
+            for (HomeworkRecord r : dayItems) {
+                if (shown >= 2) {
+                    Label more = new Label("+" + (dayItems.size() - shown) + " more");
+                    more.setStyle("-fx-font-size: 9; -fx-text-fill: #888888; -fx-padding: 1 2;");
+                    entryArea.getChildren().add(more);
+                    break;
+                }
+                String raw  = (r.subject != null && !r.subject.isBlank()) ? r.subject : r.task;
+                String text = raw.length() > 13 ? raw.substring(0, 12) + "…" : raw;
+                String color = r.done ? "#aaaaaa" : "#800000";
+                Label chip = new Label(text);
+                chip.setMaxWidth(Double.MAX_VALUE);
+                chip.setStyle("-fx-background-color: " + color + "; -fx-text-fill: white;"
+                        + "-fx-font-size: 9; -fx-padding: 1 4; -fx-background-radius: 3;");
+                entryArea.getChildren().add(chip);
+                shown++;
+            }
+
             cell.getChildren().add(entryArea);
         }
 
         return cell;
+    }
+
+    // ── Homework data ─────────────────────────────────────────────────────────
+
+    private List<HomeworkRecord> loadHomework() {
+        if (!Files.exists(AssignmentCompletionController.SAVE_FILE)) return List.of();
+        try {
+            String json = Files.readString(AssignmentCompletionController.SAVE_FILE);
+            Type type = new TypeToken<List<HomeworkRecord>>(){}.getType();
+            List<HomeworkRecord> records = AssignmentCompletionController.GSON.fromJson(json, type);
+            return records != null ? records : List.of();
+        } catch (IOException e) {
+            return List.of();
+        }
     }
 
     // ── Navigation handlers ──────────────────────────────────────────────────
@@ -132,8 +177,18 @@ public class PlannerController implements Initializable {
             calendarCenter = rootPane.getCenter();
         }
         try {
-            URL fxml = getClass().getResource("/edu/uchicago/ucls/lablife/fxml/" + fxmlName);
-            Node view = FXMLLoader.load(fxml);
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/edu/uchicago/ucls/lablife/fxml/" + fxmlName));
+            Node view = loader.load();
+
+            Object ctrl = loader.getController();
+            if (ctrl instanceof AssignmentCompletionController) {
+                ((AssignmentCompletionController) ctrl).setOnBack(() -> {
+                    renderCalendar(); // refresh chips before showing calendar
+                    rootPane.setCenter(calendarCenter);
+                });
+            }
+
             rootPane.setCenter(view);
         } catch (IOException e) {
             e.printStackTrace();

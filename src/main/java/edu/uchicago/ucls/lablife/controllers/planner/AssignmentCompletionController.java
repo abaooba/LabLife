@@ -34,9 +34,10 @@ public class AssignmentCompletionController implements Initializable {
     @FXML private TableColumn<HomeworkItem, String>  colDue;
 
     private final ObservableList<HomeworkItem> items = FXCollections.observableArrayList();
+    private Runnable onBack;
 
-    private static final Gson GSON      = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path SAVE_FILE = Paths.get(System.getProperty("user.home"), ".lablife", "homework.json");
+    public static final Gson GSON      = new GsonBuilder().setPrettyPrinting().create();
+    public static final Path SAVE_FILE = Paths.get(System.getProperty("user.home"), ".lablife", "homework.json");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -75,6 +76,15 @@ public class AssignmentCompletionController implements Initializable {
 
         tableView.setItems(items);
         loadFromDisk();
+    }
+
+    public void setOnBack(Runnable callback) {
+        this.onBack = callback;
+    }
+
+    @FXML
+    private void onBack() {
+        if (onBack != null) onBack.run();
     }
 
     @FXML
@@ -122,25 +132,22 @@ public class AssignmentCompletionController implements Initializable {
 
     // ── Data model ────────────────────────────────────────────────────────────
 
-    static class HomeworkRecord {
-        boolean done;
-        String  subject;
-        String  task;
-        String  dueDateDisplay;
-    }
-
     public static class HomeworkItem {
-        private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("MMM d, yyyy");
+        private static final DateTimeFormatter DISPLAY_FMT = DateTimeFormatter.ofPattern("MMM d, yyyy");
 
         private final BooleanProperty done           = new SimpleBooleanProperty(false);
         private final StringProperty  subject        = new SimpleStringProperty("");
         private final StringProperty  task           = new SimpleStringProperty("");
         private final StringProperty  dueDateDisplay = new SimpleStringProperty("—");
+        private String isoDate; // stored for calendar matching
 
         public HomeworkItem(String subject, String task, LocalDate dueDate) {
             this.subject.set(subject);
             this.task.set(task);
-            this.dueDateDisplay.set(dueDate != null ? dueDate.format(FMT) : "—");
+            if (dueDate != null) {
+                this.isoDate = dueDate.toString();
+                this.dueDateDisplay.set(dueDate.format(DISPLAY_FMT));
+            }
         }
 
         static HomeworkItem fromRecord(HomeworkRecord r) {
@@ -148,6 +155,7 @@ public class AssignmentCompletionController implements Initializable {
             item.done.set(r.done);
             item.subject.set(r.subject != null ? r.subject : "");
             item.task.set(r.task != null ? r.task : "");
+            item.isoDate = r.dueDate;
             item.dueDateDisplay.set(r.dueDateDisplay != null ? r.dueDateDisplay : "—");
             return item;
         }
@@ -157,6 +165,7 @@ public class AssignmentCompletionController implements Initializable {
             r.done           = done.get();
             r.subject        = subject.get();
             r.task           = task.get();
+            r.dueDate        = isoDate;
             r.dueDateDisplay = dueDateDisplay.get();
             return r;
         }
