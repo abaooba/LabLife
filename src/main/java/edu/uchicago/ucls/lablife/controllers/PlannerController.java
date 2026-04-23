@@ -1,0 +1,128 @@
+package edu.uchicago.ucls.lablife.controllers;
+
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+import java.net.URL;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.ResourceBundle;
+
+public class PlannerController implements Initializable {
+
+    @FXML private Label     lblMonthYear;
+    @FXML private GridPane  calendarGrid;
+
+    private YearMonth currentMonth;
+    private LocalDate today;
+
+    private static final DateTimeFormatter MONTH_FMT =
+            DateTimeFormatter.ofPattern("MMMM yyyy");
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        today        = LocalDate.now();
+        currentMonth = YearMonth.now();
+        renderCalendar();
+    }
+
+    // ── Rendering ────────────────────────────────────────────────────────────
+
+    private void renderCalendar() {
+        lblMonthYear.setText(currentMonth.format(MONTH_FMT));
+        calendarGrid.getChildren().clear();
+
+        // DayOfWeek.getValue() → Mon=1 … Sun=7; we want Sun=0
+        int startCol = currentMonth.atDay(1).getDayOfWeek().getValue() % 7;
+        int daysInMonth = currentMonth.lengthOfMonth();
+
+        int day = 1;
+        for (int row = 0; row < 6; row++) {
+            for (int col = 0; col < 7; col++) {
+                int cellIndex = row * 7 + col;
+                boolean isActive = cellIndex >= startCol && day <= daysInMonth;
+
+                VBox cell = buildCell(isActive ? currentMonth.atDay(day) : null);
+                calendarGrid.add(cell, col, row);
+
+                if (isActive) day++;
+            }
+        }
+    }
+
+    private VBox buildCell(LocalDate date) {
+        VBox cell = new VBox(4);
+        cell.setPadding(new Insets(6));
+        cell.setAlignment(Pos.TOP_LEFT);
+
+        boolean isToday = date != null && date.equals(today);
+        boolean isCurrentMonth = date != null;
+
+        String bg = isCurrentMonth ? "white" : "#fafafa";
+        cell.setStyle("-fx-background-color: " + bg + ";"
+                + "-fx-border-color: #e8e8e8; -fx-border-width: 0.5;");
+
+        if (date != null) {
+            Label dayNum = new Label(String.valueOf(date.getDayOfMonth()));
+
+            if (isToday) {
+                dayNum.setText(String.valueOf(date.getDayOfMonth()));
+                dayNum.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12;");
+                StackPane badge = new StackPane(dayNum);
+                badge.setStyle("-fx-background-color: #800000;"
+                        + "-fx-background-radius: 50%;"
+                        + "-fx-min-width: 24; -fx-min-height: 24;"
+                        + "-fx-max-width: 24; -fx-max-height: 24;");
+                cell.getChildren().add(badge);
+            } else {
+                dayNum.setStyle("-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;");
+                cell.getChildren().add(dayNum);
+            }
+
+            // placeholder region where future assignment chips will live
+            VBox entryArea = new VBox(2);
+            cell.getChildren().add(entryArea);
+        }
+
+        return cell;
+    }
+
+    // ── Navigation handlers ──────────────────────────────────────────────────
+
+    @FXML private void onPrevMonth() {
+        currentMonth = currentMonth.minusMonths(1);
+        renderCalendar();
+    }
+
+    @FXML private void onNextMonth() {
+        currentMonth = currentMonth.plusMonths(1);
+        renderCalendar();
+    }
+
+    @FXML private void onToday() {
+        currentMonth = YearMonth.now();
+        renderCalendar();
+    }
+
+    // ── Feature sidebar stubs ────────────────────────────────────────────────
+
+    @FXML private void onHomeworkEntry()        { openFeature("Homework Entry"); }
+    @FXML private void onAssignmentCompletion() { openFeature("Completion Tracker"); }
+    @FXML private void onAssessmentCalendar()   { openFeature("Assessment Calendar"); }
+    @FXML private void onDueDateReminders()     { openFeature("Due Date Reminders"); }
+    @FXML private void onColorPlanner()         { openFeature("Color-Coded Planner"); }
+    @FXML private void onRecurringSchedule()    { openFeature("Recurring Schedule"); }
+    @FXML private void onAssignmentNotes()      { openFeature("Assignment Notes"); }
+
+    private void openFeature(String name) {
+        // TODO: load the corresponding sub-view FXML into a panel or dialog
+        System.out.println("[LabLife] Opening feature: " + name);
+    }
+}
