@@ -1,14 +1,18 @@
 package edu.uchicago.ucls.lablife.controllers;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -17,11 +21,13 @@ import java.util.ResourceBundle;
 
 public class PlannerController implements Initializable {
 
-    @FXML private Label     lblMonthYear;
-    @FXML private GridPane  calendarGrid;
+    @FXML private BorderPane rootPane;
+    @FXML private Label      lblMonthYear;
+    @FXML private GridPane   calendarGrid;
 
     private YearMonth currentMonth;
     private LocalDate today;
+    private Node      calendarCenter;
 
     private static final DateTimeFormatter MONTH_FMT =
             DateTimeFormatter.ofPattern("MMMM yyyy");
@@ -111,18 +117,26 @@ public class PlannerController implements Initializable {
         renderCalendar();
     }
 
-    // ── Feature sidebar stubs ────────────────────────────────────────────────
+    // ── Feature sidebar handlers ─────────────────────────────────────────────
 
-    @FXML private void onHomeworkEntry()        { openFeature("Homework Entry"); }
-    @FXML private void onAssignmentCompletion() { openFeature("Completion Tracker"); }
-    @FXML private void onAssessmentCalendar()   { openFeature("Assessment Calendar"); }
-    @FXML private void onDueDateReminders()     { openFeature("Due Date Reminders"); }
-    @FXML private void onColorPlanner()         { openFeature("Color-Coded Planner"); }
-    @FXML private void onRecurringSchedule()    { openFeature("Recurring Schedule"); }
-    @FXML private void onAssignmentNotes()      { openFeature("Assignment Notes"); }
+    @FXML private void onHomeworkEntry()        { System.out.println("[LabLife] Opening feature: Homework Entry"); }
+    @FXML private void onAssignmentCompletion() { loadFeatureView("planner/assignment-completion.fxml"); }
+    @FXML private void onAssessmentCalendar()   { System.out.println("[LabLife] Opening feature: Assessment Calendar"); }
+    @FXML private void onDueDateReminders()     { System.out.println("[LabLife] Opening feature: Due Date Reminders"); }
+    @FXML private void onColorPlanner()         { System.out.println("[LabLife] Opening feature: Color-Coded Planner"); }
+    @FXML private void onRecurringSchedule()    { System.out.println("[LabLife] Opening feature: Recurring Schedule"); }
+    @FXML private void onAssignmentNotes()      { System.out.println("[LabLife] Opening feature: Assignment Notes"); }
 
-    private void openFeature(String name) {
-        // TODO: load the corresponding sub-view FXML into a panel or dialog
-        System.out.println("[LabLife] Opening feature: " + name);
+    private void loadFeatureView(String fxmlName) {
+        if (calendarCenter == null) {
+            calendarCenter = rootPane.getCenter();
+        }
+        try {
+            URL fxml = getClass().getResource("/edu/uchicago/ucls/lablife/fxml/" + fxmlName);
+            Node view = FXMLLoader.load(fxml);
+            rootPane.setCenter(view);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }
