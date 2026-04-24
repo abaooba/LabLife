@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController"
+            style="-fx-background-color: #f4f4f4;"
+            prefWidth="480" prefHeight="540">
+
+    <!-- ── Header ── -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 14 20;">
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+            <Label text="/ New Assignment"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+        </HBox>
+    </top>
+
+    <!-- ── Form body ── -->
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: transparent; -fx-background: #f4f4f4;
+                           -fx-border-color: transparent;">
+            <VBox spacing="16" style="-fx-padding: 24; -fx-background-color: #f4f4f4;">
+
+                <!-- Assignment Title -->
+                <VBox spacing="5">
+                    <Label text="Assignment Title"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                    <TextField fx:id="txtTitle" promptText="e.g.  Chapter 5 Reading"
+                               style="-fx-background-color: white;
+                                      -fx-border-color: #d0d0d0; -fx-border-radius: 4;
+                                      -fx-background-radius: 4; -fx-padding: 8 10;
+                                      -fx-font-size: 13;"/>
+                </VBox>
+
+                <!-- Type + Subject -->
+                <HBox spacing="14">
+                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                        <Label text="Type"
+                               style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                        <ComboBox fx:id="cmbType" maxWidth="Infinity"
+                                  style="-fx-background-color: white; -fx-border-color: #d0d0d0;
+                                         -fx-border-radius: 4; -fx-background-radius: 4;"/>
+                    </VBox>
+                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                        <Label text="Subject / Class"
+                               style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                        <TextField fx:id="txtSubject" promptText="e.g.  Biology" maxWidth="Infinity"
+                                   style="-fx-background-color: white;
+                                          -fx-border-color: #d0d0d0; -fx-border-radius: 4;
+                                          -fx-background-radius: 4; -fx-padding: 8 10;
+                                          -fx-font-size: 13;"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Start Date + Due Date -->
+                <HBox spacing="14">
+                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                        <Label text="Start Date"
+                               style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                        <DatePicker fx:id="dpStart" maxWidth="Infinity"
+                                    promptText="Pick a start date"/>
+                    </VBox>
+                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                        <Label text="Due Date"
+                               style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                        <DatePicker fx:id="dpDue" maxWidth="Infinity"
+                                    promptText="Pick a due date"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Description -->
+                <VBox spacing="5">
+                    <Label text="Description / Notes"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                    <TextArea fx:id="txtDescription"
+                              promptText="Add details, notes, or reminders..."
+                              prefRowCount="5" wrapText="true"
+                              style="-fx-background-color: white;
+                                     -fx-border-color: #d0d0d0; -fx-border-radius: 4;
+                                     -fx-background-radius: 4; -fx-padding: 8 10;
+                                     -fx-font-size: 13;"/>
+                </VBox>
+
+                <!-- Action buttons -->
+                <HBox spacing="10" alignment="CENTER_RIGHT" style="-fx-padding: 4 0 0 0;">
+                    <Button text="Cancel" onAction="#onCancel"
+                            style="-fx-background-color: #e0e0e0; -fx-text-fill: #444444;
+                                   -fx-padding: 8 22; -fx-background-radius: 4;
+                                   -fx-cursor: hand; -fx-font-size: 13;"/>
+                    <Button text="Save Assignment" onAction="#onSave"
+                            style="-fx-background-color: #800000; -fx-text-fill: white;
+                                   -fx-padding: 8 22; -fx-background-radius: 4;
+                                   -fx-cursor: hand; -fx-font-size: 13; -fx-font-weight: bold;"/>
+                </HBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>
