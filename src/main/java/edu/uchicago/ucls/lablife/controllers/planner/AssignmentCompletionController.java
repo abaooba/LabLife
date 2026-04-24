@@ -3,6 +3,7 @@ package edu.uchicago.ucls.lablife.controllers.planner;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import javafx.application.Platform;
 import javafx.beans.property.*;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
@@ -79,6 +80,19 @@ public class AssignmentCompletionController implements Initializable {
         loadFromDisk();
     }
 
+    private void attachCompletionHandler(HomeworkItem item) {
+        item.doneProperty().addListener((obs, wasDone, isDone) -> {
+            if (Boolean.TRUE.equals(isDone)) {
+                Platform.runLater(() -> {
+                    items.remove(item);
+                    saveToDisk();
+                });
+            } else {
+                saveToDisk();
+            }
+        });
+    }
+
     public void setOnBack(Runnable callback) {
         this.onBack = callback;
     }
@@ -94,7 +108,7 @@ public class AssignmentCompletionController implements Initializable {
         if (task.isEmpty()) return;
         HomeworkItem item = new HomeworkItem(tfSubject.getText().trim(), task, dpDueDate.getValue());
         item.id = UUID.randomUUID().toString();
-        item.doneProperty().addListener((obs, o, n) -> saveToDisk());
+        attachCompletionHandler(item);
         items.add(item);
         tfSubject.clear();
         tfTask.clear();
@@ -122,11 +136,17 @@ public class AssignmentCompletionController implements Initializable {
             Type type = new TypeToken<List<HomeworkRecord>>(){}.getType();
             List<HomeworkRecord> records = GSON.fromJson(json, type);
             if (records == null) return;
+            boolean removedCompleted = false;
             for (HomeworkRecord r : records) {
+                if (r.done) {
+                    removedCompleted = true;
+                    continue;
+                }
                 HomeworkItem item = HomeworkItem.fromRecord(r);
-                item.doneProperty().addListener((obs, o, n) -> saveToDisk());
+                attachCompletionHandler(item);
                 items.add(item);
             }
+            if (removedCompleted) saveToDisk();
         } catch (IOException e) {
             e.printStackTrace();
         }
