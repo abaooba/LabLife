@@ -21,6 +21,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.UUID;
 
 public class AssignmentCompletionController implements Initializable {
 
@@ -92,6 +93,7 @@ public class AssignmentCompletionController implements Initializable {
         String task = tfTask.getText().trim();
         if (task.isEmpty()) return;
         HomeworkItem item = new HomeworkItem(tfSubject.getText().trim(), task, dpDueDate.getValue());
+        item.id = UUID.randomUUID().toString();
         item.doneProperty().addListener((obs, o, n) -> saveToDisk());
         items.add(item);
         tfSubject.clear();
@@ -139,7 +141,11 @@ public class AssignmentCompletionController implements Initializable {
         private final StringProperty  subject        = new SimpleStringProperty("");
         private final StringProperty  task           = new SimpleStringProperty("");
         private final StringProperty  dueDateDisplay = new SimpleStringProperty("—");
-        private String isoDate; // stored for calendar matching
+        private String isoDate;
+        private String color;
+        private String type;
+        private String description;
+        String id;
 
         public HomeworkItem(String subject, String task, LocalDate dueDate) {
             this.subject.set(subject);
@@ -152,21 +158,29 @@ public class AssignmentCompletionController implements Initializable {
 
         static HomeworkItem fromRecord(HomeworkRecord r) {
             HomeworkItem item = new HomeworkItem("", "", null);
+            item.id          = r.id;
             item.done.set(r.done);
             item.subject.set(r.subject != null ? r.subject : "");
             item.task.set(r.task != null ? r.task : "");
-            item.isoDate = r.dueDate;
+            item.isoDate     = r.dueDate;
             item.dueDateDisplay.set(r.dueDateDisplay != null ? r.dueDateDisplay : "—");
+            item.color       = r.color;
+            item.type        = r.type;
+            item.description = r.description;
             return item;
         }
 
         HomeworkRecord toRecord() {
             HomeworkRecord r = new HomeworkRecord();
+            r.id             = id;
             r.done           = done.get();
             r.subject        = subject.get();
             r.task           = task.get();
             r.dueDate        = isoDate;
             r.dueDateDisplay = dueDateDisplay.get();
+            r.color          = color;
+            r.type           = type;
+            r.description    = description;
             return r;
         }
 

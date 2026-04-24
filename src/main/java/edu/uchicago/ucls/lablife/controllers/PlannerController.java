@@ -3,6 +3,7 @@ package edu.uchicago.ucls.lablife.controllers;
 import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentCompletionController;
+import edu.uchicago.ucls.lablife.controllers.planner.AssignmentEditController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.model.Assignment;
@@ -14,9 +15,14 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.RowConstraints;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -29,37 +35,95 @@ import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class PlannerController implements Initializable {
 
+    private enum ViewMode { WEEK, MONTH, DAY }
+
     @FXML private BorderPane rootPane;
     @FXML private Label      lblMonthYear;
     @FXML private GridPane   calendarGrid;
+    @FXML private GridPane   dayOfWeekHeader;
+    @FXML private Button     btnViewToggle;
 
     private YearMonth currentMonth;
+    private LocalDate currentWeekStart;
+    private LocalDate currentDay;
     private LocalDate today;
     private Node      calendarCenter;
+    private ViewMode  viewMode = ViewMode.WEEK;
 
     private static final DateTimeFormatter MONTH_FMT =
             DateTimeFormatter.ofPattern("MMMM yyyy");
+    private static final DateTimeFormatter RANGE_DAY_FMT =
+            DateTimeFormatter.ofPattern("MMM d");
+    private static final DateTimeFormatter RANGE_YEAR_FMT =
+            DateTimeFormatter.ofPattern("yyyy");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        today        = LocalDate.now();
-        currentMonth = YearMonth.now();
+        today            = LocalDate.now();
+        currentMonth     = YearMonth.now();
+        currentWeekStart = weekStartFor(today);
+        currentDay       = today;
         renderCalendar();
+    }
+
+    private LocalDate weekStartFor(LocalDate date) {
+        // Weeks start on Sunday (matches the day-of-week header row).
+        int dow = date.getDayOfWeek().getValue() % 7; // SUN=0, MON=1 … SAT=6
+        return date.minusDays(dow);
     }
 
     // ── Rendering ─────────────────────────────────────────────────────────────
 
     private void renderCalendar() {
-        lblMonthYear.setText(currentMonth.format(MONTH_FMT));
         calendarGrid.getChildren().clear();
+        calendarGrid.getRowConstraints().clear();
+
+        boolean showDow = (viewMode != ViewMode.DAY);
+        dayOfWeekHeader.setVisible(showDow);
+        dayOfWeekHeader.setManaged(showDow);
 
         List<HomeworkRecord> homework = loadHomework();
+
+        switch (viewMode) {
+            case WEEK  -> renderWeek(homework);
+            case MONTH -> renderMonth(homework);
+            case DAY   -> renderDay(homework);
+        }
+    }
+
+    private void renderWeek(List<HomeworkRecord> homework) {
+        LocalDate start = currentWeekStart;
+        LocalDate end   = start.plusDays(6);
+        lblMonthYear.setText(formatRange(start, end));
+
+        RowConstraints rc = new RowConstraints();
+        rc.setVgrow(Priority.ALWAYS);
+        rc.setMinHeight(300);
+        calendarGrid.getRowConstraints().add(rc);
+
+        for (int col = 0; col < 7; col++) {
+            VBox cell = buildCell(start.plusDays(col), homework, /*maxChips=*/ 8, /*chipFontSize=*/ 11);
+            calendarGrid.add(cell, col, 0);
+        }
+    }
+
+    private void renderMonth(List<HomeworkRecord> homework) {
+        lblMonthYear.setText(currentMonth.format(MONTH_FMT));
+
+        for (int i = 0; i < 6; i++) {
+            RowConstraints rc = new RowConstraints();
+            rc.setVgrow(Priority.ALWAYS);
+            rc.setMinHeight(90);
+            calendarGrid.getRowConstraints().add(rc);
+        }
 
         int startCol    = currentMonth.atDay(1).getDayOfWeek().getValue() % 7;
         int daysInMonth = currentMonth.lengthOfMonth();
@@ -70,68 +134,172 @@ public class PlannerController implements Initializable {
                 int cellIndex = row * 7 + col;
                 boolean isActive = cellIndex >= startCol && day <= daysInMonth;
 
-                VBox cell = buildCell(isActive ? currentMonth.atDay(day) : null, homework);
+                VBox cell = buildCell(isActive ? currentMonth.atDay(day) : null, homework, 2, 9);
                 calendarGrid.add(cell, col, row);
                 if (isActive) day++;
             }
         }
     }
 
-    private VBox buildCell(LocalDate date, List<HomeworkRecord> homework) {
+    private void renderDay(List<HomeworkRecord> homework) {
+        lblMonthYear.setText(currentDay.format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy")));
+
+        RowConstraints rc = new RowConstraints();
+        rc.setVgrow(Priority.ALWAYS);
+        calendarGrid.getRowConstraints().add(rc);
+
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(24));
+        content.setStyle("-fx-background-color: white;");
+
+        Label dayName = new Label(currentDay.format(DateTimeFormatter.ofPattern("EEEE")));
+        dayName.setStyle("-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        Label dateLine = new Label(currentDay.format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
+        dateLine.setStyle("-fx-font-size: 15; -fx-text-fill: #666666;");
+        content.getChildren().addAll(dayName, dateLine);
+
+        String isoDate = currentDay.toString();
+        List<HomeworkRecord> dayItems = homework.stream()
+                .filter(r -> isoDate.equals(r.dueDate))
+                .collect(Collectors.toList());
+
+        if (dayItems.isEmpty()) {
+            Label empty = new Label("No assignments due this day.");
+            empty.setStyle("-fx-font-size: 14; -fx-text-fill: #999999; -fx-padding: 20 0 0 0;");
+            content.getChildren().add(empty);
+        } else {
+            for (HomeworkRecord r : dayItems) {
+                content.getChildren().add(buildDayCard(r));
+            }
+        }
+
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setStyle("-fx-background-color: white; -fx-background: white; -fx-border-color: transparent;");
+
+        calendarGrid.add(scroll, 0, 0);
+        GridPane.setColumnSpan(scroll, 7);
+    }
+
+    private VBox buildDayCard(HomeworkRecord r) {
+        String color = (r.color != null && !r.color.isBlank()) ? r.color : "#800000";
+
+        VBox card = new VBox(5);
+        card.setPadding(new Insets(12, 16, 12, 16));
+        card.setStyle("-fx-background-color: white;"
+                + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
+                + "-fx-border-width: 1 1 1 4;"
+                + "-fx-background-radius: 3;"
+                + "-fx-cursor: hand;");
+
+        Label title = new Label(r.task != null ? r.task : "Untitled");
+        String titleStyle = "-fx-font-size: 15; -fx-font-weight: bold; -fx-wrap-text: true;";
+        title.setStyle(titleStyle + (r.done ? "-fx-text-fill: #999999; -fx-strikethrough: true;"
+                                            : "-fx-text-fill: #222222;"));
+        card.getChildren().add(title);
+
+        StringBuilder meta = new StringBuilder();
+        if (r.type    != null && !r.type.isBlank())    meta.append(r.type);
+        if (r.subject != null && !r.subject.isBlank()) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append(r.subject);
+        }
+        if (!meta.isEmpty()) {
+            Label metaLbl = new Label(meta.toString());
+            metaLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #666666;");
+            card.getChildren().add(metaLbl);
+        }
+
+        if (r.description != null && !r.description.isBlank()) {
+            Label desc = new Label(r.description);
+            desc.setStyle("-fx-font-size: 12; -fx-text-fill: #555555; -fx-wrap-text: true;"
+                    + "-fx-padding: 4 0 0 0;");
+            card.getChildren().add(desc);
+        }
+
+        card.setOnMouseClicked(e -> showAssignmentDetail(r));
+        return card;
+    }
+
+    private void enterDayView(LocalDate date) {
+        viewMode  = ViewMode.DAY;
+        currentDay = date;
+        btnViewToggle.setText("Week");
+        renderCalendar();
+    }
+
+    private String formatRange(LocalDate start, LocalDate end) {
+        String s = start.format(RANGE_DAY_FMT);
+        String e = end.format(RANGE_DAY_FMT);
+        String year = end.format(RANGE_YEAR_FMT);
+        return s + " – " + e + ", " + year;
+    }
+
+    private VBox buildCell(LocalDate date, List<HomeworkRecord> homework, int maxChips, int chipFontSize) {
         VBox cell = new VBox(4);
         cell.setPadding(new Insets(6));
         cell.setAlignment(Pos.TOP_LEFT);
 
-        boolean isToday        = date != null && date.equals(today);
-        boolean isCurrentMonth = date != null;
+        boolean isToday = date != null && date.equals(today);
 
-        String bg = isCurrentMonth ? "white" : "#fafafa";
+        String bg = (date != null) ? "white" : "#fafafa";
         cell.setStyle("-fx-background-color: " + bg + ";"
-                + "-fx-border-color: #e8e8e8; -fx-border-width: 0.5;");
+                + "-fx-border-color: #e8e8e8; -fx-border-width: 0.5;"
+                + (date != null ? "-fx-cursor: hand;" : ""));
 
-        if (date != null) {
-            Label dayNum = new Label(String.valueOf(date.getDayOfMonth()));
+        if (date == null) return cell;
 
-            if (isToday) {
-                dayNum.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12;");
-                StackPane badge = new StackPane(dayNum);
-                badge.setStyle("-fx-background-color: #800000; -fx-background-radius: 50%;"
-                        + "-fx-min-width: 24; -fx-min-height: 24;"
-                        + "-fx-max-width: 24; -fx-max-height: 24;");
-                cell.getChildren().add(badge);
-            } else {
-                dayNum.setStyle("-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;");
-                cell.getChildren().add(dayNum);
-            }
+        final LocalDate cellDate = date;
+        cell.setOnMouseClicked(e -> enterDayView(cellDate));
 
-            VBox entryArea = new VBox(2);
-            String isoDate = date.toString();
-            List<HomeworkRecord> dayItems = homework.stream()
-                    .filter(r -> isoDate.equals(r.dueDate))
-                    .collect(Collectors.toList());
-
-            int shown = 0;
-            for (HomeworkRecord r : dayItems) {
-                if (shown >= 2) {
-                    Label more = new Label("+" + (dayItems.size() - shown) + " more");
-                    more.setStyle("-fx-font-size: 9; -fx-text-fill: #888888; -fx-padding: 1 2;");
-                    entryArea.getChildren().add(more);
-                    break;
-                }
-                String raw  = (r.subject != null && !r.subject.isBlank()) ? r.subject : r.task;
-                String text = raw.length() > 13 ? raw.substring(0, 12) + "…" : raw;
-                String color = r.done ? "#aaaaaa" : "#800000";
-                Label chip = new Label(text);
-                chip.setMaxWidth(Double.MAX_VALUE);
-                chip.setStyle("-fx-background-color: " + color + "; -fx-text-fill: white;"
-                        + "-fx-font-size: 9; -fx-padding: 1 4; -fx-background-radius: 3;");
-                entryArea.getChildren().add(chip);
-                shown++;
-            }
-
-            cell.getChildren().add(entryArea);
+        Label dayNum = new Label(String.valueOf(date.getDayOfMonth()));
+        if (isToday) {
+            dayNum.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12;");
+            StackPane badge = new StackPane(dayNum);
+            badge.setStyle("-fx-background-color: #800000; -fx-background-radius: 50%;"
+                    + "-fx-min-width: 24; -fx-min-height: 24;"
+                    + "-fx-max-width: 24; -fx-max-height: 24;");
+            cell.getChildren().add(badge);
+        } else {
+            dayNum.setStyle("-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;");
+            cell.getChildren().add(dayNum);
         }
 
+        VBox entryArea = new VBox(2);
+        String isoDate = date.toString();
+        List<HomeworkRecord> dayItems = homework.stream()
+                .filter(r -> isoDate.equals(r.dueDate))
+                .collect(Collectors.toList());
+
+        int shown = 0;
+        for (HomeworkRecord r : dayItems) {
+            if (shown >= maxChips) {
+                Label more = new Label("+" + (dayItems.size() - shown) + " more");
+                more.setStyle("-fx-font-size: " + chipFontSize + "; -fx-text-fill: #888888; -fx-padding: 1 2;");
+                entryArea.getChildren().add(more);
+                break;
+            }
+            int maxLen = (chipFontSize >= 11) ? 22 : 13;
+            String raw  = (r.subject != null && !r.subject.isBlank()) ? r.subject : r.task;
+            String text = raw.length() > maxLen ? raw.substring(0, maxLen - 1) + "…" : raw;
+            String chipColor;
+            if (r.done) chipColor = "#aaaaaa";
+            else if (r.color != null && !r.color.isBlank()) chipColor = r.color;
+            else chipColor = "#800000";
+            Label chip = new Label(text);
+            chip.setMaxWidth(Double.MAX_VALUE);
+            chip.setStyle("-fx-background-color: " + chipColor + "; -fx-text-fill: white;"
+                    + "-fx-font-size: " + chipFontSize + "; -fx-padding: 2 6; -fx-background-radius: 3;"
+                    + "-fx-cursor: hand;");
+            chip.setOnMouseClicked(e -> {
+                e.consume();
+                showAssignmentDetail(r);
+            });
+            entryArea.getChildren().add(chip);
+            shown++;
+        }
+
+        cell.getChildren().add(entryArea);
         return cell;
     }
 
@@ -143,42 +311,96 @@ public class PlannerController implements Initializable {
             String json = Files.readString(AssignmentCompletionController.SAVE_FILE);
             Type type = new TypeToken<List<HomeworkRecord>>(){}.getType();
             List<HomeworkRecord> records = AssignmentCompletionController.GSON.fromJson(json, type);
-            return records != null ? records : List.of();
+            if (records == null) return List.of();
+            boolean migrated = false;
+            for (HomeworkRecord r : records) {
+                if (r.id == null || r.id.isBlank()) {
+                    r.id = UUID.randomUUID().toString();
+                    migrated = true;
+                }
+            }
+            if (migrated) saveHomework(records);
+            return records;
         } catch (IOException e) {
             return List.of();
+        }
+    }
+
+    private void saveHomework(List<HomeworkRecord> records) {
+        try {
+            Files.createDirectories(AssignmentCompletionController.SAVE_FILE.getParent());
+            Files.writeString(AssignmentCompletionController.SAVE_FILE,
+                    AssignmentCompletionController.GSON.toJson(records));
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
     // ── Navigation handlers ───────────────────────────────────────────────────
 
     @FXML private void onPrevMonth() {
-        currentMonth = currentMonth.minusMonths(1);
+        if      (viewMode == ViewMode.DAY)   currentDay       = currentDay.minusDays(1);
+        else if (viewMode == ViewMode.WEEK)  currentWeekStart = currentWeekStart.minusWeeks(1);
+        else                                 currentMonth     = currentMonth.minusMonths(1);
         renderCalendar();
     }
 
     @FXML private void onNextMonth() {
-        currentMonth = currentMonth.plusMonths(1);
+        if      (viewMode == ViewMode.DAY)   currentDay       = currentDay.plusDays(1);
+        else if (viewMode == ViewMode.WEEK)  currentWeekStart = currentWeekStart.plusWeeks(1);
+        else                                 currentMonth     = currentMonth.plusMonths(1);
         renderCalendar();
     }
 
     @FXML private void onToday() {
-        currentMonth = YearMonth.now();
+        today            = LocalDate.now();
+        currentMonth     = YearMonth.now();
+        currentWeekStart = weekStartFor(today);
+        currentDay       = today;
+        renderCalendar();
+    }
+
+    @FXML private void onToggleView() {
+        if (viewMode == ViewMode.WEEK) {
+            viewMode     = ViewMode.MONTH;
+            currentMonth = YearMonth.from(currentWeekStart.plusDays(3));
+            btnViewToggle.setText("Week");
+        } else if (viewMode == ViewMode.MONTH) {
+            viewMode         = ViewMode.WEEK;
+            LocalDate anchor = currentMonth.equals(YearMonth.from(today))
+                    ? today : currentMonth.atDay(1);
+            currentWeekStart = weekStartFor(anchor);
+            btnViewToggle.setText("Month");
+        } else {
+            // DAY → Week containing that day
+            viewMode         = ViewMode.WEEK;
+            currentWeekStart = weekStartFor(currentDay);
+            btnViewToggle.setText("Month");
+        }
         renderCalendar();
     }
 
     // ── Feature sidebar handlers ──────────────────────────────────────────────
 
     @FXML private void onHomeworkEntry() {
+        openEntryDialog(null, "New Assignment — LabLife");
+    }
+
+    private void openEntryDialog(Assignment prefill, String title) {
         try {
             FXMLLoader loader = new FXMLLoader(
                 App.class.getResource("fxml/planner/homework-entry.fxml"));
             Parent root = loader.load();
 
             HomeworkEntryController ctrl = loader.getController();
-            ctrl.setOnSaveCallback((Assignment a) -> renderCalendar());
+            if (prefill != null) ctrl.loadAssignment(prefill);
+            ctrl.setOnSaveCallback((Assignment a) -> {
+                saveAssignment(a);
+                renderCalendar();
+            });
 
             Stage dialog = new Stage();
-            dialog.setTitle("New Assignment — LabLife");
+            dialog.setTitle(title);
             dialog.initModality(Modality.APPLICATION_MODAL);
             dialog.setScene(new Scene(root));
             dialog.setResizable(false);
@@ -186,6 +408,147 @@ public class PlannerController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    private void openEditDialog(HomeworkRecord hwRecord) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                App.class.getResource("fxml/planner/assignment-edit.fxml"));
+            Parent root = loader.load();
+
+            AssignmentEditController ctrl = loader.getController();
+            ctrl.loadAssignment(recordToAssignment(hwRecord));
+            ctrl.setOnSaveCallback((Assignment a) -> {
+                saveAssignment(a);
+                renderCalendar();
+            });
+
+            Stage dialog = new Stage();
+            dialog.setTitle("Edit Assignment — LabLife");
+            dialog.initModality(Modality.APPLICATION_MODAL);
+            dialog.setScene(new Scene(root));
+            dialog.setResizable(false);
+            dialog.showAndWait();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void saveAssignment(Assignment a) {
+        List<HomeworkRecord> records = new ArrayList<>(loadHomework());
+
+        // Find existing by id (edit) or append (new).
+        HomeworkRecord r = null;
+        if (a.id != null) {
+            for (HomeworkRecord existing : records) {
+                if (a.id.equals(existing.id)) { r = existing; break; }
+            }
+        }
+        boolean isNew = (r == null);
+        if (isNew) {
+            r = new HomeworkRecord();
+            r.id   = (a.id != null) ? a.id : UUID.randomUUID().toString();
+            r.done = false;
+            records.add(r);
+        }
+
+        r.subject     = a.subject;
+        r.task        = a.title;
+        r.type        = a.type;
+        r.description = a.description;
+        r.color       = a.color;
+        if (a.dueDate != null) {
+            r.dueDate        = a.dueDate.toString();
+            r.dueDateDisplay = a.dueDate.format(DateTimeFormatter.ofPattern("MMM d, yyyy"));
+        } else {
+            r.dueDate        = null;
+            r.dueDateDisplay = "—";
+        }
+
+        saveHomework(records);
+    }
+
+    private void showAssignmentDetail(HomeworkRecord r) {
+        String headerColor = (r.color != null && !r.color.isBlank()) ? r.color : "#800000";
+
+        HBox header = new HBox(10);
+        header.setStyle("-fx-background-color: " + headerColor + "; -fx-padding: 14 20;");
+        header.setAlignment(Pos.CENTER_LEFT);
+        Label lblApp = new Label("LabLife");
+        lblApp.setStyle("-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;");
+        Label lblSub = new Label("/ Assignment Details");
+        lblSub.setStyle("-fx-text-fill: rgba(255,255,255,0.7); -fx-font-size: 13;");
+        header.getChildren().addAll(lblApp, lblSub);
+
+        VBox content = new VBox(10);
+        content.setPadding(new Insets(24));
+        content.setStyle("-fx-background-color: #f4f4f4;");
+
+        Label lblTitle = new Label(r.task != null ? r.task : "Untitled");
+        lblTitle.setStyle("-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #222222; -fx-wrap-text: true;");
+        lblTitle.setMaxWidth(340);
+        content.getChildren().add(lblTitle);
+
+        if (r.type        != null && !r.type.isBlank())        content.getChildren().add(detailRow("Type",    r.type));
+        if (r.subject     != null && !r.subject.isBlank())     content.getChildren().add(detailRow("Subject", r.subject));
+        if (r.dueDateDisplay != null && !r.dueDateDisplay.equals("—")) content.getChildren().add(detailRow("Due",     r.dueDateDisplay));
+        content.getChildren().add(detailRow("Status", r.done ? "Completed" : "Pending"));
+        if (r.description != null && !r.description.isBlank()) content.getChildren().add(detailRow("Notes",   r.description));
+
+        Button editBtn = new Button("Edit");
+        editBtn.setStyle("-fx-background-color: #e0e0e0; -fx-text-fill: #444444;"
+                + "-fx-padding: 8 22; -fx-background-radius: 4; -fx-cursor: hand;"
+                + "-fx-font-size: 13;");
+        Button closeBtn = new Button("Close");
+        closeBtn.setStyle("-fx-background-color: " + headerColor + "; -fx-text-fill: white;"
+                + "-fx-padding: 8 22; -fx-background-radius: 4; -fx-cursor: hand;"
+                + "-fx-font-size: 13; -fx-font-weight: bold;");
+        HBox btnRow = new HBox(10, editBtn, closeBtn);
+        btnRow.setAlignment(Pos.CENTER_RIGHT);
+        btnRow.setPadding(new Insets(8, 0, 0, 0));
+        content.getChildren().add(btnRow);
+
+        BorderPane root = new BorderPane();
+        root.setTop(header);
+        root.setCenter(content);
+
+        Stage detail = new Stage();
+        detail.initModality(Modality.APPLICATION_MODAL);
+        detail.setTitle("Assignment Details — LabLife");
+        detail.setResizable(false);
+        detail.setScene(new Scene(root, 400, 320));
+        closeBtn.setOnAction(e -> detail.close());
+        editBtn.setOnAction(e -> {
+            detail.close();
+            openEditDialog(r);
+        });
+        detail.showAndWait();
+    }
+
+    private Assignment recordToAssignment(HomeworkRecord r) {
+        LocalDate due = (r.dueDate != null && !r.dueDate.isBlank())
+                ? LocalDate.parse(r.dueDate) : null;
+        return new Assignment(
+                r.id,
+                r.task,
+                r.type,
+                r.subject,
+                null,           // startDate isn't persisted on records
+                due,
+                r.description,
+                r.color
+        );
+    }
+
+    private HBox detailRow(String label, String value) {
+        Label lbl = new Label(label + ":");
+        lbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #555555; -fx-font-size: 12; -fx-min-width: 65;");
+        Label val = new Label(value);
+        val.setStyle("-fx-text-fill: #333333; -fx-font-size: 12; -fx-wrap-text: true;");
+        val.setMaxWidth(280);
+        HBox row = new HBox(8, lbl, val);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     @FXML private void onAssignmentCompletion() { loadFeatureView("planner/assignment-completion.fxml"); }

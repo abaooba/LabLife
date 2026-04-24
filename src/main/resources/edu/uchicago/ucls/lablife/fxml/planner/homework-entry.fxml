@@ -7,7 +7,7 @@
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController"
             style="-fx-background-color: #f4f4f4;"
-            prefWidth="480" prefHeight="540">
+            prefWidth="480" prefHeight="600">
 
     <!-- ── Header ── -->
     <top>
@@ -73,6 +73,13 @@
                                     promptText="Pick a due date"/>
                     </VBox>
                 </HBox>
+
+                <!-- Chip Color -->
+                <VBox spacing="5">
+                    <Label text="Chip Color"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                    <HBox fx:id="colorButtonBox" spacing="10" alignment="CENTER_LEFT"/>
+                </VBox>
 
                 <!-- Description -->
                 <VBox spacing="5">

@@ -87,10 +87,14 @@
                         style="-fx-background-color: #800000; -fx-text-fill: white;
                                -fx-padding: 5 14; -fx-background-radius: 4;
                                -fx-cursor: hand;"/>
+                <Button fx:id="btnViewToggle" text="Month" onAction="#onToggleView"
+                        style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
+                               -fx-padding: 5 14; -fx-background-radius: 4;
+                               -fx-cursor: hand;"/>
             </HBox>
 
             <!-- Day-of-week header row -->
-            <GridPane maxWidth="Infinity"
+            <GridPane fx:id="dayOfWeekHeader" maxWidth="Infinity"
                       style="-fx-background-color: #f9f9f9;
                              -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
                 <columnConstraints>

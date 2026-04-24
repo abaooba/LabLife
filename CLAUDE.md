@@ -121,3 +121,6 @@ Potential future additions include:
 
 ## One-Sentence Pitch
 **LabLife is a centralized student platform that helps Lab students navigate their school, manage academics, and connect with their community in one place.**
+
+
+Only work on one controller and its corresponding fxml at once when prompted.
