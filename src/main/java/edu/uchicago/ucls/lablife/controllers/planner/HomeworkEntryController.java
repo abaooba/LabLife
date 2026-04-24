@@ -13,12 +13,12 @@ import java.util.function.Consumer;
 
 public class HomeworkEntryController implements Initializable {
 
-    @FXML private TextField       txtTitle;
+    @FXML private TextField        txtTitle;
     @FXML private ComboBox<String> cmbType;
-    @FXML private TextField       txtSubject;
-    @FXML private DatePicker      dpStart;
-    @FXML private DatePicker      dpDue;
-    @FXML private TextArea        txtDescription;
+    @FXML private TextField        txtSubject;
+    @FXML private DatePicker       dpStart;
+    @FXML private DatePicker       dpDue;
+    @FXML private TextArea         txtDescription;
 
     private Consumer<Assignment> onSaveCallback;
 
