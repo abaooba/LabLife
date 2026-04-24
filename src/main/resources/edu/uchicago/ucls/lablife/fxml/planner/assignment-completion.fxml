@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.uchicago.ucls.lablife.controllers.planner.AssignmentCompletionController"
+      spacing="16"
+      style="-fx-background-color: white; -fx-padding: 24;">
+
+    <!-- Header row with back button -->
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <Button text="← Calendar" onAction="#onBack"
+                style="-fx-background-color: transparent; -fx-text-fill: #800000;
+                       -fx-font-weight: bold; -fx-font-size: 13; -fx-cursor: hand;
+                       -fx-underline: true; -fx-padding: 0;"/>
+        <Label text="Homework To-Do List"
+               style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+    </HBox>
+
+    <!-- Input row -->
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <TextField fx:id="tfSubject" promptText="Subject" prefWidth="120"/>
+        <TextField fx:id="tfTask" promptText="Assignment description" prefWidth="240" HBox.hgrow="ALWAYS"/>
+        <DatePicker fx:id="dpDueDate" promptText="Due date" prefWidth="150"/>
+        <Button text="Add" onAction="#onAdd"
+                style="-fx-background-color: #800000; -fx-text-fill: white;
+                       -fx-font-weight: bold; -fx-padding: 6 18;
+                       -fx-background-radius: 4; -fx-cursor: hand;"/>
+    </HBox>
+
+    <!-- To-do table -->
+    <TableView fx:id="tableView" VBox.vgrow="ALWAYS" style="-fx-border-color: #e0e0e0;">
+        <columns>
+            <TableColumn fx:id="colDone"    text="Done"        prefWidth="60"/>
+            <TableColumn fx:id="colSubject" text="Subject"     prefWidth="120"/>
+            <TableColumn fx:id="colTask"    text="Assignment"  prefWidth="280"/>
+            <TableColumn fx:id="colDue"     text="Due Date"    prefWidth="130"/>
+        </columns>
+        <placeholder>
+            <Label text="No assignments yet — add one above."
+                   style="-fx-text-fill: #999999; -fx-font-style: italic;"/>
+        </placeholder>
+    </TableView>
+
+</VBox>
