@@ -6,6 +6,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.AssignmentCompletionControl
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentEditController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
+import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
 import edu.uchicago.ucls.lablife.model.Assignment;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -312,15 +313,21 @@ public class PlannerController implements Initializable {
             Type type = new TypeToken<List<HomeworkRecord>>(){}.getType();
             List<HomeworkRecord> records = AssignmentCompletionController.GSON.fromJson(json, type);
             if (records == null) return List.of();
+            List<HomeworkRecord> active = new ArrayList<>();
             boolean migrated = false;
             for (HomeworkRecord r : records) {
+                if (r.done) {
+                    migrated = true;
+                    continue;
+                }
                 if (r.id == null || r.id.isBlank()) {
                     r.id = UUID.randomUUID().toString();
                     migrated = true;
                 }
+                active.add(r);
             }
-            if (migrated) saveHomework(records);
-            return records;
+            if (migrated) saveHomework(active);
+            return active;
         } catch (IOException e) {
             return List.of();
         }
@@ -552,6 +559,7 @@ public class PlannerController implements Initializable {
     }
 
     @FXML private void onAssignmentCompletion() { loadFeatureView("planner/assignment-completion.fxml"); }
+    @FXML private void onOverdueWork()          { loadFeatureView("planner/overdue-work.fxml"); }
     @FXML private void onAssessmentCalendar()   { System.out.println("[LabLife] Opening feature: Assessment Calendar"); }
     @FXML private void onDueDateReminders()     { System.out.println("[LabLife] Opening feature: Due Date Reminders"); }
     @FXML private void onColorPlanner()         { System.out.println("[LabLife] Opening feature: Color-Coded Planner"); }
@@ -570,6 +578,11 @@ public class PlannerController implements Initializable {
             Object ctrl = loader.getController();
             if (ctrl instanceof AssignmentCompletionController acc) {
                 acc.setOnBack(() -> {
+                    renderCalendar();
+                    rootPane.setCenter(calendarCenter);
+                });
+            } else if (ctrl instanceof OverdueWorkController owc) {
+                owc.setOnBack(() -> {
                     renderCalendar();
                     rootPane.setCenter(calendarCenter);
                 });
