@@ -551,6 +551,18 @@ public class PlannerController implements Initializable {
         return row;
     }
 
+    @FXML private void onOpenDashboard() {
+        try {
+            javafx.scene.Parent root = new FXMLLoader(
+                App.class.getResource("fxml/planner/today-dashboard.fxml")).load();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new javafx.scene.Scene(root, 900, 640));
+            stage.setTitle("LabLife — Today's Overview");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     @FXML private void onAssignmentCompletion() { loadFeatureView("planner/assignment-completion.fxml"); }
     @FXML private void onAssessmentCalendar()   { System.out.println("[LabLife] Opening feature: Assessment Calendar"); }
     @FXML private void onDueDateReminders()     { System.out.println("[LabLife] Opening feature: Due Date Reminders"); }
@@ -568,7 +580,8 @@ public class PlannerController implements Initializable {
             Node view = loader.load();
 
             Object ctrl = loader.getController();
-            if (ctrl instanceof AssignmentCompletionController acc) {
+            if (ctrl instanceof AssignmentCompletionController) {
+                AssignmentCompletionController acc = (AssignmentCompletionController) ctrl;
                 acc.setOnBack(() -> {
                     renderCalendar();
                     rootPane.setCenter(calendarCenter);

@@ -108,6 +108,19 @@ public class TodayDashboardController implements Initializable {
         }
     }
 
+    @FXML
+    private void onOpenSchedule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/schedule-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new Scene(root, 1000, 680));
+            stage.setTitle("LabLife — My Schedule");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     private List<HomeworkRecord> loadHomework() {
         if (!Files.exists(AssignmentCompletionController.SAVE_FILE)) return List.of();
         try {
