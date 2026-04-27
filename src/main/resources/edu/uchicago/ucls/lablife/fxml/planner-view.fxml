@@ -11,7 +11,7 @@
 
     <!-- ── Top header bar ───────────────────────────────────────────── -->
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="10"
+        <HBox fx:id="topHeaderBar" alignment="CENTER_LEFT" spacing="10"
               style="-fx-background-color: #800000; -fx-padding: 12 20;">
             <Label text="LabLife"
                    style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
@@ -91,7 +91,7 @@
                         style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
                                -fx-padding: 5 14; -fx-background-radius: 4;
                                -fx-cursor: hand;"/>
-                <Button fx:id="btnFontSettings" text="Font" onAction="#onFontSettings"
+                <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
                         style="-fx-background-color: white; -fx-text-fill: #800000;
                                -fx-padding: 5 10; -fx-background-radius: 4;
                                -fx-border-color: #800000; -fx-border-radius: 4;
