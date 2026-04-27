@@ -17,6 +17,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
@@ -38,6 +39,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -58,6 +60,7 @@ public class PlannerController implements Initializable {
     private LocalDate today;
     private Node      calendarCenter;
     private ViewMode  viewMode = ViewMode.WEEK;
+    private int       dayNumberFontSize = 12;
 
     private static final DateTimeFormatter MONTH_FMT =
             DateTimeFormatter.ofPattern("MMMM yyyy");
@@ -254,15 +257,16 @@ public class PlannerController implements Initializable {
         cell.setOnMouseClicked(e -> enterDayView(cellDate));
 
         Label dayNum = new Label(String.valueOf(date.getDayOfMonth()));
+        int badgeSize = Math.max(24, dayNumberFontSize + 12);
         if (isToday) {
-            dayNum.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12;");
+            dayNum.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: " + dayNumberFontSize + ";");
             StackPane badge = new StackPane(dayNum);
             badge.setStyle("-fx-background-color: #800000; -fx-background-radius: 50%;"
-                    + "-fx-min-width: 24; -fx-min-height: 24;"
-                    + "-fx-max-width: 24; -fx-max-height: 24;");
+                    + "-fx-min-width: " + badgeSize + "; -fx-min-height: " + badgeSize + ";"
+                    + "-fx-max-width: " + badgeSize + "; -fx-max-height: " + badgeSize + ";");
             cell.getChildren().add(badge);
         } else {
-            dayNum.setStyle("-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;");
+            dayNum.setStyle("-fx-font-size: " + dayNumberFontSize + "; -fx-font-weight: bold; -fx-text-fill: #333333;");
             cell.getChildren().add(dayNum);
         }
 
@@ -385,6 +389,20 @@ public class PlannerController implements Initializable {
             btnViewToggle.setText("Month");
         }
         renderCalendar();
+    }
+
+    @FXML
+    private void onFontSettings() {
+        List<Integer> options = List.of(10, 12, 14, 16, 18, 20);
+        ChoiceDialog<Integer> dialog = new ChoiceDialog<>(dayNumberFontSize, options);
+        dialog.setTitle("Planner Settings - LabLife");
+        dialog.setHeaderText("Day Number Font Size");
+        dialog.setContentText("Choose size:");
+        Optional<Integer> choice = dialog.showAndWait();
+        choice.ifPresent(size -> {
+            dayNumberFontSize = size;
+            renderCalendar();
+        });
     }
 
     // ── Feature sidebar handlers ──────────────────────────────────────────────

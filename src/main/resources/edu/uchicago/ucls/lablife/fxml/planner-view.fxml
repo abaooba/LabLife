@@ -91,6 +91,11 @@
                         style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
                                -fx-padding: 5 14; -fx-background-radius: 4;
                                -fx-cursor: hand;"/>
+                <Button fx:id="btnFontSettings" text="Font" onAction="#onFontSettings"
+                        style="-fx-background-color: white; -fx-text-fill: #800000;
+                               -fx-padding: 5 10; -fx-background-radius: 4;
+                               -fx-border-color: #800000; -fx-border-radius: 4;
+                               -fx-cursor: hand; -fx-font-weight: bold;"/>
             </HBox>
 
             <!-- Day-of-week header row -->
