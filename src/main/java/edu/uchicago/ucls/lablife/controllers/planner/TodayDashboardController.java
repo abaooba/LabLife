@@ -1,0 +1,135 @@
+package edu.uchicago.ucls.lablife.controllers.planner;
+
+import com.google.gson.reflect.TypeToken;
+import edu.uchicago.ucls.lablife.App;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.lang.reflect.Type;
+import java.net.URL;
+import java.nio.file.Files;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+
+public class TodayDashboardController implements Initializable {
+
+    @FXML private BorderPane rootPane;
+    @FXML private Label      lblDayName;
+    @FXML private Label      lblDate;
+    @FXML private VBox       todayCards;
+    @FXML private VBox       tomorrowCards;
+
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMMM d, yyyy");
+    private static final DateTimeFormatter DAY_FMT  = DateTimeFormatter.ofPattern("EEEE");
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        LocalDate today    = LocalDate.now();
+        LocalDate tomorrow = today.plusDays(1);
+
+        lblDayName.setText(today.format(DAY_FMT));
+        lblDate.setText(today.format(DATE_FMT));
+
+        List<HomeworkRecord> all = loadHomework();
+        populateSection(todayCards,    all, today);
+        populateSection(tomorrowCards, all, tomorrow);
+    }
+
+    private void populateSection(VBox container, List<HomeworkRecord> all, LocalDate date) {
+        List<HomeworkRecord> items = all.stream()
+                .filter(r -> date.toString().equals(r.dueDate))
+                .collect(Collectors.toList());
+
+        if (items.isEmpty()) {
+            Label empty = new Label("Nothing due.");
+            empty.setStyle("-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;");
+            container.getChildren().add(empty);
+        } else {
+            for (HomeworkRecord r : items) {
+                container.getChildren().add(buildCard(r));
+            }
+        }
+    }
+
+    private VBox buildCard(HomeworkRecord r) {
+        String color = (r.color != null && !r.color.isBlank()) ? r.color : "#800000";
+
+        VBox card = new VBox(4);
+        card.setPadding(new Insets(10, 14, 10, 14));
+        card.setStyle("-fx-background-color: white;"
+                + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
+                + "-fx-border-width: 1 1 1 4;"
+                + "-fx-background-radius: 3;");
+
+        Label title = new Label(r.task != null ? r.task : "Untitled");
+        title.setWrapText(true);
+        title.setStyle("-fx-font-size: 14; -fx-font-weight: bold;"
+                + (r.done ? "-fx-text-fill: #999999; -fx-strikethrough: true;"
+                          : "-fx-text-fill: #222222;"));
+        card.getChildren().add(title);
+
+        StringBuilder meta = new StringBuilder();
+        if (r.type    != null && !r.type.isBlank())    meta.append(r.type);
+        if (r.subject != null && !r.subject.isBlank()) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append(r.subject);
+        }
+        if (!meta.isEmpty()) {
+            Label metaLbl = new Label(meta.toString());
+            metaLbl.setStyle("-fx-font-size: 11; -fx-text-fill: #666666;");
+            card.getChildren().add(metaLbl);
+        }
+
+        return card;
+    }
+
+    @FXML
+    private void onOpenPlanner() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new Scene(root, 1100, 720));
+            stage.setTitle("LabLife — Academic Planner");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void onOpenSchedule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/schedule-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new Scene(root, 1000, 680));
+            stage.setTitle("LabLife — My Schedule");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private List<HomeworkRecord> loadHomework() {
+        if (!Files.exists(AssignmentCompletionController.SAVE_FILE)) return List.of();
+        try {
+            String json = Files.readString(AssignmentCompletionController.SAVE_FILE);
+            Type type = new TypeToken<List<HomeworkRecord>>(){}.getType();
+            List<HomeworkRecord> records = AssignmentCompletionController.GSON.fromJson(json, type);
+            return records != null ? records : List.of();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+}
