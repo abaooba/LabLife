@@ -45,6 +45,8 @@ public class TodayDashboardController implements Initializable {
         List<HomeworkRecord> all = loadHomework();
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
+
+        NotificationService.scheduleOnShown(rootPane);
     }
 
     private void populateSection(VBox container, List<HomeworkRecord> all, LocalDate date) {
