@@ -41,8 +41,11 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URL;
 import java.nio.file.Files;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.Month;
+import java.time.MonthDay;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -80,6 +83,8 @@ public class PlannerController implements Initializable {
             DateTimeFormatter.ofPattern("MMM d");
     private static final DateTimeFormatter RANGE_YEAR_FMT =
             DateTimeFormatter.ofPattern("yyyy");
+    private static final DateTimeFormatter HOLIDAY_FMT =
+            DateTimeFormatter.ofPattern("MMMM d");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -191,6 +196,14 @@ public class PlannerController implements Initializable {
         dateLine.setStyle("-fx-font-size: 15; -fx-text-fill: #666666;");
         content.getChildren().addAll(dayName, dateLine);
 
+        String holidayName = usHolidayName(currentDay);
+        if (holidayName != null) {
+            Label holidayLabel = new Label(holidayName + " (" + currentDay.format(HOLIDAY_FMT) + ")");
+            holidayLabel.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: " + accentColor
+                    + "; -fx-padding: 2 0 0 0;");
+            content.getChildren().add(holidayLabel);
+        }
+
         // Recurring schedule blocks for this day
         List<RecurringScheduleBlock> recurring = loadRecurringBlocks();
         String dowName = currentDay.getDayOfWeek().name();
@@ -290,6 +303,40 @@ public class PlannerController implements Initializable {
         return s + " – " + e + ", " + year;
     }
 
+    private String usHolidayName(LocalDate date) {
+        MonthDay md = MonthDay.from(date);
+
+        if (md.equals(MonthDay.of(Month.JANUARY, 1))) return "New Year's Day";
+        if (md.equals(MonthDay.of(Month.FEBRUARY, 14))) return "Valentine's Day";
+        if (md.equals(MonthDay.of(Month.JUNE, 19))) return "Juneteenth";
+        if (md.equals(MonthDay.of(Month.JULY, 4))) return "Independence Day";
+        if (md.equals(MonthDay.of(Month.OCTOBER, 31))) return "Halloween";
+        if (md.equals(MonthDay.of(Month.NOVEMBER, 11))) return "Veterans Day";
+        if (md.equals(MonthDay.of(Month.DECEMBER, 25))) return "Christmas Day";
+
+        int year = date.getYear();
+        if (date.equals(nthWeekdayOfMonth(year, Month.JANUARY, DayOfWeek.MONDAY, 3))) return "Martin Luther King Jr. Day";
+        if (date.equals(nthWeekdayOfMonth(year, Month.FEBRUARY, DayOfWeek.MONDAY, 3))) return "Presidents Day";
+        if (date.equals(lastWeekdayOfMonth(year, Month.MAY, DayOfWeek.MONDAY))) return "Memorial Day";
+        if (date.equals(nthWeekdayOfMonth(year, Month.SEPTEMBER, DayOfWeek.MONDAY, 1))) return "Labor Day";
+        if (date.equals(nthWeekdayOfMonth(year, Month.OCTOBER, DayOfWeek.MONDAY, 2))) return "Columbus Day";
+        if (date.equals(nthWeekdayOfMonth(year, Month.NOVEMBER, DayOfWeek.THURSDAY, 4))) return "Thanksgiving";
+
+        return null;
+    }
+
+    private LocalDate nthWeekdayOfMonth(int year, Month month, DayOfWeek weekday, int nth) {
+        LocalDate first = LocalDate.of(year, month, 1);
+        int delta = (weekday.getValue() - first.getDayOfWeek().getValue() + 7) % 7;
+        return first.plusDays(delta + (long) (nth - 1) * 7L);
+    }
+
+    private LocalDate lastWeekdayOfMonth(int year, Month month, DayOfWeek weekday) {
+        LocalDate last = YearMonth.of(year, month).atEndOfMonth();
+        int delta = (last.getDayOfWeek().getValue() - weekday.getValue() + 7) % 7;
+        return last.minusDays(delta);
+    }
+
     private VBox buildCell(LocalDate date, List<HomeworkRecord> homework, int maxChips, int chipFontSize) {
         VBox cell = new VBox(4);
         cell.setPadding(new Insets(6));
@@ -319,6 +366,13 @@ public class PlannerController implements Initializable {
         } else {
             dayNum.setStyle("-fx-font-size: " + dayNumberFontSize + "; -fx-font-weight: bold; -fx-text-fill: #333333;");
             cell.getChildren().add(dayNum);
+        }
+
+        String holidayName = usHolidayName(date);
+        if (holidayName != null) {
+            Label holiday = new Label(holidayName);
+            holiday.setStyle("-fx-font-size: 10; -fx-text-fill: " + accentColor + "; -fx-font-weight: bold;");
+            cell.getChildren().add(holiday);
         }
 
         VBox entryArea = new VBox(2);
