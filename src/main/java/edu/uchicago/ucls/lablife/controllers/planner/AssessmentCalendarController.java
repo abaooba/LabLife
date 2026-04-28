@@ -216,7 +216,6 @@ public class AssessmentCalendarController implements Initializable {
             onAddAssessment.run();
             return;
         }
-        // Standalone fallback: open homework-entry directly
         try {
             FXMLLoader loader = new FXMLLoader(
                 getClass().getResource(
