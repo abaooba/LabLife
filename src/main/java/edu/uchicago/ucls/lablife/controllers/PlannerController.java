@@ -22,6 +22,9 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
@@ -57,6 +60,9 @@ public class PlannerController implements Initializable {
     @FXML private Label      lblMonthYear;
     @FXML private GridPane   calendarGrid;
     @FXML private GridPane   dayOfWeekHeader;
+    @FXML private HBox       topHeaderBar;
+    @FXML private Button     btnToday;
+    @FXML private Button     btnSettings;
     @FXML private Button     btnViewToggle;
 
     private YearMonth currentMonth;
@@ -65,6 +71,8 @@ public class PlannerController implements Initializable {
     private LocalDate today;
     private Node      calendarCenter;
     private ViewMode  viewMode = ViewMode.WEEK;
+    private int       dayNumberFontSize = 12;
+    private String    accentColor = "#800000";
 
     private static final DateTimeFormatter MONTH_FMT =
             DateTimeFormatter.ofPattern("MMMM yyyy");
@@ -79,7 +87,24 @@ public class PlannerController implements Initializable {
         currentMonth     = YearMonth.now();
         currentWeekStart = weekStartFor(today);
         currentDay       = today;
+        applyAccentTheme();
         renderCalendar();
+    }
+
+    private void applyAccentTheme() {
+        if (topHeaderBar != null) {
+            topHeaderBar.setStyle("-fx-background-color: " + accentColor + "; -fx-padding: 12 20;");
+        }
+        if (btnToday != null) {
+            btnToday.setStyle("-fx-background-color: " + accentColor + "; -fx-text-fill: white;"
+                    + "-fx-padding: 5 14; -fx-background-radius: 4; -fx-cursor: hand;");
+        }
+        if (btnSettings != null) {
+            btnSettings.setStyle("-fx-background-color: white; -fx-text-fill: " + accentColor + ";"
+                    + "-fx-padding: 5 10; -fx-background-radius: 4;"
+                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 4;"
+                    + "-fx-cursor: hand; -fx-font-weight: bold;");
+        }
     }
 
     private LocalDate weekStartFor(LocalDate date) {
@@ -212,7 +237,7 @@ public class PlannerController implements Initializable {
     }
 
     private VBox buildDayCard(HomeworkRecord r) {
-        String color = (r.color != null && !r.color.isBlank()) ? r.color : "#800000";
+        String color = (r.color != null && !r.color.isBlank()) ? r.color : accentColor;
 
         VBox card = new VBox(5);
         card.setPadding(new Insets(12, 16, 12, 16));
@@ -283,15 +308,16 @@ public class PlannerController implements Initializable {
         cell.setOnMouseClicked(e -> enterDayView(cellDate));
 
         Label dayNum = new Label(String.valueOf(date.getDayOfMonth()));
+        int badgeSize = Math.max(24, dayNumberFontSize + 12);
         if (isToday) {
-            dayNum.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12;");
+            dayNum.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: " + dayNumberFontSize + ";");
             StackPane badge = new StackPane(dayNum);
-            badge.setStyle("-fx-background-color: #800000; -fx-background-radius: 50%;"
-                    + "-fx-min-width: 24; -fx-min-height: 24;"
-                    + "-fx-max-width: 24; -fx-max-height: 24;");
+            badge.setStyle("-fx-background-color: " + accentColor + "; -fx-background-radius: 50%;"
+                    + "-fx-min-width: " + badgeSize + "; -fx-min-height: " + badgeSize + ";"
+                    + "-fx-max-width: " + badgeSize + "; -fx-max-height: " + badgeSize + ";");
             cell.getChildren().add(badge);
         } else {
-            dayNum.setStyle("-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;");
+            dayNum.setStyle("-fx-font-size: " + dayNumberFontSize + "; -fx-font-weight: bold; -fx-text-fill: #333333;");
             cell.getChildren().add(dayNum);
         }
 
@@ -315,7 +341,7 @@ public class PlannerController implements Initializable {
             String chipColor;
             if (r.done) chipColor = "#aaaaaa";
             else if (r.color != null && !r.color.isBlank()) chipColor = r.color;
-            else chipColor = "#800000";
+            else chipColor = accentColor;
             Label chip = new Label(text);
             chip.setMaxWidth(Double.MAX_VALUE);
             chip.setStyle("-fx-background-color: " + chipColor + "; -fx-text-fill: white;"
@@ -416,6 +442,93 @@ public class PlannerController implements Initializable {
         renderCalendar();
     }
 
+    @FXML
+    private void onSettings() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Planner Settings - LabLife");
+        dialog.setHeaderText("Customize Planner");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        ComboBox<Integer> fontBox = new ComboBox<>();
+        fontBox.getItems().addAll(10, 12, 14, 16, 18, 20);
+        fontBox.setValue(dayNumberFontSize);
+        fontBox.setPrefWidth(180);
+
+        ComboBox<String> colorBox = new ComboBox<>();
+        colorBox.getItems().addAll(
+                "Classic Maroon",
+                "Rosewood",
+                "Brick Red",
+                "Wine",
+                "Cranberry",
+                "Royal Blue",
+                "Sky Blue",
+                "Teal",
+                "Forest Green",
+                "Orange",
+                "Golden Yellow",
+                "Purple"
+        );
+        colorBox.setValue(labelForAccent(accentColor));
+        colorBox.setPrefWidth(180);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(12);
+        grid.setVgap(12);
+        grid.setPadding(new Insets(10, 10, 0, 10));
+        grid.add(new Label("Day Number Size"), 0, 0);
+        grid.add(fontBox, 1, 0);
+        grid.add(new Label("Accent Color"), 0, 1);
+        grid.add(colorBox, 1, 1);
+
+        dialog.getDialogPane().setContent(grid);
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.setStyle("-fx-background-color: " + accentColor + "; -fx-text-fill: white; -fx-font-weight: bold;");
+
+        dialog.showAndWait().ifPresent(result -> {
+            if (result == ButtonType.OK) {
+                dayNumberFontSize = fontBox.getValue();
+                accentColor = accentForLabel(colorBox.getValue());
+                applyAccentTheme();
+                renderCalendar();
+            }
+        });
+    }
+
+    private String accentForLabel(String label) {
+        return switch (label) {
+            case "Rosewood" -> "#65000B";
+            case "Brick Red" -> "#8B1A1A";
+            case "Wine" -> "#722F37";
+            case "Cranberry" -> "#9E1B32";
+            case "Royal Blue" -> "#1E40AF";
+            case "Sky Blue" -> "#0284C7";
+            case "Teal" -> "#0F766E";
+            case "Forest Green" -> "#166534";
+            case "Orange" -> "#C2410C";
+            case "Golden Yellow" -> "#CA8A04";
+            case "Purple" -> "#6D28D9";
+            default -> "#800000";
+        };
+    }
+
+    private String labelForAccent(String color) {
+        return switch (color) {
+            case "#65000B" -> "Rosewood";
+            case "#8B1A1A" -> "Brick Red";
+            case "#722F37" -> "Wine";
+            case "#9E1B32" -> "Cranberry";
+            case "#1E40AF" -> "Royal Blue";
+            case "#0284C7" -> "Sky Blue";
+            case "#0F766E" -> "Teal";
+            case "#166534" -> "Forest Green";
+            case "#C2410C" -> "Orange";
+            case "#CA8A04" -> "Golden Yellow";
+            case "#6D28D9" -> "Purple";
+            default -> "Classic Maroon";
+        };
+    }
+
     // ── Feature sidebar handlers ──────────────────────────────────────────────
 
     @FXML private void onHomeworkEntry() {
@@ -505,7 +618,7 @@ public class PlannerController implements Initializable {
     }
 
     private void showAssignmentDetail(HomeworkRecord r) {
-        String headerColor = (r.color != null && !r.color.isBlank()) ? r.color : "#800000";
+        String headerColor = (r.color != null && !r.color.isBlank()) ? r.color : accentColor;
 
         HBox header = new HBox(10);
         header.setStyle("-fx-background-color: " + headerColor + "; -fx-padding: 14 20;");
