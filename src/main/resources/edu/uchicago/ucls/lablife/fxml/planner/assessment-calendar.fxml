@@ -1,37 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="edu.uchicago.ucls.lablife.controllers.planner.AssessmentCalendarController"
-            style="-fx-background-color: #f4f4f4;"
-            prefWidth="900" prefHeight="650">
+            style="-fx-background-color: #f4f4f4;">
 
+    <!-- ── Header ── -->
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="10"
+        <HBox alignment="CENTER_LEFT"
               style="-fx-background-color: #800000; -fx-padding: 12 20;">
-            <Button text="← Calendar" onAction="#onBack"
-                    style="-fx-background-color: transparent; -fx-text-fill: white;
-                           -fx-font-weight: bold; -fx-font-size: 13;
-                           -fx-cursor: hand; -fx-padding: 0;"/>
-            <VBox spacing="1">
-                <Label text="LabLife"
-                       style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
-                <Label text="Assessment Calendar"
-                       style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
-            </VBox>
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+            <Label text="/ Assessment Calendar"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13; -fx-padding: 0 0 0 8;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-padding: 6 14; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-font-size: 12;"/>
         </HBox>
     </top>
 
+    <!-- ── Content ── -->
     <center>
-        <VBox alignment="CENTER" spacing="12"
-              style="-fx-padding: 40; -fx-background-color: #f4f4f4;">
-            <Label text="Assessment Calendar"
-                   style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
-            <Label text="Coming soon."
-                   style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
+        <VBox style="-fx-background-color: #f4f4f4;">
+
+            <!-- Action bar -->
+            <HBox alignment="CENTER_LEFT" spacing="12"
+                  style="-fx-background-color: white; -fx-padding: 12 20;
+                         -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
+                <Label fx:id="lblCount"
+                       style="-fx-font-size: 13; -fx-text-fill: #555555;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="+ Add Assessment" onAction="#onAddAssessment"
+                        style="-fx-background-color: #800000; -fx-text-fill: white;
+                               -fx-padding: 7 16; -fx-background-radius: 4;
+                               -fx-cursor: hand; -fx-font-size: 12; -fx-font-weight: bold;"/>
+            </HBox>
+
+            <!-- Assessment list -->
+            <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                        style="-fx-background-color: transparent; -fx-background: #f4f4f4;
+                               -fx-border-color: transparent;">
+                <VBox fx:id="listBox" spacing="8"
+                      style="-fx-padding: 20; -fx-background-color: #f4f4f4;"/>
+            </ScrollPane>
+
         </VBox>
     </center>
 

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.StudyPlannerController"
+            style="-fx-background-color: #f4f4f4;"
+            prefWidth="520" prefHeight="660">
+
+    <!-- ── Header ── -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 14 20;">
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+            <Label text="/ Study Planner"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+        </HBox>
+    </top>
+
+    <!-- ── Form ── -->
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: transparent; -fx-background: #f4f4f4;
+                           -fx-border-color: transparent;">
+            <VBox spacing="18" style="-fx-padding: 24; -fx-background-color: #f4f4f4;">
+
+                <!-- Assessment name -->
+                <VBox spacing="5">
+                    <Label text="What are you studying for?"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                    <TextField fx:id="txtName" promptText="e.g.  Chapter 5 Math Test"
+                               style="-fx-background-color: white; -fx-border-color: #d0d0d0;
+                                      -fx-border-radius: 4; -fx-background-radius: 4;
+                                      -fx-padding: 8 10; -fx-font-size: 13;"/>
+                </VBox>
+
+                <!-- Due date + Start date -->
+                <HBox spacing="14">
+                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                        <Label text="Test / Due Date"
+                               style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                        <DatePicker fx:id="dpDue" maxWidth="Infinity"
+                                    promptText="When is it?"/>
+                    </VBox>
+                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                        <Label text="Start Studying From"
+                               style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                        <DatePicker fx:id="dpStart" maxWidth="Infinity"
+                                    promptText="Today?"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Preparedness slider -->
+                <VBox spacing="8">
+                    <Label text="How prepared do you feel right now?"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Not at all"
+                               style="-fx-font-size: 11; -fx-text-fill: #888888;"/>
+                        <Slider fx:id="sliderPrep"
+                                min="1" max="5" value="3"
+                                blockIncrement="1" majorTickUnit="1"
+                                snapToTicks="true"
+                                showTickMarks="true" showTickLabels="false"
+                                style="-fx-accent: #800000;"
+                                HBox.hgrow="ALWAYS"/>
+                        <Label text="Very prepared"
+                               style="-fx-font-size: 11; -fx-text-fill: #888888;"/>
+                    </HBox>
+                    <Label fx:id="lblPrepDesc" text="Somewhat prepared"
+                           style="-fx-font-size: 12; -fx-text-fill: #800000;
+                                  -fx-font-style: italic; -fx-padding: 0 0 0 2;"/>
+                </VBox>
+
+                <!-- Session length -->
+                <VBox spacing="5">
+                    <Label text="How long can you study per session?"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+                    <ComboBox fx:id="cmbSession" maxWidth="Infinity"
+                              style="-fx-background-color: white; -fx-border-color: #d0d0d0;
+                                     -fx-border-radius: 4; -fx-background-radius: 4;"/>
+                </VBox>
+
+                <!-- Generate button -->
+                <Button text="Generate Study Schedule" onAction="#onGenerate"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #800000; -fx-text-fill: white;
+                               -fx-padding: 10 20; -fx-background-radius: 4;
+                               -fx-cursor: hand; -fx-font-size: 14; -fx-font-weight: bold;"/>
+
+                <!-- Results area (populated by controller) -->
+                <VBox fx:id="scheduleBox" spacing="8"/>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

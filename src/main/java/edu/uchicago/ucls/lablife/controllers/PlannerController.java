@@ -6,6 +6,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.AssessmentCalendarControlle
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentCompletionController;
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentEditController;
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentNotesController;
+import edu.uchicago.ucls.lablife.controllers.planner.CalendarSyncController;
 import edu.uchicago.ucls.lablife.controllers.planner.ColorCodedPlannerController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
@@ -782,37 +783,28 @@ public class PlannerController implements Initializable {
             Node view = loader.load();
 
             Object ctrl = loader.getController();
-            if (ctrl instanceof AssignmentCompletionController) {
-                AssignmentCompletionController acc = (AssignmentCompletionController) ctrl;
-                acc.setOnBack(() -> {
-                    renderCalendar();
-                    rootPane.setCenter(calendarCenter);
-                });
+            Runnable backAction = () -> {
+                renderCalendar();
+                rootPane.setCenter(calendarCenter);
+            };
+            if (ctrl instanceof AssignmentCompletionController acc) {
+                acc.setOnBack(backAction);
             } else if (ctrl instanceof RecurringScheduleController rsc) {
-                rsc.setOnBack(() -> {
-                    renderCalendar();
-                    rootPane.setCenter(calendarCenter);
+                rsc.setOnBack(backAction);
+            } else if (ctrl instanceof AssessmentCalendarController acc) {
+                acc.setOnBack(backAction);
+                acc.setOnAddAssessment(() -> {
+                    openEntryDialog(null, "New Assessment — LabLife");
+                    acc.refresh();
                 });
+            } else if (ctrl instanceof CalendarSyncController csc) {
+                csc.setOnBack(backAction);
             } else if (ctrl instanceof OverdueWorkController owc) {
-                owc.setOnBack(() -> {
-                    renderCalendar();
-                    rootPane.setCenter(calendarCenter);
-                });
-            } else if (ctrl instanceof AssessmentCalendarController acc2) {
-                acc2.setOnBack(() -> {
-                    renderCalendar();
-                    rootPane.setCenter(calendarCenter);
-                });
+                owc.setOnBack(backAction);
             } else if (ctrl instanceof ColorCodedPlannerController ccp) {
-                ccp.setOnBack(() -> {
-                    renderCalendar();
-                    rootPane.setCenter(calendarCenter);
-                });
+                ccp.setOnBack(backAction);
             } else if (ctrl instanceof AssignmentNotesController anc) {
-                anc.setOnBack(() -> {
-                    renderCalendar();
-                    rootPane.setCenter(calendarCenter);
-                });
+                anc.setOnBack(backAction);
             }
 
             rootPane.setCenter(view);
