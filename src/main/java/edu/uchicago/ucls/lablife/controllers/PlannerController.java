@@ -2,8 +2,10 @@ package edu.uchicago.ucls.lablife.controllers;
 
 import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
+import edu.uchicago.ucls.lablife.controllers.planner.AssessmentCalendarController;
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentCompletionController;
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentEditController;
+import edu.uchicago.ucls.lablife.controllers.planner.CalendarSyncController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleBlock;
@@ -590,7 +592,7 @@ public class PlannerController implements Initializable {
     }
 
     @FXML private void onAssignmentCompletion() { loadFeatureView("planner/assignment-completion.fxml"); }
-    @FXML private void onAssessmentCalendar()   { System.out.println("[LabLife] Opening feature: Assessment Calendar"); }
+    @FXML private void onAssessmentCalendar()   { loadFeatureView("planner/assessment-calendar.fxml"); }
     @FXML private void onDueDateReminders()     { System.out.println("[LabLife] Opening feature: Due Date Reminders"); }
     @FXML private void onColorPlanner()         { System.out.println("[LabLife] Opening feature: Color-Coded Planner"); }
     @FXML private void onRecurringSchedule()    { loadFeatureView("planner/recurring-schedule.fxml"); }
@@ -658,17 +660,22 @@ public class PlannerController implements Initializable {
             Node view = loader.load();
 
             Object ctrl = loader.getController();
-            if (ctrl instanceof AssignmentCompletionController) {
-                AssignmentCompletionController acc = (AssignmentCompletionController) ctrl;
-                acc.setOnBack(() -> {
-                    renderCalendar();
-                    rootPane.setCenter(calendarCenter);
-                });
+            Runnable backAction = () -> {
+                renderCalendar();
+                rootPane.setCenter(calendarCenter);
+            };
+            if (ctrl instanceof AssignmentCompletionController acc) {
+                acc.setOnBack(backAction);
             } else if (ctrl instanceof RecurringScheduleController rsc) {
-                rsc.setOnBack(() -> {
-                    renderCalendar();
-                    rootPane.setCenter(calendarCenter);
+                rsc.setOnBack(backAction);
+            } else if (ctrl instanceof AssessmentCalendarController acc) {
+                acc.setOnBack(backAction);
+                acc.setOnAddAssessment(() -> {
+                    openEntryDialog(null, "New Assessment — LabLife");
+                    acc.refresh();
                 });
+            } else if (ctrl instanceof CalendarSyncController csc) {
+                csc.setOnBack(backAction);
             }
 
             rootPane.setCenter(view);
