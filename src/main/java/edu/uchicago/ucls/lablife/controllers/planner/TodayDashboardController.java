@@ -111,6 +111,19 @@ public class TodayDashboardController implements Initializable {
     }
 
     @FXML
+    private void onOpenMap() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/map-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new Scene(root, 900, 640));
+            stage.setTitle("LabLife — Map");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
     private void onOpenSchedule() {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/recurring-schedule.fxml"));
