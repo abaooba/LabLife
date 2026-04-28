@@ -2,8 +2,11 @@ package edu.uchicago.ucls.lablife.controllers;
 
 import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
+import edu.uchicago.ucls.lablife.controllers.planner.AssessmentCalendarController;
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentCompletionController;
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentEditController;
+import edu.uchicago.ucls.lablife.controllers.planner.AssignmentNotesController;
+import edu.uchicago.ucls.lablife.controllers.planner.ColorCodedPlannerController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
@@ -598,11 +601,11 @@ public class PlannerController implements Initializable {
 
     @FXML private void onAssignmentCompletion() { loadFeatureView("planner/assignment-completion.fxml"); }
     @FXML private void onOverdueWork()          { loadFeatureView("planner/overdue-work.fxml"); }
-    @FXML private void onAssessmentCalendar()   { System.out.println("[LabLife] Opening feature: Assessment Calendar"); }
+    @FXML private void onAssessmentCalendar()   { loadFeatureView("planner/assessment-calendar.fxml"); }
     @FXML private void onDueDateReminders()     { System.out.println("[LabLife] Opening feature: Due Date Reminders"); }
-    @FXML private void onColorPlanner()         { System.out.println("[LabLife] Opening feature: Color-Coded Planner"); }
+    @FXML private void onColorPlanner()         { loadFeatureView("planner/color-coded-planner.fxml"); }
     @FXML private void onRecurringSchedule()    { loadFeatureView("planner/recurring-schedule.fxml"); }
-    @FXML private void onAssignmentNotes()      { System.out.println("[LabLife] Opening feature: Assignment Notes"); }
+    @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
 
     // ── Recurring schedule helpers ────────────────────────────────────────────
 
@@ -679,6 +682,21 @@ public class PlannerController implements Initializable {
                 });
             } else if (ctrl instanceof OverdueWorkController owc) {
                 owc.setOnBack(() -> {
+                    renderCalendar();
+                    rootPane.setCenter(calendarCenter);
+                });
+            } else if (ctrl instanceof AssessmentCalendarController acc2) {
+                acc2.setOnBack(() -> {
+                    renderCalendar();
+                    rootPane.setCenter(calendarCenter);
+                });
+            } else if (ctrl instanceof ColorCodedPlannerController ccp) {
+                ccp.setOnBack(() -> {
+                    renderCalendar();
+                    rootPane.setCenter(calendarCenter);
+                });
+            } else if (ctrl instanceof AssignmentNotesController anc) {
+                anc.setOnBack(() -> {
                     renderCalendar();
                     rootPane.setCenter(calendarCenter);
                 });

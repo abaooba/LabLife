@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.AssessmentCalendarController"
+            style="-fx-background-color: #f4f4f4;"
+            prefWidth="900" prefHeight="650">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Calendar" onAction="#onBack"
+                    style="-fx-background-color: transparent; -fx-text-fill: white;
+                           -fx-font-weight: bold; -fx-font-size: 13;
+                           -fx-cursor: hand; -fx-padding: 0;"/>
+            <VBox spacing="1">
+                <Label text="LabLife"
+                       style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                <Label text="Assessment Calendar"
+                       style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+            </VBox>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox alignment="CENTER" spacing="12"
+              style="-fx-padding: 40; -fx-background-color: #f4f4f4;">
+            <Label text="Assessment Calendar"
+                   style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+            <Label text="Coming soon."
+                   style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
+        </VBox>
+    </center>
+
+</BorderPane>
