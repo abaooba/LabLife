@@ -13,6 +13,10 @@
     <top>
         <HBox fx:id="topHeaderBar" alignment="CENTER_LEFT" spacing="10"
               style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Home" onAction="#onOpenDashboard"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-font-size: 12; -fx-padding: 5 12; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-border-color: transparent;"/>
             <Label text="LabLife"
                    style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
             <Label text="/ Academic Planner"

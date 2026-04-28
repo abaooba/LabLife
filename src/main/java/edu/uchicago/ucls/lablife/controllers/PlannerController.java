@@ -7,6 +7,8 @@ import edu.uchicago.ucls.lablife.controllers.planner.AssignmentEditController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
+import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleBlock;
+import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleController;
 import edu.uchicago.ucls.lablife.model.Assignment;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -37,9 +39,11 @@ import java.lang.reflect.Type;
 import java.net.URL;
 import java.nio.file.Files;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
@@ -183,6 +187,28 @@ public class PlannerController implements Initializable {
         Label dateLine = new Label(currentDay.format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
         dateLine.setStyle("-fx-font-size: 15; -fx-text-fill: #666666;");
         content.getChildren().addAll(dayName, dateLine);
+
+        // Recurring schedule blocks for this day
+        List<RecurringScheduleBlock> recurring = loadRecurringBlocks();
+        String dowName = currentDay.getDayOfWeek().name();
+        List<RecurringScheduleBlock> todayBlocks = recurring.stream()
+                .filter(b -> b.days != null && b.days.contains(dowName))
+                .sorted(Comparator.comparing(b -> {
+                    try { return LocalTime.parse(b.startTime, DateTimeFormatter.ofPattern("HH:mm")); }
+                    catch (Exception ex) { return LocalTime.MIDNIGHT; }
+                }))
+                .collect(Collectors.toList());
+        if (!todayBlocks.isEmpty()) {
+            Label schedLabel = new Label("Today's Schedule");
+            schedLabel.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #444444; -fx-padding: 12 0 4 0;");
+            content.getChildren().add(schedLabel);
+            for (RecurringScheduleBlock b : todayBlocks) {
+                content.getChildren().add(buildRecurringDayCard(b));
+            }
+            Label assignLabel = new Label("Assignments Due");
+            assignLabel.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #444444; -fx-padding: 12 0 4 0;");
+            content.getChildren().add(assignLabel);
+        }
 
         String isoDate = currentDay.toString();
         List<HomeworkRecord> dayItems = homework.stream()
@@ -671,13 +697,77 @@ public class PlannerController implements Initializable {
         return row;
     }
 
+    @FXML private void onOpenDashboard() {
+        try {
+            javafx.scene.Parent root = new FXMLLoader(
+                App.class.getResource("fxml/planner/today-dashboard.fxml")).load();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new javafx.scene.Scene(root, 900, 640));
+            stage.setTitle("LabLife — Today's Overview");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     @FXML private void onAssignmentCompletion() { loadFeatureView("planner/assignment-completion.fxml"); }
     @FXML private void onOverdueWork()          { loadFeatureView("planner/overdue-work.fxml"); }
     @FXML private void onAssessmentCalendar()   { System.out.println("[LabLife] Opening feature: Assessment Calendar"); }
     @FXML private void onDueDateReminders()     { System.out.println("[LabLife] Opening feature: Due Date Reminders"); }
     @FXML private void onColorPlanner()         { System.out.println("[LabLife] Opening feature: Color-Coded Planner"); }
-    @FXML private void onRecurringSchedule()    { System.out.println("[LabLife] Opening feature: Recurring Schedule"); }
+    @FXML private void onRecurringSchedule()    { loadFeatureView("planner/recurring-schedule.fxml"); }
     @FXML private void onAssignmentNotes()      { System.out.println("[LabLife] Opening feature: Assignment Notes"); }
+
+    // ── Recurring schedule helpers ────────────────────────────────────────────
+
+    private List<RecurringScheduleBlock> loadRecurringBlocks() {
+        if (!Files.exists(RecurringScheduleController.SAVE_FILE)) return List.of();
+        try {
+            String json = Files.readString(RecurringScheduleController.SAVE_FILE);
+            java.lang.reflect.Type type =
+                new com.google.gson.reflect.TypeToken<List<RecurringScheduleBlock>>(){}.getType();
+            List<RecurringScheduleBlock> records =
+                AssignmentCompletionController.GSON.fromJson(json, type);
+            return records != null ? records : List.of();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    private VBox buildRecurringDayCard(RecurringScheduleBlock b) {
+        String color = (b.color != null && !b.color.isBlank()) ? b.color : "#800000";
+
+        VBox card = new VBox(5);
+        card.setPadding(new Insets(12, 16, 12, 16));
+        card.setStyle(
+            "-fx-background-color: white;" +
+            "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";" +
+            "-fx-border-width: 1 1 1 4; -fx-background-radius: 3;"
+        );
+
+        Label title = new Label(b.title != null ? b.title : "Untitled");
+        title.setStyle("-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        card.getChildren().add(title);
+
+        Label timeLbl = new Label(fmt12h(b.startTime) + " – " + fmt12h(b.endTime));
+        timeLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #666666;");
+        card.getChildren().add(timeLbl);
+
+        if (b.subject != null && !b.subject.isBlank()) {
+            Label subjectLbl = new Label(b.subject);
+            subjectLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #888888;");
+            card.getChildren().add(subjectLbl);
+        }
+        return card;
+    }
+
+    private static String fmt12h(String hhmm) {
+        try {
+            return LocalTime.parse(hhmm, DateTimeFormatter.ofPattern("HH:mm"))
+                            .format(DateTimeFormatter.ofPattern("h:mm a"));
+        } catch (Exception e) {
+            return hhmm != null ? hhmm : "";
+        }
+    }
 
     private void loadFeatureView(String fxmlName) {
         if (calendarCenter == null) {
@@ -689,8 +779,14 @@ public class PlannerController implements Initializable {
             Node view = loader.load();
 
             Object ctrl = loader.getController();
-            if (ctrl instanceof AssignmentCompletionController acc) {
+            if (ctrl instanceof AssignmentCompletionController) {
+                AssignmentCompletionController acc = (AssignmentCompletionController) ctrl;
                 acc.setOnBack(() -> {
+                    renderCalendar();
+                    rootPane.setCenter(calendarCenter);
+                });
+            } else if (ctrl instanceof RecurringScheduleController rsc) {
+                rsc.setOnBack(() -> {
                     renderCalendar();
                     rootPane.setCenter(calendarCenter);
                 });
