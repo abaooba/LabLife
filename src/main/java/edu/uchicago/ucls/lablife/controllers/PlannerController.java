@@ -125,15 +125,16 @@ public class PlannerController implements Initializable {
         dayOfWeekHeader.setManaged(showDow);
 
         List<HomeworkRecord> homework = loadHomework();
+        List<RecurringScheduleBlock> recurring = loadRecurringBlocks();
 
         switch (viewMode) {
-            case WEEK  -> renderWeek(homework);
-            case MONTH -> renderMonth(homework);
+            case WEEK  -> renderWeek(homework, recurring);
+            case MONTH -> renderMonth(homework, recurring);
             case DAY   -> renderDay(homework);
         }
     }
 
-    private void renderWeek(List<HomeworkRecord> homework) {
+    private void renderWeek(List<HomeworkRecord> homework, List<RecurringScheduleBlock> recurring) {
         LocalDate start = currentWeekStart;
         LocalDate end   = start.plusDays(6);
         lblMonthYear.setText(formatRange(start, end));
@@ -144,12 +145,12 @@ public class PlannerController implements Initializable {
         calendarGrid.getRowConstraints().add(rc);
 
         for (int col = 0; col < 7; col++) {
-            VBox cell = buildCell(start.plusDays(col), homework, /*maxChips=*/ 8, /*chipFontSize=*/ 11);
+            VBox cell = buildCell(start.plusDays(col), homework, recurring, /*maxChips=*/ 8, /*chipFontSize=*/ 11);
             calendarGrid.add(cell, col, 0);
         }
     }
 
-    private void renderMonth(List<HomeworkRecord> homework) {
+    private void renderMonth(List<HomeworkRecord> homework, List<RecurringScheduleBlock> recurring) {
         lblMonthYear.setText(currentMonth.format(MONTH_FMT));
 
         for (int i = 0; i < 6; i++) {
@@ -168,7 +169,7 @@ public class PlannerController implements Initializable {
                 int cellIndex = row * 7 + col;
                 boolean isActive = cellIndex >= startCol && day <= daysInMonth;
 
-                VBox cell = buildCell(isActive ? currentMonth.atDay(day) : null, homework, 2, 9);
+                VBox cell = buildCell(isActive ? currentMonth.atDay(day) : null, homework, recurring, 2, 9);
                 calendarGrid.add(cell, col, row);
                 if (isActive) day++;
             }
@@ -291,7 +292,7 @@ public class PlannerController implements Initializable {
         return s + " – " + e + ", " + year;
     }
 
-    private VBox buildCell(LocalDate date, List<HomeworkRecord> homework, int maxChips, int chipFontSize) {
+    private VBox buildCell(LocalDate date, List<HomeworkRecord> homework, List<RecurringScheduleBlock> recurring, int maxChips, int chipFontSize) {
         VBox cell = new VBox(4);
         cell.setPadding(new Insets(6));
         cell.setAlignment(Pos.TOP_LEFT);
@@ -324,19 +325,50 @@ public class PlannerController implements Initializable {
 
         VBox entryArea = new VBox(2);
         String isoDate = date.toString();
+        String dowName = date.getDayOfWeek().name();
+        int maxLen = (chipFontSize >= 11) ? 22 : 13;
+
+        List<RecurringScheduleBlock> dayBlocks = recurring.stream()
+                .filter(b -> b.days != null && b.days.contains(dowName))
+                .sorted(Comparator.comparing(b -> {
+                    try { return LocalTime.parse(b.startTime, DateTimeFormatter.ofPattern("HH:mm")); }
+                    catch (Exception ex) { return LocalTime.MIDNIGHT; }
+                }))
+                .collect(Collectors.toList());
+
         List<HomeworkRecord> dayItems = homework.stream()
                 .filter(r -> isoDate.equals(r.dueDate))
                 .collect(Collectors.toList());
 
+        int totalItems = dayBlocks.size() + dayItems.size();
         int shown = 0;
+
+        for (RecurringScheduleBlock b : dayBlocks) {
+            if (shown >= maxChips) break;
+            String label = (b.subject != null && !b.subject.isBlank()) ? b.subject
+                          : (b.title   != null && !b.title.isBlank())   ? b.title
+                          : "Class";
+            String time = fmt12hShort(b.startTime);
+            String text = (time.isEmpty() ? "" : time + " ") + label;
+            if (text.length() > maxLen) text = text.substring(0, maxLen - 1) + "…";
+            String chipColor = (b.color != null && !b.color.isBlank()) ? b.color : accentColor;
+            Label chip = new Label(text);
+            chip.setMaxWidth(Double.MAX_VALUE);
+            chip.setStyle("-fx-background-color: white; -fx-text-fill: " + chipColor + ";"
+                    + "-fx-font-size: " + chipFontSize + "; -fx-padding: 1 5; -fx-background-radius: 3;"
+                    + "-fx-border-color: " + chipColor + "; -fx-border-radius: 3; -fx-border-width: 1;"
+                    + "-fx-font-weight: bold;");
+            entryArea.getChildren().add(chip);
+            shown++;
+        }
+
         for (HomeworkRecord r : dayItems) {
             if (shown >= maxChips) {
-                Label more = new Label("+" + (dayItems.size() - shown) + " more");
+                Label more = new Label("+" + (totalItems - shown) + " more");
                 more.setStyle("-fx-font-size: " + chipFontSize + "; -fx-text-fill: #888888; -fx-padding: 1 2;");
                 entryArea.getChildren().add(more);
                 break;
             }
-            int maxLen = (chipFontSize >= 11) ? 22 : 13;
             String raw  = (r.subject != null && !r.subject.isBlank()) ? r.subject : r.task;
             String text = raw.length() > maxLen ? raw.substring(0, maxLen - 1) + "…" : raw;
             String chipColor;
@@ -358,6 +390,15 @@ public class PlannerController implements Initializable {
 
         cell.getChildren().add(entryArea);
         return cell;
+    }
+
+    private static String fmt12hShort(String hhmm) {
+        try {
+            return LocalTime.parse(hhmm, DateTimeFormatter.ofPattern("HH:mm"))
+                            .format(DateTimeFormatter.ofPattern("h:mma")).toLowerCase();
+        } catch (Exception e) {
+            return hhmm != null ? hhmm : "";
+        }
     }
 
     // ── Homework data ─────────────────────────────────────────────────────────
