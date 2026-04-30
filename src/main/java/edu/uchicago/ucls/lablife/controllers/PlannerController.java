@@ -8,6 +8,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.AssignmentEditController;
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentNotesController;
 import edu.uchicago.ucls.lablife.controllers.planner.CalendarSyncController;
 import edu.uchicago.ucls.lablife.controllers.planner.ColorCodedPlannerController;
+import edu.uchicago.ucls.lablife.controllers.planner.FocusTimerController;
 import edu.uchicago.ucls.lablife.controllers.planner.LABRetreatsController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
@@ -814,6 +815,7 @@ public class PlannerController implements Initializable {
     @FXML private void onAssessmentCalendar()   { loadFeatureView("planner/assessment-calendar.fxml"); }
     @FXML private void onDueDateReminders()     { System.out.println("[LabLife] Opening feature: Due Date Reminders"); }
     @FXML private void onColorPlanner()         { loadFeatureView("planner/color-coded-planner.fxml"); }
+    @FXML private void onFocusTimer()           { loadFeatureView("planner/focus-timer.fxml"); }
     @FXML private void onLABRetreats()          { loadFeatureView("planner/lab-retreats.fxml"); }
     @FXML private void onRecurringSchedule()    { loadFeatureView("planner/recurring-schedule.fxml"); }
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
@@ -904,6 +906,8 @@ public class PlannerController implements Initializable {
                 anc.setOnBack(backAction);
             } else if (ctrl instanceof LABRetreatsController lrc) {
                 lrc.setOnBack(backAction);
+            } else if (ctrl instanceof FocusTimerController ftc) {
+                ftc.setOnBack(backAction);
             }
 
             rootPane.setCenter(view);
