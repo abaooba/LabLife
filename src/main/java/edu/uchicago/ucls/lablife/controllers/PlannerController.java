@@ -460,7 +460,12 @@ public class PlannerController implements Initializable {
             chip.setMaxWidth(Double.MAX_VALUE);
             chip.setStyle("-fx-background-color: #fdf1f1; -fx-text-fill: " + accentColor + ";"
                     + "-fx-font-size: " + chipFontSize + "; -fx-padding: 2 6; -fx-background-radius: 3;"
-                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 3; -fx-border-width: 1;");
+                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 3; -fx-border-width: 1;"
+                    + "-fx-cursor: hand;");
+            chip.setOnMouseClicked(e -> {
+                e.consume();
+                showEventDetailDialog(ev);
+            });
             entryArea.getChildren().add(chip);
             shown++;
         }
@@ -572,7 +577,8 @@ public class PlannerController implements Initializable {
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
                 + "-fx-border-width: 1 1 1 4;"
-                + "-fx-background-radius: 3;");
+                + "-fx-background-radius: 6;"
+                + "-fx-cursor: hand;");
 
         String title = (e.title != null && !e.title.isBlank()) ? e.title : "Event";
         Label titleLbl = new Label(title);
@@ -583,7 +589,82 @@ public class PlannerController implements Initializable {
         Label timeLbl = new Label(timeText);
         timeLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #666666;");
         card.getChildren().add(timeLbl);
+        card.setOnMouseClicked(ev -> showEventDetailDialog(e));
         return card;
+    }
+
+    private void showEventDetailDialog(EventRecord event) {
+        String headerColor = accentColor;
+
+        HBox header = new HBox(10);
+        header.setStyle("-fx-background-color: " + headerColor + "; -fx-padding: 14 20;");
+        header.setAlignment(Pos.CENTER_LEFT);
+        Label lblApp = new Label("LabLife");
+        lblApp.setStyle("-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;");
+        Label lblSub = new Label("/ Event Details");
+        lblSub.setStyle("-fx-text-fill: rgba(255,255,255,0.75); -fx-font-size: 13;");
+        header.getChildren().addAll(lblApp, lblSub);
+
+        VBox content = new VBox(10);
+        content.setPadding(new Insets(24));
+        content.setStyle("-fx-background-color: #f4f4f4;");
+
+        Label title = new Label((event.title != null && !event.title.isBlank()) ? event.title : "Event");
+        title.setStyle("-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        content.getChildren().add(title);
+
+        String dateText = "Date: " + LocalDate.parse(event.date).format(DateTimeFormatter.ofPattern("MMMM d, yyyy"));
+        Label dateLbl = new Label(dateText);
+        dateLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #555555;");
+        content.getChildren().add(dateLbl);
+
+        String timeText = "Time: " + fmt12h(event.startTime) + " - " + fmt12h(event.endTime);
+        Label timeLbl = new Label(timeText);
+        timeLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #555555;");
+        content.getChildren().add(timeLbl);
+
+        Button deleteBtn = new Button("Delete Event");
+        deleteBtn.setStyle("-fx-background-color: #b71c1c; -fx-text-fill: white;"
+                + "-fx-padding: 8 18; -fx-background-radius: 4; -fx-cursor: hand; -fx-font-weight: bold;");
+        Button closeBtn = new Button("Close");
+        closeBtn.setStyle("-fx-background-color: " + headerColor + "; -fx-text-fill: white;"
+                + "-fx-padding: 8 18; -fx-background-radius: 4; -fx-cursor: hand; -fx-font-weight: bold;");
+        HBox buttonRow = new HBox(10, deleteBtn, closeBtn);
+        buttonRow.setAlignment(Pos.CENTER_RIGHT);
+        content.getChildren().add(buttonRow);
+
+        BorderPane root = new BorderPane();
+        root.setTop(header);
+        root.setCenter(content);
+
+        Stage detail = new Stage();
+        detail.initModality(Modality.APPLICATION_MODAL);
+        detail.setTitle("Event Details - LabLife");
+        detail.setResizable(false);
+        detail.setScene(new Scene(root, 430, 260));
+
+        closeBtn.setOnAction(e -> detail.close());
+        deleteBtn.setOnAction(e -> {
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Delete this event?", ButtonType.YES, ButtonType.NO);
+            confirm.setTitle("LabLife");
+            confirm.setHeaderText(null);
+            confirm.showAndWait().ifPresent(choice -> {
+                if (choice == ButtonType.YES) {
+                    deleteEventById(event.id);
+                    detail.close();
+                    renderCalendar();
+                }
+            });
+        });
+
+        detail.showAndWait();
+    }
+
+    private void deleteEventById(String eventId) {
+        List<EventRecord> events = new ArrayList<>(loadEvents());
+        events.removeIf(e -> eventId != null && eventId.equals(e.id));
+        saveEvents(events);
     }
 
     private void showAddEventDialog(LocalDate selectedDate) {
