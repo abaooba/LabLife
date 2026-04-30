@@ -10,6 +10,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.CalendarSyncController;
 import edu.uchicago.ucls.lablife.controllers.planner.ColorCodedPlannerController;
 import edu.uchicago.ucls.lablife.controllers.planner.FocusTimerController;
 import edu.uchicago.ucls.lablife.controllers.planner.LABRetreatsController;
+import edu.uchicago.ucls.lablife.controllers.planner.EventRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
@@ -29,6 +30,8 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Alert;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -37,6 +40,7 @@ import javafx.scene.layout.RowConstraints;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.input.MouseEvent;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -44,6 +48,8 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -88,6 +94,8 @@ public class PlannerController implements Initializable {
             DateTimeFormatter.ofPattern("yyyy");
     private static final DateTimeFormatter HOLIDAY_FMT =
             DateTimeFormatter.ofPattern("MMMM d");
+    private static final Path EVENT_FILE =
+            Paths.get(System.getProperty("user.home"), ".lablife", "events.json");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -133,15 +141,16 @@ public class PlannerController implements Initializable {
 
         List<HomeworkRecord> homework = loadHomework();
         List<RecurringScheduleBlock> recurring = loadRecurringBlocks();
+        List<EventRecord> events = loadEvents();
 
         switch (viewMode) {
-            case WEEK  -> renderWeek(homework, recurring);
-            case MONTH -> renderMonth(homework, recurring);
-            case DAY   -> renderDay(homework);
+            case WEEK  -> renderWeek(homework, recurring, events);
+            case MONTH -> renderMonth(homework, recurring, events);
+            case DAY   -> renderDay(homework, events);
         }
     }
 
-    private void renderWeek(List<HomeworkRecord> homework, List<RecurringScheduleBlock> recurring) {
+    private void renderWeek(List<HomeworkRecord> homework, List<RecurringScheduleBlock> recurring, List<EventRecord> events) {
         LocalDate start = currentWeekStart;
         LocalDate end   = start.plusDays(6);
         lblMonthYear.setText(formatRange(start, end));
@@ -152,12 +161,12 @@ public class PlannerController implements Initializable {
         calendarGrid.getRowConstraints().add(rc);
 
         for (int col = 0; col < 7; col++) {
-            VBox cell = buildCell(start.plusDays(col), homework, recurring, /*maxChips=*/ 8, /*chipFontSize=*/ 11);
+            VBox cell = buildCell(start.plusDays(col), homework, recurring, events, /*maxChips=*/ 8, /*chipFontSize=*/ 11);
             calendarGrid.add(cell, col, 0);
         }
     }
 
-    private void renderMonth(List<HomeworkRecord> homework, List<RecurringScheduleBlock> recurring) {
+    private void renderMonth(List<HomeworkRecord> homework, List<RecurringScheduleBlock> recurring, List<EventRecord> events) {
         lblMonthYear.setText(currentMonth.format(MONTH_FMT));
 
         for (int i = 0; i < 6; i++) {
@@ -176,14 +185,14 @@ public class PlannerController implements Initializable {
                 int cellIndex = row * 7 + col;
                 boolean isActive = cellIndex >= startCol && day <= daysInMonth;
 
-                VBox cell = buildCell(isActive ? currentMonth.atDay(day) : null, homework, recurring, 2, 9);
+                VBox cell = buildCell(isActive ? currentMonth.atDay(day) : null, homework, recurring, events, 2, 9);
                 calendarGrid.add(cell, col, row);
                 if (isActive) day++;
             }
         }
     }
 
-    private void renderDay(List<HomeworkRecord> homework) {
+    private void renderDay(List<HomeworkRecord> homework, List<EventRecord> events) {
         lblMonthYear.setText(currentDay.format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy")));
 
         RowConstraints rc = new RowConstraints();
@@ -231,6 +240,19 @@ public class PlannerController implements Initializable {
         }
 
         String isoDate = currentDay.toString();
+        List<EventRecord> dayEvents = events.stream()
+                .filter(e -> isoDate.equals(e.date))
+                .sorted(Comparator.comparing(e -> e.startTime != null ? e.startTime : "99:99"))
+                .collect(Collectors.toList());
+        if (!dayEvents.isEmpty()) {
+            Label eventsLabel = new Label("Events");
+            eventsLabel.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #444444; -fx-padding: 12 0 4 0;");
+            content.getChildren().add(eventsLabel);
+            for (EventRecord e : dayEvents) {
+                content.getChildren().add(buildEventDayCard(e));
+            }
+        }
+
         List<HomeworkRecord> dayItems = homework.stream()
                 .filter(r -> isoDate.equals(r.dueDate))
                 .collect(Collectors.toList());
@@ -341,7 +363,7 @@ public class PlannerController implements Initializable {
         return last.minusDays(delta);
     }
 
-    private VBox buildCell(LocalDate date, List<HomeworkRecord> homework, List<RecurringScheduleBlock> recurring, int maxChips, int chipFontSize) {
+    private VBox buildCell(LocalDate date, List<HomeworkRecord> homework, List<RecurringScheduleBlock> recurring, List<EventRecord> events, int maxChips, int chipFontSize) {
         VBox cell = new VBox(4);
         cell.setPadding(new Insets(6));
         cell.setAlignment(Pos.TOP_LEFT);
@@ -356,7 +378,7 @@ public class PlannerController implements Initializable {
         if (date == null) return cell;
 
         final LocalDate cellDate = date;
-        cell.setOnMouseClicked(e -> enterDayView(cellDate));
+        cell.setOnMouseClicked(e -> showAddEventDialog(cellDate));
 
         Label dayNum = new Label(String.valueOf(date.getDayOfMonth()));
         int badgeSize = Math.max(24, dayNumberFontSize + 12);
@@ -392,11 +414,16 @@ public class PlannerController implements Initializable {
                 }))
                 .collect(Collectors.toList());
 
+        List<EventRecord> dayEvents = events.stream()
+                .filter(ev -> isoDate.equals(ev.date))
+                .sorted(Comparator.comparing(ev -> ev.startTime != null ? ev.startTime : "99:99"))
+                .collect(Collectors.toList());
+
         List<HomeworkRecord> dayItems = homework.stream()
                 .filter(r -> isoDate.equals(r.dueDate))
                 .collect(Collectors.toList());
 
-        int totalItems = dayBlocks.size() + dayItems.size();
+        int totalItems = dayBlocks.size() + dayEvents.size() + dayItems.size();
         int shown = 0;
 
         for (RecurringScheduleBlock b : dayBlocks) {
@@ -414,6 +441,26 @@ public class PlannerController implements Initializable {
                     + "-fx-font-size: " + chipFontSize + "; -fx-padding: 1 5; -fx-background-radius: 3;"
                     + "-fx-border-color: " + chipColor + "; -fx-border-radius: 3; -fx-border-width: 1;"
                     + "-fx-font-weight: bold;");
+            entryArea.getChildren().add(chip);
+            shown++;
+        }
+
+        for (EventRecord ev : dayEvents) {
+            if (shown >= maxChips) {
+                Label more = new Label("+" + (totalItems - shown) + " more");
+                more.setStyle("-fx-font-size: " + chipFontSize + "; -fx-text-fill: #888888; -fx-padding: 1 2;");
+                entryArea.getChildren().add(more);
+                break;
+            }
+            String label = (ev.title != null && !ev.title.isBlank()) ? ev.title : "Event";
+            String time = fmt12hShort(ev.startTime);
+            String text = (time.isEmpty() ? "" : time + " ") + label;
+            if (text.length() > maxLen) text = text.substring(0, maxLen - 1) + "…";
+            Label chip = new Label(text);
+            chip.setMaxWidth(Double.MAX_VALUE);
+            chip.setStyle("-fx-background-color: #fdf1f1; -fx-text-fill: " + accentColor + ";"
+                    + "-fx-font-size: " + chipFontSize + "; -fx-padding: 2 6; -fx-background-radius: 3;"
+                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 3; -fx-border-width: 1;");
             entryArea.getChildren().add(chip);
             shown++;
         }
@@ -494,6 +541,152 @@ public class PlannerController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    private List<EventRecord> loadEvents() {
+        if (!Files.exists(EVENT_FILE)) return List.of();
+        try {
+            String json = Files.readString(EVENT_FILE);
+            Type type = new TypeToken<List<EventRecord>>(){}.getType();
+            List<EventRecord> records = AssignmentCompletionController.GSON.fromJson(json, type);
+            return records != null ? records : List.of();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    private void saveEvents(List<EventRecord> records) {
+        try {
+            Files.createDirectories(EVENT_FILE.getParent());
+            Files.writeString(EVENT_FILE, AssignmentCompletionController.GSON.toJson(records));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private VBox buildEventDayCard(EventRecord e) {
+        String color = accentColor;
+
+        VBox card = new VBox(5);
+        card.setPadding(new Insets(12, 16, 12, 16));
+        card.setStyle("-fx-background-color: white;"
+                + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
+                + "-fx-border-width: 1 1 1 4;"
+                + "-fx-background-radius: 3;");
+
+        String title = (e.title != null && !e.title.isBlank()) ? e.title : "Event";
+        Label titleLbl = new Label(title);
+        titleLbl.setStyle("-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        card.getChildren().add(titleLbl);
+
+        String timeText = fmt12h(e.startTime) + " - " + fmt12h(e.endTime);
+        Label timeLbl = new Label(timeText);
+        timeLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #666666;");
+        card.getChildren().add(timeLbl);
+        return card;
+    }
+
+    private void showAddEventDialog(LocalDate selectedDate) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Add Event - LabLife");
+        dialog.setHeaderText("Create Event");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField titleField = new TextField();
+        titleField.setPromptText("Event title");
+        titleField.setPrefWidth(240);
+
+        ComboBox<Integer> monthBox = new ComboBox<>();
+        for (int m = 1; m <= 12; m++) monthBox.getItems().add(m);
+        monthBox.setValue(selectedDate.getMonthValue());
+
+        ComboBox<Integer> dayBox = new ComboBox<>();
+        ComboBox<Integer> yearBox = new ComboBox<>();
+        for (int y = selectedDate.getYear() - 1; y <= selectedDate.getYear() + 2; y++) yearBox.getItems().add(y);
+        yearBox.setValue(selectedDate.getYear());
+
+        Runnable refillDays = () -> {
+            int year = yearBox.getValue();
+            int month = monthBox.getValue();
+            int maxDay = YearMonth.of(year, month).lengthOfMonth();
+            int current = dayBox.getValue() != null ? dayBox.getValue() : selectedDate.getDayOfMonth();
+            dayBox.getItems().clear();
+            for (int d = 1; d <= maxDay; d++) dayBox.getItems().add(d);
+            dayBox.setValue(Math.min(current, maxDay));
+        };
+        refillDays.run();
+        monthBox.setOnAction(e -> refillDays.run());
+        yearBox.setOnAction(e -> refillDays.run());
+
+        List<String> timeOptions = new ArrayList<>();
+        for (int h = 0; h < 24; h++) {
+            for (int m = 0; m < 60; m += 15) {
+                timeOptions.add(String.format("%02d:%02d", h, m));
+            }
+        }
+
+        ComboBox<String> startBox = new ComboBox<>();
+        startBox.getItems().addAll(timeOptions);
+        startBox.setValue("08:00");
+        ComboBox<String> endBox = new ComboBox<>();
+        endBox.getItems().addAll(timeOptions);
+        endBox.setValue("09:00");
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(10, 10, 0, 10));
+        grid.add(new Label("Event"), 0, 0);
+        grid.add(titleField, 1, 0, 3, 1);
+        grid.add(new Label("Month"), 0, 1);
+        grid.add(monthBox, 1, 1);
+        grid.add(new Label("Day"), 2, 1);
+        grid.add(dayBox, 3, 1);
+        grid.add(new Label("Year"), 0, 2);
+        grid.add(yearBox, 1, 2);
+        grid.add(new Label("Start"), 0, 3);
+        grid.add(startBox, 1, 3);
+        grid.add(new Label("End"), 2, 3);
+        grid.add(endBox, 3, 3);
+
+        dialog.getDialogPane().setContent(grid);
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.setStyle("-fx-background-color: " + accentColor + "; -fx-text-fill: white; -fx-font-weight: bold;");
+
+        dialog.showAndWait().ifPresent(result -> {
+            if (result != ButtonType.OK) return;
+
+            String title = titleField.getText() != null ? titleField.getText().trim() : "";
+            if (title.isBlank()) {
+                Alert alert = new Alert(Alert.AlertType.WARNING, "Please enter an event title.");
+                alert.setHeaderText(null);
+                alert.setTitle("LabLife");
+                alert.showAndWait();
+                return;
+            }
+
+            LocalTime start = LocalTime.parse(startBox.getValue(), DateTimeFormatter.ofPattern("HH:mm"));
+            LocalTime end = LocalTime.parse(endBox.getValue(), DateTimeFormatter.ofPattern("HH:mm"));
+            if (!end.isAfter(start)) {
+                Alert alert = new Alert(Alert.AlertType.WARNING, "End time must be after start time.");
+                alert.setHeaderText(null);
+                alert.setTitle("LabLife");
+                alert.showAndWait();
+                return;
+            }
+
+            LocalDate eventDate = LocalDate.of(yearBox.getValue(), monthBox.getValue(), dayBox.getValue());
+            List<EventRecord> events = new ArrayList<>(loadEvents());
+            EventRecord rec = new EventRecord();
+            rec.id = UUID.randomUUID().toString();
+            rec.title = title;
+            rec.date = eventDate.toString();
+            rec.startTime = startBox.getValue();
+            rec.endTime = endBox.getValue();
+            events.add(rec);
+            saveEvents(events);
+            renderCalendar();
+        });
     }
 
     // ── Navigation handlers ───────────────────────────────────────────────────
@@ -869,6 +1062,22 @@ public class PlannerController implements Initializable {
                             .format(DateTimeFormatter.ofPattern("h:mm a"));
         } catch (Exception e) {
             return hhmm != null ? hhmm : "";
+        }
+    }
+
+    @FXML
+    private void onFeatureHoverIn(MouseEvent event) {
+        if (event.getSource() instanceof Button btn) {
+            btn.setScaleX(1.04);
+            btn.setScaleY(1.04);
+        }
+    }
+
+    @FXML
+    private void onFeatureHoverOut(MouseEvent event) {
+        if (event.getSource() instanceof Button btn) {
+            btn.setScaleX(1.0);
+            btn.setScaleY(1.0);
         }
     }
 

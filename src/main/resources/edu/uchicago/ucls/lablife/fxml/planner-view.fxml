@@ -33,46 +33,55 @@
 
             <Button fx:id="btnHomeworkEntry"        text="Add Assignment"
                     maxWidth="Infinity" onAction="#onHomeworkEntry"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnAssignmentCompletion" text="Completion Tracker"
                     maxWidth="Infinity" onAction="#onAssignmentCompletion"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnAssessmentCalendar"   text="Assessment Calendar"
                     maxWidth="Infinity" onAction="#onAssessmentCalendar"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnDueDateReminders"     text="Overdue Assignments"
                     maxWidth="Infinity" onAction="#onOverdueWork"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnColorPlanner"         text="Color-Coded Planner"
                     maxWidth="Infinity" onAction="#onColorPlanner"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnFocusTimer"           text="Focus Timer"
                     maxWidth="Infinity" onAction="#onFocusTimer"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnLABRetreats"          text="LABRetreats"
                     maxWidth="Infinity" onAction="#onLABRetreats"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnRecurringSchedule"    text="Recurring Schedule"
                     maxWidth="Infinity" onAction="#onRecurringSchedule"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnAssignmentNotes"      text="Assignment Notes"
                     maxWidth="Infinity" onAction="#onAssignmentNotes"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
