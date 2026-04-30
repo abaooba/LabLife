@@ -56,6 +56,11 @@
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
+            <Button fx:id="btnLABRetreats"          text="LABRetreats"
+                    maxWidth="Infinity" onAction="#onLABRetreats"
+                    style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
+                           -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
+                           -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnRecurringSchedule"    text="Recurring Schedule"
                     maxWidth="Infinity" onAction="#onRecurringSchedule"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
