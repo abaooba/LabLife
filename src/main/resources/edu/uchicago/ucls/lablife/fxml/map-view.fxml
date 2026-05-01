@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.MapController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+            <Label text="/ Map"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox alignment="CENTER" spacing="8">
+            <Label text="Coming soon"
+                   style="-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+            <Label text="The interactive school map is on its way."
+                   style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: white; -fx-padding: 12 20;
+                     -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

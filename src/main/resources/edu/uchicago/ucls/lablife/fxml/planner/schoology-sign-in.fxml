@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.SchoologySignInController"
+            style="-fx-background-color: white;">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-font-size: 12; -fx-padding: 5 12; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-border-color: transparent;"/>
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+            <Label text="/ Schoology Sync"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: white; -fx-background: white; -fx-border-color: transparent;">
+            <VBox spacing="16" style="-fx-padding: 28 36;">
+
+                <Label text="Connect to Schoology"
+                       style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                <Label fx:id="lblStatus" wrapText="true"
+                       text="Sign in with your Schoology API credentials. Your school's IT admin can provide a consumer key and secret. Your User ID can be found in your Schoology profile URL."
+                       style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+
+                <Separator/>
+
+                <!-- Sign-in form -->
+                <GridPane hgap="12" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="140"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <Label text="Consumer Key"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #444444;"
+                           GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <TextField fx:id="tfConsumerKey" promptText="paste consumer key from school IT"
+                               GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                    <Label text="Consumer Secret"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #444444;"
+                           GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <PasswordField fx:id="pfConsumerSecret" promptText="paste consumer secret"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                    <Label text="Schoology User ID"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #444444;"
+                           GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                    <TextField fx:id="tfUserId" promptText="e.g. 12345678"
+                               GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                </GridPane>
+
+                <CheckBox fx:id="cbAutoStudyPlan"
+                          text="Auto-generate study plans for upcoming tests"
+                          style="-fx-font-size: 13; -fx-text-fill: #333333;"/>
+
+                <HBox spacing="10">
+                    <Button fx:id="btnSave" text="Save Credentials" onAction="#onSave"
+                            style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
+                                   -fx-padding: 8 18; -fx-background-radius: 4;
+                                   -fx-cursor: hand; -fx-font-size: 13;"/>
+                    <Button fx:id="btnSync" text="Sync Now" onAction="#onSync"
+                            style="-fx-background-color: #800000; -fx-text-fill: white;
+                                   -fx-padding: 8 22; -fx-background-radius: 4;
+                                   -fx-cursor: hand; -fx-font-size: 13; -fx-font-weight: bold;"/>
+                    <Button fx:id="btnSignOut" text="Sign Out" onAction="#onSignOut"
+                            style="-fx-background-color: white; -fx-text-fill: #800000;
+                                   -fx-border-color: #800000; -fx-border-radius: 4;
+                                   -fx-padding: 8 18; -fx-background-radius: 4;
+                                   -fx-cursor: hand; -fx-font-size: 13;"/>
+                </HBox>
+
+                <Label fx:id="lblLastSync"
+                       style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-style: italic;"/>
+
+                <Separator/>
+
+                <!-- Sync result panel -->
+                <VBox fx:id="resultBox" spacing="8" visible="false" managed="false">
+                    <Label text="Sync Summary"
+                           style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                    <Label fx:id="lblHomeworkCount" style="-fx-font-size: 13; -fx-text-fill: #444444;"/>
+                    <Label fx:id="lblTestsCount"    style="-fx-font-size: 13; -fx-text-fill: #444444;"/>
+                    <Label fx:id="lblProjectsCount" style="-fx-font-size: 13; -fx-text-fill: #444444;"/>
+                    <Label fx:id="lblStudyCount"    style="-fx-font-size: 13; -fx-text-fill: #444444;"/>
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>
