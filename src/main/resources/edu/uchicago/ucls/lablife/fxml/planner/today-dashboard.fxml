@@ -69,10 +69,14 @@
                            -fx-font-size: 13; -fx-font-weight: bold;
                            -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
                            -fx-border-color: #800000; -fx-border-radius: 4;"/>
-            <Button text="Open Planner →" onAction="#onOpenPlanner"
+            <Button text="Planner →" onAction="#onOpenPlanner"
                     style="-fx-background-color: #800000; -fx-text-fill: white;
-                           -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                           -fx-font-size: 14; -fx-font-weight: bold;
+                           -fx-padding: 10 28; -fx-background-radius: 4; -fx-cursor: hand;"/>
+            <Button text="Map →" onAction="#onOpenMap"
+                    style="-fx-background-color: #1e3a5f; -fx-text-fill: white;
+                           -fx-font-size: 14; -fx-font-weight: bold;
+                           -fx-padding: 10 28; -fx-background-radius: 4; -fx-cursor: hand;"/>
         </HBox>
     </bottom>
 

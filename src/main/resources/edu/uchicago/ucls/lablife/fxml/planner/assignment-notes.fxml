@@ -6,33 +6,60 @@
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="edu.uchicago.ucls.lablife.controllers.planner.AssignmentNotesController"
-            style="-fx-background-color: #f4f4f4;"
+            style="-fx-background-color: linear-gradient(to bottom, #fdf6f6 0%, #f4f4f4 100%);"
             prefWidth="900" prefHeight="650">
 
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="10"
-              style="-fx-background-color: #800000; -fx-padding: 12 20;">
-            <Button text="← Calendar" onAction="#onBack"
-                    style="-fx-background-color: transparent; -fx-text-fill: white;
-                           -fx-font-weight: bold; -fx-font-size: 13;
-                           -fx-cursor: hand; -fx-padding: 0;"/>
-            <VBox spacing="1">
-                <Label text="LabLife"
-                       style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
-                <Label text="Assignment Notes"
-                       style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+        <VBox>
+            <!-- Header bar -->
+            <HBox alignment="CENTER_LEFT" spacing="10"
+                  style="-fx-background-color: #800000; -fx-padding: 14 22;">
+                <Button text="← Calendar" onAction="#onBack"
+                        style="-fx-background-color: rgba(0,0,0,0.18); -fx-text-fill: white;
+                               -fx-font-weight: bold; -fx-font-size: 12;
+                               -fx-cursor: hand; -fx-padding: 6 14;
+                               -fx-background-radius: 4;"/>
+                <VBox spacing="1">
+                    <Label text="LabLife"
+                           style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                    <Label text="Assignment Notes"
+                           style="-fx-text-fill: #ffd6d6; -fx-font-size: 12; -fx-font-style: italic;"/>
+                </VBox>
+            </HBox>
+
+            <!-- Title strip + filter toggle -->
+            <VBox spacing="14"
+                  style="-fx-background-color: white; -fx-padding: 22 28 18 28;
+                         -fx-border-color: #e8e8e8; -fx-border-width: 0 0 1 0;">
+                <HBox alignment="BOTTOM_LEFT" spacing="14">
+                    <VBox spacing="4">
+                        <Label text="All Your Notes"
+                               style="-fx-font-size: 24; -fx-font-weight: bold;
+                                      -fx-text-fill: #2a2a2a;"/>
+                        <Label fx:id="lblSummary"
+                               style="-fx-font-size: 12; -fx-text-fill: #888888;"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <!-- Filter pill toggle -->
+                    <HBox fx:id="filterBar" spacing="6" alignment="CENTER_RIGHT">
+                        <Button fx:id="btnFilterAll" text="All Assignments"
+                                onAction="#onShowAll"/>
+                        <Button fx:id="btnFilterWeek" text="Next 7 Days"
+                                onAction="#onShowWeek"/>
+                    </HBox>
+                </HBox>
             </VBox>
-        </HBox>
+        </VBox>
     </top>
 
     <center>
-        <VBox alignment="CENTER" spacing="12"
-              style="-fx-padding: 40; -fx-background-color: #f4f4f4;">
-            <Label text="Assignment Notes"
-                   style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
-            <Label text="Coming soon."
-                   style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
-        </VBox>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: transparent; -fx-background: transparent;
+                           -fx-border-color: transparent; -fx-padding: 0;">
+            <VBox fx:id="listBox" spacing="14"
+                  style="-fx-padding: 26 32 36 32;"/>
+        </ScrollPane>
     </center>
 
 </BorderPane>

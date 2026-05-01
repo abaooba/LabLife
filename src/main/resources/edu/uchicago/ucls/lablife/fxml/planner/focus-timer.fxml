@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.FocusTimerController"
+            style="-fx-background-color: #f4f4f4;"
+            prefWidth="900" prefHeight="650">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Calendar" onAction="#onBack"
+                    style="-fx-background-color: transparent; -fx-text-fill: white;
+                           -fx-font-weight: bold; -fx-font-size: 13;
+                           -fx-cursor: hand; -fx-padding: 0;"/>
+            <VBox spacing="1">
+                <Label text="LabLife"
+                       style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                <Label text="Focus Timer"
+                       style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+            </VBox>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="16" alignment="TOP_CENTER"
+              style="-fx-padding: 28 24 24 24; -fx-background-color: #f4f4f4;">
+
+            <HBox spacing="10" alignment="CENTER"
+                  style="-fx-background-color: white; -fx-background-radius: 8;
+                         -fx-border-color: #e1e1e1; -fx-border-radius: 8; -fx-padding: 14 16;">
+                <ToggleButton fx:id="btnPomodoro" text="Pomodoro" onAction="#onPomodoroMode"
+                              style="-fx-background-color: #800000; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                <ToggleButton fx:id="btnStopwatch" text="Stopwatch" onAction="#onStopwatchMode"
+                              style="-fx-background-color: #e0e0e0; -fx-text-fill: #333333;"/>
+            </HBox>
+
+            <VBox alignment="CENTER" spacing="10"
+                  style="-fx-background-color: white; -fx-background-radius: 8;
+                         -fx-border-color: #e1e1e1; -fx-border-radius: 8; -fx-padding: 24 30;">
+                <Label fx:id="lblClock" text="25:00"
+                       style="-fx-font-size: 64; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                <Label fx:id="lblStatus" text="Pomodoro paused."
+                       style="-fx-font-size: 13; -fx-text-fill: #666666;"/>
+
+                <HBox spacing="10" alignment="CENTER">
+                    <Button fx:id="btnStartPause" text="Start" onAction="#onStartPause"
+                            style="-fx-background-color: #800000; -fx-text-fill: white;
+                                   -fx-padding: 8 22; -fx-background-radius: 4;
+                                   -fx-cursor: hand; -fx-font-weight: bold;"/>
+                    <Button fx:id="btnReset" text="Reset" onAction="#onReset"
+                            style="-fx-background-color: #e0e0e0; -fx-text-fill: #333333;
+                                   -fx-padding: 8 22; -fx-background-radius: 4;
+                                   -fx-cursor: hand;"/>
+                    <Button fx:id="btnPomodoroPreset" text="5 min break" onAction="#onPomodoroPreset"
+                            style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
+                                   -fx-padding: 8 22; -fx-background-radius: 4;
+                                   -fx-cursor: hand;"/>
+                </HBox>
+            </VBox>
+
+        </VBox>
+    </center>
+
+</BorderPane>
