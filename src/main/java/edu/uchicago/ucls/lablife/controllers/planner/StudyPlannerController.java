@@ -39,6 +39,8 @@ public class StudyPlannerController implements Initializable {
         cmbSession.getItems().addAll(
             "30 minutes", "1 hour", "1.5 hours", "2 hours", "2.5 hours", "3 hours");
         cmbSession.setValue("1 hour");
+        sliderPrep.setValue(3);
+        lblPrepDesc.setText(PREP_LABELS[3]);
         sliderPrep.valueProperty().addListener((obs, o, n) ->
             lblPrepDesc.setText(PREP_LABELS[(int) Math.round(n.doubleValue())]));
     }
@@ -60,40 +62,65 @@ public class StudyPlannerController implements Initializable {
         if (!start.isBefore(due)) { warn("Start date must be before the due date."); return; }
 
         int    prep       = (int) Math.round(sliderPrep.getValue());
-        double totalHrs   = hoursForPreparedness(prep);
         double sessionHrs = sessionHours();
 
         List<LocalDate> days = new ArrayList<>();
         for (LocalDate d = start; d.isBefore(due); d = d.plusDays(1)) days.add(d);
 
         Map<String, Integer> dayLoad = loadDayLoad();
+        double totalHrs = hoursForPreparedness(prep, days.size());
 
+        // Weight each day by busyness (inverse) and recency (closer to test = more study)
         double[] weights = new double[days.size()];
         double   totalW  = 0;
         for (int i = 0; i < days.size(); i++) {
             int count = dayLoad.getOrDefault(days.get(i).toString(), 0);
-            weights[i] = Math.max(0.5, 3.0 - count);
+            double busyFactor    = Math.max(0.3, 2.5 - count * 0.5);
+            double recencyFactor = 1.0 + (double) i / Math.max(1, days.size() - 1) * 0.4;
+            weights[i] = busyFactor * recencyFactor;
             totalW += weights[i];
         }
 
+        // Cap each day at 3 hrs or 4 sessions, whichever is smaller; drop days under 0.5 hr
+        double maxDaily = Math.min(3.0, sessionHrs * 4);
         double[] hrs = new double[days.size()];
-        for (int i = 0; i < days.size(); i++)
-            hrs[i] = Math.round((weights[i] / totalW * totalHrs) * 2.0) / 2.0;
+        for (int i = 0; i < days.size(); i++) {
+            double raw = weights[i] / totalW * totalHrs;
+            double capped = Math.min(raw, maxDaily);
+            hrs[i] = capped < 0.5 ? 0.0 : Math.round(capped * 2.0) / 2.0;
+        }
 
-        renderSchedule(name, days, hrs, sessionHrs, dayLoad);
+        renderSchedule(name, days, hrs, sessionHrs, dayLoad, prep);
     }
 
     // ── Rendering ─────────────────────────────────────────────────────────────
 
+    private static final String[] ADVICE = {
+        "",
+        "You have a lot of ground to cover — consistent daily sessions are key.",
+        "Focus on areas you're least confident about first.",
+        "You're in decent shape — target weak spots and review your notes.",
+        "A few focused review sessions should do it.",
+        "Just do a light review — you've got this!"
+    };
+
     private void renderSchedule(String name, List<LocalDate> days,
                                 double[] hrs, double sessionHrs,
-                                Map<String, Integer> dayLoad) {
+                                Map<String, Integer> dayLoad, int prep) {
         scheduleBox.getChildren().clear();
 
         Label header = new Label("Study Schedule  —  " + name);
         header.setStyle("-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #222222;"
                 + "-fx-padding: 8 0 4 0;");
         scheduleBox.getChildren().add(header);
+
+        if (prep >= 1 && prep < ADVICE.length) {
+            Label advice = new Label(ADVICE[prep]);
+            advice.setStyle("-fx-font-size: 12; -fx-text-fill: #555555;"
+                    + "-fx-font-style: italic; -fx-wrap-text: true;");
+            advice.setMaxWidth(Double.MAX_VALUE);
+            scheduleBox.getChildren().add(advice);
+        }
 
         double totalAllocated = 0;
         int    studyDays      = 0;
@@ -218,15 +245,19 @@ public class StudyPlannerController implements Initializable {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private double hoursForPreparedness(int level) {
-        return switch (level) {
-            case 1 -> 15.0;
-            case 2 -> 10.0;
-            case 3 -> 6.0;
-            case 4 -> 3.0;
-            case 5 -> 1.5;
-            default -> 6.0;
+    private double hoursForPreparedness(int level, int daysAvailable) {
+        // Recommended hours per study day based on preparedness
+        double dailyTarget = switch (level) {
+            case 1 -> 2.5;
+            case 2 -> 2.0;
+            case 3 -> 1.5;
+            case 4 -> 1.0;
+            case 5 -> 0.5;
+            default -> 1.5;
         };
+        // Cap effective days at 7 — studying beyond a week for one test has diminishing returns
+        int effectiveDays = Math.max(1, Math.min(daysAvailable, 7));
+        return dailyTarget * effectiveDays;
     }
 
     private double sessionHours() {
