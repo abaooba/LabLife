@@ -7,6 +7,11 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
@@ -18,6 +23,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -27,13 +33,24 @@ public class MapDashboardController implements Initializable {
     @FXML private TextField  searchField;
     @FXML private VBox       roomList;
     @FXML private Label      resultCount;
+    @FXML private Button     filterButton;
 
     private final RoomRepository repo = new RoomRepository();
 
+    private final List<String>  selectedBuildings = new ArrayList<>();
+    private final List<Integer> selectedFloors    = new ArrayList<>();
+    private final List<String>  selectedSubjects  = new ArrayList<>();
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        renderRooms(repo.findAll());
-        searchField.textProperty().addListener((obs, old, val) -> renderRooms(repo.search(val)));
+        applyFilters();
+        searchField.textProperty().addListener((obs, old, val) -> applyFilters());
+    }
+
+    private void applyFilters() {
+        renderRooms(repo.filter(searchField.getText(), selectedBuildings, selectedFloors, selectedSubjects));
+        int active = selectedBuildings.size() + selectedFloors.size() + selectedSubjects.size();
+        filterButton.setText(active == 0 ? "Filter" : "Filter (" + active + ")");
     }
 
     private void renderRooms(List<Room> rooms) {
@@ -73,7 +90,10 @@ public class MapDashboardController implements Initializable {
             if (!meta.isEmpty()) meta.append(" · ");
             meta.append("Floor ").append(r.floor);
         }
-        if (r.category != null) {
+        if (r.subject != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append(r.subject);
+        } else if (r.category != null) {
             if (!meta.isEmpty()) meta.append(" · ");
             meta.append(r.category);
         }
@@ -91,6 +111,85 @@ public class MapDashboardController implements Initializable {
             card.getChildren().add(desc);
         }
         return card;
+    }
+
+    @FXML
+    private void onOpenFilter() {
+        Dialog<Boolean> dialog = new Dialog<>();
+        dialog.setTitle("Filter rooms");
+        dialog.setHeaderText("Show rooms that match any selected option in each group.");
+
+        VBox buildingBox = buildCheckGroup(repo.distinctBuildings(), selectedBuildings);
+        VBox floorBox    = buildIntCheckGroup(repo.distinctFloors(), selectedFloors);
+        VBox subjectBox  = buildCheckGroup(repo.distinctSubjects(), selectedSubjects);
+
+        VBox content = new VBox(16,
+            sectionHeader("Building"), buildingBox,
+            sectionHeader("Floor"),    floorBox,
+            sectionHeader("Subject"),  subjectBox
+        );
+        content.setPadding(new Insets(8, 4, 4, 4));
+
+        ButtonType apply = new ButtonType("Apply", ButtonBar.ButtonData.OK_DONE);
+        ButtonType clear = new ButtonType("Clear all", ButtonBar.ButtonData.LEFT);
+        dialog.getDialogPane().getButtonTypes().addAll(clear, ButtonType.CANCEL, apply);
+        dialog.getDialogPane().setContent(content);
+        dialog.getDialogPane().setPrefWidth(420);
+
+        Button clearBtn = (Button) dialog.getDialogPane().lookupButton(clear);
+        clearBtn.addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
+            buildingBox.getChildren().forEach(n -> { if (n instanceof CheckBox cb) cb.setSelected(false); });
+            floorBox.getChildren().forEach(n ->    { if (n instanceof CheckBox cb) cb.setSelected(false); });
+            subjectBox.getChildren().forEach(n ->  { if (n instanceof CheckBox cb) cb.setSelected(false); });
+            e.consume();
+        });
+
+        dialog.setResultConverter(bt -> bt == apply);
+        dialog.showAndWait().ifPresent(applied -> {
+            if (!applied) return;
+            selectedBuildings.clear();
+            for (var n : buildingBox.getChildren()) {
+                if (n instanceof CheckBox cb && cb.isSelected()) selectedBuildings.add(cb.getText());
+            }
+            selectedFloors.clear();
+            for (var n : floorBox.getChildren()) {
+                if (n instanceof CheckBox cb && cb.isSelected()) {
+                    selectedFloors.add((Integer) cb.getUserData());
+                }
+            }
+            selectedSubjects.clear();
+            for (var n : subjectBox.getChildren()) {
+                if (n instanceof CheckBox cb && cb.isSelected()) selectedSubjects.add(cb.getText());
+            }
+            applyFilters();
+        });
+    }
+
+    private Label sectionHeader(String text) {
+        Label l = new Label(text);
+        l.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #800000;");
+        return l;
+    }
+
+    private VBox buildCheckGroup(List<String> options, List<String> currentlySelected) {
+        VBox box = new VBox(4);
+        for (String opt : options) {
+            CheckBox cb = new CheckBox(opt);
+            cb.setSelected(currentlySelected.contains(opt));
+            box.getChildren().add(cb);
+        }
+        return box;
+    }
+
+    private VBox buildIntCheckGroup(List<Integer> options, List<Integer> currentlySelected) {
+        VBox box = new VBox(4);
+        for (Integer opt : options) {
+            CheckBox cb = new CheckBox("Floor " + opt);
+            cb.setUserData(opt);
+            cb.setSelected(currentlySelected.contains(opt));
+            box.getChildren().add(cb);
+        }
+        return box;
     }
 
     @FXML

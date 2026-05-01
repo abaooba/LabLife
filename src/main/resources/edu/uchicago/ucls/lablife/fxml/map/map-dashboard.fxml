@@ -31,8 +31,16 @@
                        style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
             </VBox>
 
-            <TextField fx:id="searchField" promptText="Search by name, room number, building, or category"
-                       style="-fx-font-size: 13; -fx-padding: 8 12; -fx-background-radius: 4;"/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <TextField fx:id="searchField" promptText="Search by name, room number, building, or subject"
+                           HBox.hgrow="ALWAYS"
+                           style="-fx-font-size: 13; -fx-padding: 8 12; -fx-background-radius: 4;"/>
+                <Button fx:id="filterButton" text="Filter" onAction="#onOpenFilter"
+                        style="-fx-background-color: white; -fx-text-fill: #800000;
+                               -fx-font-size: 13; -fx-font-weight: bold;
+                               -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;
+                               -fx-background-radius: 4; -fx-padding: 8 18; -fx-cursor: hand;"/>
+            </HBox>
 
             <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
                         style="-fx-background-color: transparent; -fx-background: transparent;
