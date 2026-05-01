@@ -70,10 +70,12 @@ public class MapDashboardController implements Initializable {
     private VBox buildCard(Room r) {
         VBox card = new VBox(4);
         card.setPadding(new Insets(12, 16, 12, 16));
-        card.setStyle("-fx-background-color: white;"
-                + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #800000;"
+        String baseStyle = "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #800000;"
                 + "-fx-border-width: 1 1 1 4;"
-                + "-fx-background-radius: 3;");
+                + "-fx-background-radius: 3;";
+        card.setStyle("-fx-background-color: white;" + baseStyle);
+        card.setOnMouseEntered(e -> card.setStyle("-fx-background-color: #f5ecec;" + baseStyle + "-fx-cursor: hand;"));
+        card.setOnMouseExited(e -> card.setStyle("-fx-background-color: white;" + baseStyle));
 
         HBox titleRow = new HBox(8);
         Label name = new Label(r.name);
