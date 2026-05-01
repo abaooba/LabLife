@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.DirectoryController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <!-- ── Header ── -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+            <Label text="/ Faculty Directory"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13; -fx-padding: 0 0 0 2;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-padding: 6 14; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-font-size: 12;"/>
+        </HBox>
+    </top>
+
+    <!-- ── Department sidebar ── -->
+    <left>
+        <VBox style="-fx-background-color: #1e1e1e; -fx-padding: 16 10;"
+              minWidth="185">
+            <Label text="DEPARTMENTS"
+                   style="-fx-text-fill: #666666; -fx-font-size: 10; -fx-font-weight: bold;
+                          -fx-padding: 0 0 10 4;"/>
+            <VBox fx:id="deptBox" spacing="4"/>
+        </VBox>
+    </left>
+
+    <!-- ── Teacher content area ── -->
+    <center>
+        <VBox>
+            <!-- Department title bar -->
+            <HBox alignment="CENTER_LEFT"
+                  style="-fx-background-color: white; -fx-padding: 14 24;
+                         -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
+                <Label fx:id="lblDeptTitle"
+                       style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblDeptCount"
+                       style="-fx-font-size: 12; -fx-text-fill: #888888;"/>
+            </HBox>
+
+            <!-- Teacher cards -->
+            <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                        style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;
+                               -fx-border-color: transparent;">
+                <VBox fx:id="teacherBox" spacing="10"
+                      style="-fx-padding: 20; -fx-background-color: #f4f4f4;"/>
+            </ScrollPane>
+        </VBox>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.map.MapDashboardController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <!-- Header -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+            <Label text="/ School Map"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+        </HBox>
+    </top>
+
+    <!-- Main content -->
+    <center>
+        <VBox spacing="16" style="-fx-padding: 28 40;">
+
+            <VBox spacing="4">
+                <Label text="Find a room"
+                       style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                <Label fx:id="resultCount"
+                       style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+            </VBox>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <TextField fx:id="searchField" promptText="Search by name, room number, building, or subject"
+                           HBox.hgrow="ALWAYS"
+                           style="-fx-font-size: 13; -fx-padding: 8 12; -fx-background-radius: 4;"/>
+                <Button fx:id="filterButton" text="Filter" onAction="#onOpenFilter"
+                        style="-fx-background-color: white; -fx-text-fill: #800000;
+                               -fx-font-size: 13; -fx-font-weight: bold;
+                               -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;
+                               -fx-background-radius: 4; -fx-padding: 8 18; -fx-cursor: hand;"/>
+            </HBox>
+
+            <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                        style="-fx-background-color: transparent; -fx-background: transparent;
+                               -fx-border-color: transparent;">
+                <VBox fx:id="roomList" spacing="8"/>
+            </ScrollPane>
+
+        </VBox>
+    </center>
+
+    <!-- Bottom bar -->
+    <bottom>
+        <HBox alignment="CENTER_RIGHT" spacing="10"
+              style="-fx-background-color: white; -fx-padding: 12 20;
+                     -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

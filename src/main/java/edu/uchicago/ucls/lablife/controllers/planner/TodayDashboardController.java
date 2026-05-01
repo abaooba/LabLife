@@ -2,6 +2,7 @@ package edu.uchicago.ucls.lablife.controllers.planner;
 
 import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
+import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -111,6 +112,19 @@ public class TodayDashboardController implements Initializable {
     }
 
     @FXML
+    private void onOpenMap() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/map/map-dashboard.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new Scene(root, 1000, 680));
+            stage.setTitle("LabLife — School Map");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
     private void onOpenSchedule() {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/recurring-schedule.fxml"));
@@ -129,6 +143,30 @@ public class TodayDashboardController implements Initializable {
             });
             stage.setScene(new Scene(root, 1000, 680));
             stage.setTitle("LabLife — My Schedule");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void onOpenDirectory() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/directory-view.fxml"));
+            Parent root = loader.load();
+            DirectoryController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+            });
+            stage.setScene(new Scene(root, 1000, 680));
+            stage.setTitle("LabLife — Faculty Directory");
         } catch (IOException e) {
             e.printStackTrace();
         }
