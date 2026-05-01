@@ -32,16 +32,16 @@ public class TodayDashboardController implements Initializable {
     @FXML private VBox       todayCards;
     @FXML private VBox       tomorrowCards;
 
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMMM d, yyyy");
-    private static final DateTimeFormatter DAY_FMT  = DateTimeFormatter.ofPattern("EEEE");
+    private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
+    private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         LocalDate today    = LocalDate.now();
         LocalDate tomorrow = today.plusDays(1);
 
-        lblDayName.setText(today.format(DAY_FMT));
-        lblDate.setText(today.format(DATE_FMT));
+        lblDayName.setText(today.format(FRIENDLY_FMT));
+        lblDate.setText(today.format(YEAR_FMT));
 
         List<HomeworkRecord> all = loadHomework();
         populateSection(todayCards,    all, today);
