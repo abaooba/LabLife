@@ -670,21 +670,27 @@ public class PlannerController implements Initializable {
     private void showAddEventDialog(LocalDate selectedDate) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Add Event - LabLife");
-        dialog.setHeaderText("Create Event");
+        dialog.setHeaderText(null);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        dialog.getDialogPane().setStyle("-fx-background-color: #fffdfb;");
 
         TextField titleField = new TextField();
-        titleField.setPromptText("Event title");
-        titleField.setPrefWidth(240);
+        titleField.setPromptText("Enter event title");
+        titleField.setPrefWidth(320);
+        titleField.setStyle("-fx-background-color: white; -fx-border-color: #c9b7b7; -fx-border-radius: 6;"
+                + "-fx-background-radius: 6; -fx-padding: 8 10; -fx-font-size: 13;");
 
         ComboBox<Integer> monthBox = new ComboBox<>();
         for (int m = 1; m <= 12; m++) monthBox.getItems().add(m);
         monthBox.setValue(selectedDate.getMonthValue());
+        monthBox.setPrefWidth(100);
 
         ComboBox<Integer> dayBox = new ComboBox<>();
+        dayBox.setPrefWidth(90);
         ComboBox<Integer> yearBox = new ComboBox<>();
         for (int y = selectedDate.getYear() - 1; y <= selectedDate.getYear() + 2; y++) yearBox.getItems().add(y);
         yearBox.setValue(selectedDate.getYear());
+        yearBox.setPrefWidth(110);
 
         Runnable refillDays = () -> {
             int year = yearBox.getValue();
@@ -709,30 +715,68 @@ public class PlannerController implements Initializable {
         ComboBox<String> startBox = new ComboBox<>();
         startBox.getItems().addAll(timeOptions);
         startBox.setValue("08:00");
+        startBox.setPrefWidth(130);
         ComboBox<String> endBox = new ComboBox<>();
         endBox.getItems().addAll(timeOptions);
         endBox.setValue("09:00");
+        endBox.setPrefWidth(130);
+
+        String comboStyle = "-fx-background-color: white; -fx-border-color: #c9b7b7; -fx-border-radius: 6;"
+                + "-fx-background-radius: 6; -fx-font-size: 13;";
+        monthBox.setStyle(comboStyle);
+        dayBox.setStyle(comboStyle);
+        yearBox.setStyle(comboStyle);
+        startBox.setStyle(comboStyle);
+        endBox.setStyle(comboStyle);
+
+        Label headerTitle = new Label("Create Event");
+        headerTitle.setStyle("-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: " + accentColor + ";");
+        Label headerSub = new Label("Add a title, choose the date, and set a time range.");
+        headerSub.setStyle("-fx-font-size: 12; -fx-text-fill: #666666;");
+
+        Label eventLbl = new Label("Event");
+        Label monthLbl = new Label("Month");
+        Label dayLbl = new Label("Day");
+        Label yearLbl = new Label("Year");
+        Label startLbl = new Label("Start");
+        Label endLbl = new Label("End");
+        String labelStyle = "-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #4a4a4a;";
+        eventLbl.setStyle(labelStyle);
+        monthLbl.setStyle(labelStyle);
+        dayLbl.setStyle(labelStyle);
+        yearLbl.setStyle(labelStyle);
+        startLbl.setStyle(labelStyle);
+        endLbl.setStyle(labelStyle);
 
         GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-        grid.setPadding(new Insets(10, 10, 0, 10));
-        grid.add(new Label("Event"), 0, 0);
+        grid.setHgap(12);
+        grid.setVgap(12);
+        grid.add(eventLbl, 0, 0);
         grid.add(titleField, 1, 0, 3, 1);
-        grid.add(new Label("Month"), 0, 1);
+        grid.add(monthLbl, 0, 1);
         grid.add(monthBox, 1, 1);
-        grid.add(new Label("Day"), 2, 1);
+        grid.add(dayLbl, 2, 1);
         grid.add(dayBox, 3, 1);
-        grid.add(new Label("Year"), 0, 2);
+        grid.add(yearLbl, 0, 2);
         grid.add(yearBox, 1, 2);
-        grid.add(new Label("Start"), 0, 3);
+        grid.add(startLbl, 0, 3);
         grid.add(startBox, 1, 3);
-        grid.add(new Label("End"), 2, 3);
+        grid.add(endLbl, 2, 3);
         grid.add(endBox, 3, 3);
 
-        dialog.getDialogPane().setContent(grid);
+        VBox content = new VBox(12, headerTitle, headerSub, grid);
+        content.setPadding(new Insets(16));
+        content.setStyle("-fx-background-color: #fffdfb;");
+        dialog.getDialogPane().setContent(content);
+
         Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
-        okButton.setStyle("-fx-background-color: " + accentColor + "; -fx-text-fill: white; -fx-font-weight: bold;");
+        okButton.setText("Save Event");
+        okButton.setStyle("-fx-background-color: " + accentColor + "; -fx-text-fill: white; -fx-font-weight: bold;"
+                + "-fx-background-radius: 6; -fx-padding: 8 16; -fx-cursor: hand;");
+        Button cancelButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL);
+        cancelButton.setText("Cancel");
+        cancelButton.setStyle("-fx-background-color: white; -fx-text-fill: #555555; -fx-font-weight: bold;"
+                + "-fx-border-color: #c9b7b7; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 8 16; -fx-cursor: hand;");
 
         dialog.showAndWait().ifPresent(result -> {
             if (result != ButtonType.OK) return;
