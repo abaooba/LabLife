@@ -66,6 +66,11 @@
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
+            <Button fx:id="btnSchoologySync"        text="Schoology Sync"
+                    maxWidth="Infinity" onAction="#onSchoologySync"
+                    style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
+                           -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
+                           -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
         </VBox>
     </left>
 

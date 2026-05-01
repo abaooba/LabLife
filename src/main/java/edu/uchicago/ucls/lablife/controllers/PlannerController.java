@@ -13,6 +13,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleBlock;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleController;
+import edu.uchicago.ucls.lablife.controllers.planner.SchoologySignInController;
 import edu.uchicago.ucls.lablife.model.Assignment;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -720,6 +721,7 @@ public class PlannerController implements Initializable {
     @FXML private void onColorPlanner()         { loadFeatureView("planner/color-coded-planner.fxml"); }
     @FXML private void onRecurringSchedule()    { loadFeatureView("planner/recurring-schedule.fxml"); }
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
+    @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
 
     // ── Recurring schedule helpers ────────────────────────────────────────────
 
@@ -805,6 +807,11 @@ public class PlannerController implements Initializable {
                 ccp.setOnBack(backAction);
             } else if (ctrl instanceof AssignmentNotesController anc) {
                 anc.setOnBack(backAction);
+            } else if (ctrl instanceof SchoologySignInController ssc) {
+                ssc.setOnBack(() -> {
+                    renderCalendar();
+                    rootPane.setCenter(calendarCenter);
+                });
             }
 
             rootPane.setCenter(view);
