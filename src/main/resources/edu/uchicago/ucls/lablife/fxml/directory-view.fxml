@@ -11,13 +11,21 @@
     <!-- ── Header ── -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10"
+              fx:id="topHeaderBar"
               style="-fx-background-color: #800000; -fx-padding: 12 20;">
-            <Label text="LabLife"
+            <Label fx:id="lblHeaderTitle" text="LabLife"
                    style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
-            <Label text="/ Faculty Directory"
+            <Label fx:id="lblHeaderSubTitle" text="/ Faculty Directory"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 13; -fx-padding: 0 0 0 2;"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="← Back" onAction="#onBack"
+            <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-padding: 6 14; -fx-background-radius: 4;
+                           -fx-border-color: #800000; -fx-border-radius: 4;
+                           -fx-cursor: hand; -fx-font-size: 12; -fx-font-weight: bold;"/>
+            <Button fx:id="btnBack" text="← Back" onAction="#onBack"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
                            -fx-padding: 6 14; -fx-background-radius: 4;
                            -fx-cursor: hand; -fx-font-size: 12;"/>

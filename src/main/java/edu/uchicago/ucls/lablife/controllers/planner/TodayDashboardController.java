@@ -10,6 +10,8 @@ import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -31,6 +33,7 @@ public class TodayDashboardController implements Initializable {
     @FXML private Label      lblDate;
     @FXML private VBox       todayCards;
     @FXML private VBox       tomorrowCards;
+    @FXML private ImageView  imgPhoenix;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMMM d, yyyy");
     private static final DateTimeFormatter DAY_FMT  = DateTimeFormatter.ofPattern("EEEE");
@@ -42,12 +45,29 @@ public class TodayDashboardController implements Initializable {
 
         lblDayName.setText(today.format(DAY_FMT));
         lblDate.setText(today.format(DATE_FMT));
+        loadPhoenixHeroImage();
 
         List<HomeworkRecord> all = loadHomework();
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
 
         NotificationService.scheduleOnShown(rootPane);
+    }
+
+    private void loadPhoenixHeroImage() {
+        if (imgPhoenix == null) return;
+        String phoenixUrl = "https://creative.uchicago.edu/files/2023/09/UChicago_Phoenix_Outlined_1Color_Maroon_RGB.png";
+        try {
+            Image image = new Image(phoenixUrl, true);
+            imgPhoenix.setImage(image);
+            image.exceptionProperty().addListener((obs, oldVal, ex) -> {
+                if (ex != null) {
+                    imgPhoenix.setStyle("-fx-background-color: rgba(255,255,255,0.15); -fx-border-color: #ffe5ea; -fx-border-radius: 8;");
+                }
+            });
+        } catch (Exception ex) {
+            imgPhoenix.setStyle("-fx-background-color: rgba(255,255,255,0.15); -fx-border-color: #ffe5ea; -fx-border-radius: 8;");
+        }
     }
 
     private void populateSection(VBox container, List<HomeworkRecord> all, LocalDate date) {

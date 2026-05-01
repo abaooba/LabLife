@@ -104,6 +104,8 @@ public class PlannerController implements Initializable {
         currentMonth     = YearMonth.now();
         currentWeekStart = weekStartFor(today);
         currentDay       = today;
+        dayNumberFontSize = SharedUiSettings.getFontSize(dayNumberFontSize);
+        accentColor = SharedUiSettings.getAccentColor(accentColor);
         applyAccentTheme();
         renderCalendar();
     }
@@ -906,6 +908,8 @@ public class PlannerController implements Initializable {
             if (result == ButtonType.OK) {
                 dayNumberFontSize = fontBox.getValue();
                 accentColor = accentForLabel(colorBox.getValue());
+                SharedUiSettings.setFontSize(dayNumberFontSize);
+                SharedUiSettings.setAccentColor(accentColor);
                 applyAccentTheme();
                 renderCalendar();
             }

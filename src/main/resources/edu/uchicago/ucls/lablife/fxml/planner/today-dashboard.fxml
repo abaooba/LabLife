@@ -3,6 +3,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.geometry.*?>
+<?import javafx.scene.image.ImageView?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:id="rootPane"
@@ -27,13 +28,22 @@
                            -fx-border-color: transparent;">
             <VBox spacing="28" style="-fx-padding: 36 48;">
 
-                <!-- Date display -->
-                <VBox spacing="4">
-                    <Label fx:id="lblDayName"
-                           style="-fx-font-size: 30; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
-                    <Label fx:id="lblDate"
-                           style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
-                </VBox>
+                <!-- Date + hero image -->
+                <HBox spacing="24" alignment="CENTER_LEFT">
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label fx:id="lblDayName"
+                               style="-fx-font-size: 30; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                        <Label fx:id="lblDate"
+                               style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
+                    </VBox>
+                    <VBox spacing="8" alignment="CENTER"
+                          style="-fx-background-color: linear-gradient(to bottom right, #5a0f1a, #8b1e2d);
+                                 -fx-padding: 10; -fx-background-radius: 10;
+                                 -fx-border-color: #5a0f1a; -fx-border-radius: 10;">
+                        <ImageView fx:id="imgPhoenix" fitWidth="430" fitHeight="330" preserveRatio="true"
+                                   style="-fx-background-radius: 8;"/>
+                    </VBox>
+                </HBox>
 
                 <!-- Today section -->
                 <VBox spacing="10">
