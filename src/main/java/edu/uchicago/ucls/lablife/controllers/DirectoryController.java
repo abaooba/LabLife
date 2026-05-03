@@ -303,9 +303,10 @@ public class DirectoryController implements Initializable {
         HBox card = new HBox(14);
         card.setPadding(new Insets(14, 18, 14, 18));
         card.setAlignment(Pos.CENTER_LEFT);
+        card.getStyleClass().add("motion-card");
         card.setStyle("-fx-background-color: white;" +
             "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";" +
-            "-fx-border-width: 1 1 1 4; -fx-background-radius: 3;");
+            "-fx-border-width: 1 1 1 4; -fx-background-radius: 6; -fx-border-radius: 6;");
 
         // Photo
         if (t.photoPath() != null && !t.photoPath().isBlank()) {

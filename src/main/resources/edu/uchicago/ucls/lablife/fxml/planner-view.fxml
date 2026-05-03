@@ -87,6 +87,13 @@
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnSchoologySync"        text="Schoology Sync"
                     maxWidth="Infinity" onAction="#onSchoologySync"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
+                    style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
+                           -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
+                           -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
+            <Button fx:id="btnHighSchoolSchedule"   text="High School Schedule"
+                    maxWidth="Infinity" onAction="#onHighSchoolSchedule"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>

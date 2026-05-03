@@ -91,10 +91,11 @@ public class TodayDashboardController implements Initializable {
 
         VBox card = new VBox(4);
         card.setPadding(new Insets(10, 14, 10, 14));
+        card.getStyleClass().add("motion-card");
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
                 + "-fx-border-width: 1 1 1 4;"
-                + "-fx-background-radius: 3;");
+                + "-fx-background-radius: 6; -fx-border-radius: 6;");
 
         Label title = new Label(r.task != null ? r.task : "Untitled");
         title.setWrapText(true);

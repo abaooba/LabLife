@@ -12,6 +12,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.FocusTimerController;
 import edu.uchicago.ucls.lablife.controllers.planner.LABRetreatsController;
 import edu.uchicago.ucls.lablife.controllers.planner.EventRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
+import edu.uchicago.ucls.lablife.controllers.planner.HighSchoolScheduleController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleBlock;
@@ -283,10 +284,11 @@ public class PlannerController implements Initializable {
 
         VBox card = new VBox(5);
         card.setPadding(new Insets(12, 16, 12, 16));
+        card.getStyleClass().add("motion-card");
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
                 + "-fx-border-width: 1 1 1 4;"
-                + "-fx-background-radius: 3;"
+                + "-fx-background-radius: 6; -fx-border-radius: 6;"
                 + "-fx-cursor: hand;");
 
         Label title = new Label(r.task != null ? r.task : "Untitled");
@@ -577,10 +579,11 @@ public class PlannerController implements Initializable {
 
         VBox card = new VBox(5);
         card.setPadding(new Insets(12, 16, 12, 16));
+        card.getStyleClass().add("motion-card");
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
                 + "-fx-border-width: 1 1 1 4;"
-                + "-fx-background-radius: 6;"
+                + "-fx-background-radius: 6; -fx-border-radius: 6;"
                 + "-fx-cursor: hand;");
 
         String title = (e.title != null && !e.title.isBlank()) ? e.title : "Event";
@@ -1143,6 +1146,7 @@ public class PlannerController implements Initializable {
     @FXML private void onRecurringSchedule()    { loadFeatureView("planner/recurring-schedule.fxml"); }
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
+    @FXML private void onHighSchoolSchedule()   { loadFeatureView("planner/high-school-schedule.fxml"); }
 
     // ── Recurring schedule helpers ────────────────────────────────────────────
 
@@ -1165,10 +1169,11 @@ public class PlannerController implements Initializable {
 
         VBox card = new VBox(5);
         card.setPadding(new Insets(12, 16, 12, 16));
+        card.getStyleClass().add("motion-card");
         card.setStyle(
             "-fx-background-color: white;" +
             "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";" +
-            "-fx-border-width: 1 1 1 4; -fx-background-radius: 3;"
+            "-fx-border-width: 1 1 1 4; -fx-background-radius: 6; -fx-border-radius: 6;"
         );
 
         Label title = new Label(b.title != null ? b.title : "Untitled");
@@ -1253,6 +1258,8 @@ public class PlannerController implements Initializable {
                     renderCalendar();
                     rootPane.setCenter(calendarCenter);
                 });
+            } else if (ctrl instanceof HighSchoolScheduleController hsc) {
+                hsc.setOnBack(backAction);
             }
 
             rootPane.setCenter(view);
