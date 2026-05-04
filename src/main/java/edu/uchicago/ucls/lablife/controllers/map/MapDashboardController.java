@@ -13,7 +13,10 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -73,7 +76,9 @@ public class MapDashboardController implements Initializable {
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #800000;"
                 + "-fx-border-width: 1 1 1 4;"
-                + "-fx-background-radius: 3;");
+                + "-fx-background-radius: 3;"
+                + "-fx-cursor: hand;");
+        card.setOnMouseClicked(e -> showRoomDetail(r));
 
         HBox titleRow = new HBox(8);
         Label name = new Label(r.name);
@@ -111,6 +116,69 @@ public class MapDashboardController implements Initializable {
             card.getChildren().add(desc);
         }
         return card;
+    }
+
+    private void showRoomDetail(Room r) {
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle(r.name);
+        dialog.setHeaderText(r.roomNumber != null ? r.name + " · " + r.roomNumber : r.name);
+
+        VBox content = new VBox(10);
+        content.setPadding(new Insets(8));
+
+        StringBuilder meta = new StringBuilder();
+        if (r.building != null) meta.append(r.building);
+        if (r.floor != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append("Floor ").append(r.floor);
+        }
+        if (r.subject != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append(r.subject);
+        } else if (r.category != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append(r.category);
+        }
+        if (!meta.isEmpty()) {
+            Label metaLbl = new Label(meta.toString());
+            metaLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #666666;");
+            content.getChildren().add(metaLbl);
+        }
+
+        if (r.description != null && !r.description.isBlank()) {
+            Label desc = new Label(r.description);
+            desc.setWrapText(true);
+            desc.setStyle("-fx-font-size: 13; -fx-text-fill: #333333;");
+            content.getChildren().add(desc);
+        }
+
+        if (r.photoPath != null && !r.photoPath.isBlank()) {
+            for (String path : r.photoPath.split(",")) {
+                String trimmed = path.trim();
+                if (trimmed.isEmpty()) continue;
+                URL imgUrl = App.class.getResource(trimmed);
+                if (imgUrl == null) continue;
+                ImageView iv = new ImageView(new Image(imgUrl.toExternalForm()));
+                iv.setFitWidth(420);
+                iv.setPreserveRatio(true);
+                iv.setSmooth(true);
+                content.getChildren().add(iv);
+            }
+        } else {
+            Label noPhoto = new Label("No photos available for this room yet.");
+            noPhoto.setStyle("-fx-font-size: 12; -fx-text-fill: #999999; -fx-font-style: italic;");
+            content.getChildren().add(noPhoto);
+        }
+
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setPrefViewportHeight(500);
+        scroll.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+
+        dialog.getDialogPane().setContent(scroll);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.getDialogPane().setPrefWidth(480);
+        dialog.showAndWait();
     }
 
     @FXML
