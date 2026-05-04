@@ -14,6 +14,8 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -34,6 +36,7 @@ public class MapDashboardController implements Initializable {
     @FXML private VBox       roomList;
     @FXML private Label      resultCount;
     @FXML private Button     filterButton;
+    @FXML private ImageView  mapImageView;
 
     private final RoomRepository repo = new RoomRepository();
 
@@ -43,6 +46,10 @@ public class MapDashboardController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        var imgUrl = getClass().getResource("/edu/uchicago/ucls/lablife/images/campus-map.jpg");
+        if (imgUrl != null) {
+            mapImageView.setImage(new Image(imgUrl.toExternalForm(), true));
+        }
         applyFilters();
         searchField.textProperty().addListener((obs, old, val) -> applyFilters());
     }
