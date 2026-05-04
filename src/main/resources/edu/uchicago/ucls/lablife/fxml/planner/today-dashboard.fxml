@@ -60,6 +60,11 @@
         <HBox alignment="CENTER_RIGHT" spacing="10"
               style="-fx-background-color: white; -fx-padding: 12 20;
                      -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
+            <Button text="Summer Lab" onAction="#onOpenSummerLab"
+                    style="-fx-background-color: white; -fx-text-fill: #2e7d32;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #2e7d32; -fx-border-radius: 4;"/>
             <Button text="My Schedule" onAction="#onOpenSchedule"
                     style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
                            -fx-font-size: 13; -fx-font-weight: bold;
