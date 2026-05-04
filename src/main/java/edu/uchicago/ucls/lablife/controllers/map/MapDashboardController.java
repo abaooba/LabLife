@@ -7,6 +7,7 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.SubScene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -118,6 +119,17 @@ public class MapDashboardController implements Initializable {
         return card;
     }
 
+    private SubScene buildPanoramaIfPresent(Room r) {
+        if (r.panoramaPath == null || r.panoramaPath.isBlank()) return null;
+        URL panoUrl = App.class.getResource(r.panoramaPath.trim());
+        if (panoUrl == null) return null;
+        Image image = new Image(panoUrl.toExternalForm());
+        if (image.isError()) return null;
+        SubScene scene = new PanoramaView().build(image, 440, 360);
+        scene.setStyle("-fx-background-radius: 4;");
+        return scene;
+    }
+
     private void showRoomDetail(Room r) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle(r.name);
@@ -152,7 +164,12 @@ public class MapDashboardController implements Initializable {
             content.getChildren().add(desc);
         }
 
-        if (r.photoPath != null && !r.photoPath.isBlank()) {
+        SubScene panorama = buildPanoramaIfPresent(r);
+        if (panorama != null) {
+            Label hint = new Label("Drag to look around · scroll to zoom");
+            hint.setStyle("-fx-font-size: 11; -fx-text-fill: #888888;");
+            content.getChildren().addAll(panorama, hint);
+        } else if (r.photoPath != null && !r.photoPath.isBlank()) {
             for (String path : r.photoPath.split(",")) {
                 String trimmed = path.trim();
                 if (trimmed.isEmpty()) continue;
