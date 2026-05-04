@@ -11,6 +11,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -24,16 +25,18 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
 
 public class MapDashboardController implements Initializable {
 
-    @FXML private BorderPane rootPane;
-    @FXML private TextField  searchField;
-    @FXML private VBox       roomList;
-    @FXML private Label      resultCount;
-    @FXML private Button     filterButton;
+    @FXML private BorderPane     rootPane;
+    @FXML private TextField      searchField;
+    @FXML private VBox           roomList;
+    @FXML private Label          resultCount;
+    @FXML private Button         filterButton;
+    @FXML private ComboBox<String> sortBox;
 
     private final RoomRepository repo = new RoomRepository();
 
@@ -41,16 +44,40 @@ public class MapDashboardController implements Initializable {
     private final List<Integer> selectedFloors    = new ArrayList<>();
     private final List<String>  selectedSubjects  = new ArrayList<>();
 
+    private static final String SORT_NAME     = "Name (A–Z)";
+    private static final String SORT_ROOM_NUM = "Room number";
+    private static final String SORT_BUILDING = "Building";
+    private static final String SORT_FLOOR    = "Floor";
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        sortBox.getItems().addAll(SORT_NAME, SORT_ROOM_NUM, SORT_BUILDING, SORT_FLOOR);
+        sortBox.getSelectionModel().select(SORT_NAME);
+        sortBox.valueProperty().addListener((obs, old, val) -> applyFilters());
         applyFilters();
         searchField.textProperty().addListener((obs, old, val) -> applyFilters());
     }
 
     private void applyFilters() {
-        renderRooms(repo.filter(searchField.getText(), selectedBuildings, selectedFloors, selectedSubjects));
+        List<Room> rooms = repo.filter(searchField.getText(), selectedBuildings, selectedFloors, selectedSubjects);
+        rooms.sort(currentComparator());
+        renderRooms(rooms);
         int active = selectedBuildings.size() + selectedFloors.size() + selectedSubjects.size();
         filterButton.setText(active == 0 ? "Filter" : "Filter (" + active + ")");
+    }
+
+    private Comparator<Room> currentComparator() {
+        Comparator<String>  nullSafeStr = Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER);
+        Comparator<Integer> nullSafeInt = Comparator.nullsLast(Comparator.naturalOrder());
+        Comparator<Room> byName = Comparator.comparing(r -> r.name, nullSafeStr);
+        String sel = sortBox.getValue();
+        if (sel == null) return byName;
+        return switch (sel) {
+            case SORT_ROOM_NUM -> Comparator.comparing((Room r) -> r.roomNumber, nullSafeStr).thenComparing(byName);
+            case SORT_BUILDING -> Comparator.comparing((Room r) -> r.building,   nullSafeStr).thenComparing(byName);
+            case SORT_FLOOR    -> Comparator.comparing((Room r) -> r.floor,      nullSafeInt).thenComparing(byName);
+            default            -> byName;
+        };
     }
 
     private void renderRooms(List<Room> rooms) {
