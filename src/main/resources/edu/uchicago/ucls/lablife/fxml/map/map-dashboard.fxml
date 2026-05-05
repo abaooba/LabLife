@@ -2,6 +2,7 @@
 
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.geometry.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
@@ -20,37 +21,114 @@
         </HBox>
     </top>
 
-    <!-- Main content -->
+    <!-- Tabs -->
     <center>
-        <VBox spacing="16" style="-fx-padding: 28 40; -fx-background-color: #f8fbff;">
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE"
+                 style="-fx-background-color: #f4f4f4;">
 
-            <VBox spacing="4">
-                <Label text="Find a room"
-                       style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #1a2a56;"/>
-                <Label fx:id="resultCount"
-                       style="-fx-font-size: 12; -fx-text-fill: #6d7ea8;"/>
-            </VBox>
+            <!-- ── Campus Map tab ── -->
+            <Tab text="Campus Map">
+                <ScrollPane fitToWidth="true"
+                            style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;
+                                   -fx-border-color: transparent;">
+                    <VBox spacing="12" style="-fx-padding: 24 32;">
 
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <TextField fx:id="searchField" promptText="Search by name, room number, building, or subject"
-                           HBox.hgrow="ALWAYS"
-                           style="-fx-font-size: 13; -fx-padding: 9 12; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #ced9f3;"/>
-                <ComboBox fx:id="sortBox"
-                          style="-fx-font-size: 13; -fx-background-radius: 10;"/>
-                <Button fx:id="filterButton" text="Filter" onAction="#onOpenFilter"
-                        style="-fx-background-color: transparent; -fx-text-fill: #4465bd;
-                               -fx-font-size: 13; -fx-font-weight: bold;
-                               -fx-border-color: #4f67b8; -fx-border-width: 1; -fx-border-radius: 10;
-                               -fx-background-radius: 10; -fx-padding: 9 18; -fx-cursor: hand;"/>
-            </HBox>
+                        <VBox spacing="4">
+                            <Label text="Campus Location"
+                                   style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                            <Label text="University of Chicago Laboratory Schools · 1362 E. 59th St., Chicago IL 60637"
+                                   style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        </VBox>
 
-            <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
-                        style="-fx-background-color: transparent; -fx-background: transparent;
-                               -fx-border-color: transparent;">
-                <VBox fx:id="roomList" spacing="8"/>
-            </ScrollPane>
+                        <!-- Legend -->
+                        <HBox spacing="20" alignment="CENTER_LEFT"
+                              style="-fx-padding: 4 0 8 0;">
+                            <HBox spacing="6" alignment="CENTER_LEFT">
+                                <Label text="  "
+                                       style="-fx-background-color: #800000; -fx-min-width: 18; -fx-min-height: 18;"/>
+                                <Label text="University of Chicago Campus"
+                                       style="-fx-font-size: 12; -fx-text-fill: #444444;"/>
+                            </HBox>
+                            <HBox spacing="6" alignment="CENTER_LEFT">
+                                <Label text="  "
+                                       style="-fx-background-color: #c8a028; -fx-min-width: 18; -fx-min-height: 18;"/>
+                                <Label text="Laboratory Schools"
+                                       style="-fx-font-size: 12; -fx-text-fill: #444444;"/>
+                            </HBox>
+                        </HBox>
 
-        </VBox>
+                        <!-- Map image -->
+                        <VBox style="-fx-background-color: white; -fx-border-color: #e0e0e0;
+                                     -fx-border-width: 1; -fx-background-radius: 4; -fx-border-radius: 4;">
+                            <ImageView fx:id="mapImageView"
+                                       fitWidth="800" preserveRatio="true" smooth="true"/>
+                        </VBox>
+
+                        <!-- Key locations -->
+                        <VBox spacing="8" style="-fx-padding: 4 0 0 0;">
+                            <Label text="Key Locations"
+                                   style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                            <HBox spacing="16">
+                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label text="Historic Campus (Judd Hall)"
+                                           style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                                    <Label text="1362 E. 59th St. · Between Kimbark &amp; Dorchester"
+                                           style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                                </VBox>
+                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label text="Earl Shapiro Hall"
+                                           style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                                    <Label text="1456 E. 55th St. · Early Childhood"
+                                           style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                                </VBox>
+                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label text="Parking"
+                                           style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                                    <Label text="Lot on 60th St. near Stony Island Ave."
+                                           style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- ── Find a Room tab ── -->
+            <Tab text="Find a Room">
+                <VBox spacing="16" style="-fx-padding: 28 40;">
+
+                    <VBox spacing="4">
+                        <Label text="Find a room"
+                               style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                        <Label fx:id="resultCount"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                    </VBox>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <TextField fx:id="searchField"
+                                   promptText="Search by name, room number, building, or subject"
+                                   HBox.hgrow="ALWAYS"
+                                   style="-fx-font-size: 13; -fx-padding: 8 12; -fx-background-radius: 4;"/>
+                        <ComboBox fx:id="sortBox"
+                                  style="-fx-font-size: 13; -fx-background-radius: 4;"/>
+                        <Button fx:id="filterButton" text="Filter" onAction="#onOpenFilter"
+                                style="-fx-background-color: white; -fx-text-fill: #800000;
+                                       -fx-font-size: 13; -fx-font-weight: bold;
+                                       -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;
+                                       -fx-background-radius: 4; -fx-padding: 8 18; -fx-cursor: hand;"/>
+                    </HBox>
+
+                    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                                style="-fx-background-color: transparent; -fx-background: transparent;
+                                       -fx-border-color: transparent;">
+                        <VBox fx:id="roomList" spacing="8"/>
+                    </ScrollPane>
+
+                </VBox>
+            </Tab>
+
+        </TabPane>
     </center>
 
     <!-- Bottom bar -->

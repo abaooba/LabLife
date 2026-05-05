@@ -45,6 +45,7 @@ public class MapDashboardController implements Initializable {
     @FXML private Label          resultCount;
     @FXML private Button         filterButton;
     @FXML private ComboBox<String> sortBox;
+    @FXML private ImageView      mapImageView;
 
     private final RoomRepository repo = new RoomRepository();
 
@@ -62,6 +63,13 @@ public class MapDashboardController implements Initializable {
         sortBox.getItems().addAll(SORT_NAME, SORT_ROOM_NUM, SORT_BUILDING, SORT_FLOOR);
         sortBox.getSelectionModel().select(SORT_NAME);
         sortBox.valueProperty().addListener((obs, old, val) -> applyFilters());
+
+        if (mapImageView != null) {
+            URL imgUrl = getClass().getResource("/edu/uchicago/ucls/lablife/images/campus-map.jpg");
+            if (imgUrl != null) {
+                mapImageView.setImage(new Image(imgUrl.toExternalForm(), true));
+            }
+        }
         applyFilters();
         searchField.textProperty().addListener((obs, old, val) -> applyFilters());
     }
