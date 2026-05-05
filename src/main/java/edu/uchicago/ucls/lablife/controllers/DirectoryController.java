@@ -5,12 +5,17 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.input.MouseEvent;
 
 import java.net.URL;
 import java.util.List;
@@ -22,19 +27,26 @@ public class DirectoryController implements Initializable {
     @FXML private VBox  teacherBox;
     @FXML private Label lblDeptTitle;
     @FXML private Label lblDeptCount;
+    @FXML private Button btnBack;
+    @FXML private Button btnSettings;
+    @FXML private HBox topHeaderBar;
+    @FXML private Label lblHeaderTitle;
+    @FXML private Label lblHeaderSubTitle;
 
     private Runnable onBack;
     public void setOnBack(Runnable cb) { this.onBack = cb; }
+    private int textSize = 12;
+    private String accentColor = "#800000";
 
     private static final String BASE_URL  = "https://www.ucls.uchicago.edu";
     private static final String BTN_IDLE  =
         "-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd; " +
         "-fx-alignment: CENTER_LEFT; -fx-padding: 9 14; " +
-        "-fx-cursor: hand; -fx-background-radius: 4; -fx-font-size: 12;";
+        "-fx-cursor: hand; -fx-background-radius: 4;";
     private static final String BTN_ACTIVE =
         "-fx-background-color: #800000; -fx-text-fill: white; " +
         "-fx-alignment: CENTER_LEFT; -fx-padding: 9 14; " +
-        "-fx-cursor: hand; -fx-background-radius: 4; -fx-font-size: 12;";
+        "-fx-cursor: hand; -fx-background-radius: 4;";
     private static final String SECTION_LABEL =
         "-fx-text-fill: #555555; -fx-font-size: 10; -fx-font-weight: bold;" +
         "-fx-padding: 12 0 4 4;";
@@ -207,6 +219,9 @@ public class DirectoryController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        textSize = SharedUiSettings.getFontSize(textSize);
+        accentColor = SharedUiSettings.getAccentColor(accentColor);
+        applyTheme();
         // Section headers in sidebar
         addSidebarSection("U-HIGH");
         addDeptButton(0);  // High School Office
@@ -238,17 +253,35 @@ public class DirectoryController implements Initializable {
         Department dept = DEPARTMENTS.get(index);
         Button btn = new Button(dept.name());
         btn.setMaxWidth(Double.MAX_VALUE);
-        btn.setStyle(BTN_IDLE);
+        btn.setStyle(styleIdleButton());
         btn.setOnAction(e -> activateDept(index));
+        btn.setOnMouseEntered(this::onFeatureHoverIn);
+        btn.setOnMouseExited(this::onFeatureHoverOut);
         deptButtons[index] = btn;
         deptBox.getChildren().add(btn);
     }
 
+    @FXML
+    private void onFeatureHoverIn(MouseEvent event) {
+        if (event.getSource() instanceof Button btn) {
+            btn.setScaleX(1.06);
+            btn.setScaleY(1.06);
+        }
+    }
+
+    @FXML
+    private void onFeatureHoverOut(MouseEvent event) {
+        if (event.getSource() instanceof Button btn) {
+            btn.setScaleX(1.0);
+            btn.setScaleY(1.0);
+        }
+    }
+
     private void activateDept(int index) {
         for (Button b : deptButtons) {
-            if (b != null) b.setStyle(BTN_IDLE);
+            if (b != null) b.setStyle(styleIdleButton());
         }
-        deptButtons[index].setStyle(BTN_ACTIVE);
+        deptButtons[index].setStyle(styleActiveButton());
         showDepartment(DEPARTMENTS.get(index));
     }
 
@@ -270,9 +303,10 @@ public class DirectoryController implements Initializable {
         HBox card = new HBox(14);
         card.setPadding(new Insets(14, 18, 14, 18));
         card.setAlignment(Pos.CENTER_LEFT);
+        card.getStyleClass().add("motion-card");
         card.setStyle("-fx-background-color: white;" +
             "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";" +
-            "-fx-border-width: 1 1 1 4; -fx-background-radius: 3;");
+            "-fx-border-width: 1 1 1 4; -fx-background-radius: 6; -fx-border-radius: 6;");
 
         // Photo
         if (t.photoPath() != null && !t.photoPath().isBlank()) {
@@ -293,19 +327,19 @@ public class DirectoryController implements Initializable {
 
         boolean isPlaceholder = t.name().startsWith("To be");
         Label name = new Label(t.name());
-        name.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: "
+        name.setStyle("-fx-font-size: " + (textSize + 2) + "; -fx-font-weight: bold; -fx-text-fill: "
                 + (isPlaceholder ? "#aaaaaa" : "#222222") + ";");
         textBox.getChildren().add(name);
 
         if (t.title() != null && !t.title().isBlank()) {
             Label title = new Label(t.title());
-            title.setStyle("-fx-font-size: 12; -fx-text-fill: #666666;");
+            title.setStyle("-fx-font-size: " + textSize + "; -fx-text-fill: #666666;");
             textBox.getChildren().add(title);
         }
 
         if (t.email() != null && !t.email().isBlank()) {
             Label email = new Label(t.email());
-            email.setStyle("-fx-font-size: 11; -fx-text-fill: #800000;");
+            email.setStyle("-fx-font-size: " + Math.max(10, textSize - 1) + "; -fx-text-fill: " + accentColor + ";");
             textBox.getChildren().add(email);
         }
 
@@ -314,4 +348,159 @@ public class DirectoryController implements Initializable {
     }
 
     @FXML private void onBack() { if (onBack != null) onBack.run(); }
+
+    @FXML
+    private void onSettings() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Directory Settings - LabLife");
+        dialog.setHeaderText("Customize Directory");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        ComboBox<Integer> fontBox = new ComboBox<>();
+        fontBox.getItems().addAll(11, 12, 13, 14, 15, 16);
+        fontBox.setValue(textSize);
+
+        ComboBox<String> colorBox = new ComboBox<>();
+        colorBox.getItems().addAll(
+                "Classic Maroon",
+                "Rosewood",
+                "Brick Red",
+                "Wine",
+                "Cranberry",
+                "Royal Blue",
+                "Sky Blue",
+                "Teal",
+                "Forest Green",
+                "Orange",
+                "Golden Yellow",
+                "Purple",
+                "Crimson",
+                "Black"
+        );
+        colorBox.setValue(colorNameFromHex(accentColor));
+
+        GridPane grid = new GridPane();
+        grid.setHgap(12);
+        grid.setVgap(12);
+        grid.setPadding(new Insets(12));
+        grid.add(new Label("Text size"), 0, 0);
+        grid.add(fontBox, 1, 0);
+        grid.add(new Label("Accent color"), 0, 1);
+        grid.add(colorBox, 1, 1);
+
+        dialog.getDialogPane().setContent(grid);
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.setStyle("-fx-background-color: " + accentColor + "; -fx-text-fill: white; -fx-font-weight: bold;");
+
+        dialog.showAndWait().ifPresent(result -> {
+            if (result == ButtonType.OK) {
+                textSize = fontBox.getValue();
+                accentColor = colorHexFromName(colorBox.getValue());
+                SharedUiSettings.setFontSize(textSize);
+                SharedUiSettings.setAccentColor(accentColor);
+                applyTheme();
+                refreshDepartmentButtons();
+                int active = findActiveDepartmentIndex();
+                if (active >= 0) {
+                    showDepartment(DEPARTMENTS.get(active));
+                }
+            }
+        });
+    }
+
+    private void refreshDepartmentButtons() {
+        for (int i = 0; i < deptButtons.length; i++) {
+            if (deptButtons[i] == null) continue;
+            if (DEPARTMENTS.get(i).name().equals(lblDeptTitle.getText())) {
+                deptButtons[i].setStyle(styleActiveButton());
+            } else {
+                deptButtons[i].setStyle(styleIdleButton());
+            }
+        }
+    }
+
+    private void applyTheme() {
+        if (topHeaderBar != null) {
+            topHeaderBar.setStyle("-fx-background-color: " + accentColor + "; -fx-padding: 12 20;");
+        }
+        if (lblHeaderTitle != null) {
+            lblHeaderTitle.setStyle("-fx-text-fill: white; -fx-font-size: " + (textSize + 6) + "; -fx-font-weight: bold;");
+        }
+        if (lblHeaderSubTitle != null) {
+            lblHeaderSubTitle.setStyle("-fx-text-fill: #ffcccc; -fx-font-size: " + (textSize + 1) + "; -fx-padding: 0 0 0 2;");
+        }
+        if (btnSettings != null) {
+            btnSettings.setStyle("-fx-background-color: white; -fx-text-fill: " + accentColor + ";"
+                    + "-fx-padding: 6 14; -fx-background-radius: 4; -fx-border-color: " + accentColor + ";"
+                    + "-fx-border-radius: 4; -fx-cursor: hand; -fx-font-size: " + textSize + "; -fx-font-weight: bold;");
+        }
+        if (btnBack != null) {
+            btnBack.setStyle("-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;"
+                    + "-fx-padding: 6 14; -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: " + textSize + ";");
+        }
+        if (lblDeptTitle != null) {
+            lblDeptTitle.setStyle("-fx-font-size: " + (textSize + 6) + "; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        }
+        if (lblDeptCount != null) {
+            lblDeptCount.setStyle("-fx-font-size: " + textSize + "; -fx-text-fill: #888888;");
+        }
+    }
+
+    private int findActiveDepartmentIndex() {
+        String activeName = lblDeptTitle != null ? lblDeptTitle.getText() : null;
+        if (activeName == null) return -1;
+        for (int i = 0; i < DEPARTMENTS.size(); i++) {
+            if (DEPARTMENTS.get(i).name().equals(activeName)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private String styleIdleButton() {
+        return BTN_IDLE + " -fx-font-size: " + textSize + ";";
+    }
+
+    private String styleActiveButton() {
+        return BTN_ACTIVE.replace("#800000", accentColor) + " -fx-font-size: " + textSize + ";";
+    }
+
+    private String colorHexFromName(String name) {
+        return switch (name) {
+            case "Rosewood" -> "#65000B";
+            case "Brick Red" -> "#8B1A1A";
+            case "Wine" -> "#722F37";
+            case "Cranberry" -> "#9E1B32";
+            case "Royal Blue" -> "#1f4ea8";
+            case "Sky Blue" -> "#0284C7";
+            case "Teal" -> "#006d77";
+            case "Forest Green" -> "#2e7d32";
+            case "Orange" -> "#d97a00";
+            case "Golden Yellow" -> "#CA8A04";
+            case "Purple" -> "#6D28D9";
+            case "Crimson" -> "#b71c1c";
+            case "Black" -> "#222222";
+            default -> "#800000";
+        };
+    }
+
+    private String colorNameFromHex(String hex) {
+        String c = hex != null ? hex.toUpperCase() : "";
+        return switch (c) {
+            case "#65000B" -> "Rosewood";
+            case "#8B1A1A" -> "Brick Red";
+            case "#722F37" -> "Wine";
+            case "#9E1B32" -> "Cranberry";
+            case "#1E40AF", "#1F4EA8" -> "Royal Blue";
+            case "#0284C7" -> "Sky Blue";
+            case "#0F766E", "#006D77" -> "Teal";
+            case "#166534", "#2E7D32" -> "Forest Green";
+            case "#C2410C", "#D97A00" -> "Orange";
+            case "#CA8A04" -> "Golden Yellow";
+            case "#6D28D9" -> "Purple";
+            case "#B71C1C" -> "Crimson";
+            case "#222222" -> "Black";
+            default -> "Classic Maroon";
+        };
+    }
 }
