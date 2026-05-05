@@ -14,13 +14,20 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import java.io.IOException;
 import java.net.URL;
@@ -103,6 +110,7 @@ public class MapDashboardController implements Initializable {
         card.setStyle("-fx-background-color: white;" + baseStyle);
         card.setOnMouseEntered(e -> card.setStyle("-fx-background-color: #f5ecec;" + baseStyle + "-fx-cursor: hand;"));
         card.setOnMouseExited(e -> card.setStyle("-fx-background-color: white;" + baseStyle));
+        card.setOnMouseClicked(e -> showRoomDetails(r));
 
         HBox titleRow = new HBox(8);
         Label name = new Label(r.name);
@@ -140,6 +148,78 @@ public class MapDashboardController implements Initializable {
             card.getChildren().add(desc);
         }
         return card;
+    }
+
+    private void showRoomDetails(Room r) {
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle(r.name);
+        dialog.setHeaderText(r.name + (r.roomNumber != null ? "  ·  " + r.roomNumber : ""));
+
+        VBox content = new VBox(12);
+        content.setPadding(new Insets(8, 4, 4, 4));
+        content.setPrefWidth(560);
+
+        ImageView photoView = loadPhoto(r.photoPath);
+        if (photoView != null) {
+            photoView.setFitWidth(540);
+            photoView.setPreserveRatio(true);
+            photoView.setSmooth(true);
+            content.getChildren().add(photoView);
+        } else {
+            Label noPhoto = new Label("No photo available for this room.");
+            noPhoto.setStyle("-fx-font-size: 12; -fx-text-fill: #999999; -fx-font-style: italic;");
+            content.getChildren().add(noPhoto);
+        }
+
+        StringBuilder meta = new StringBuilder();
+        if (r.building != null) meta.append(r.building);
+        if (r.floor != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append("Floor ").append(r.floor);
+        }
+        if (r.subject != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append(r.subject);
+        } else if (r.category != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append(r.category);
+        }
+        if (!meta.isEmpty()) {
+            Label metaLbl = new Label(meta.toString());
+            metaLbl.setStyle("-fx-font-size: 13; -fx-text-fill: #800000; -fx-font-weight: bold;");
+            content.getChildren().add(metaLbl);
+        }
+
+        if (r.description != null && !r.description.isBlank()) {
+            Label desc = new Label(r.description);
+            desc.setWrapText(true);
+            desc.setStyle("-fx-font-size: 13; -fx-text-fill: #444444;");
+            content.getChildren().add(desc);
+        }
+
+        ScrollPane scroller = new ScrollPane(content);
+        scroller.setFitToWidth(true);
+        scroller.setPrefViewportHeight(520);
+        scroller.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+
+        dialog.getDialogPane().setContent(scroller);
+        dialog.getDialogPane().setPrefWidth(600);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.showAndWait();
+    }
+
+    private ImageView loadPhoto(String photoPath) {
+        if (photoPath == null || photoPath.isBlank()) return null;
+        String absolute = photoPath.startsWith("/") ? photoPath : "/" + photoPath;
+        URL classpath = App.class.getResource(absolute);
+        if (classpath != null) {
+            return new ImageView(new Image(classpath.toExternalForm()));
+        }
+        Path p = Paths.get(photoPath);
+        if (Files.exists(p)) {
+            return new ImageView(new Image(p.toUri().toString()));
+        }
+        return null;
     }
 
     @FXML
