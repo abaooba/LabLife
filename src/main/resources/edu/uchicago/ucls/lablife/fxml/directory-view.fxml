@@ -6,27 +6,27 @@
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="edu.uchicago.ucls.lablife.controllers.DirectoryController"
-            style="-fx-background-color: #f4f4f4;">
+            style="-fx-background-color: linear-gradient(to bottom, #0d1326, #161f3c);">
 
     <!-- ── Header ── -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10"
               fx:id="topHeaderBar"
-              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+              style="-fx-background-color: linear-gradient(to right, #131c36, #20305e); -fx-padding: 14 22; -fx-border-color: #30457f; -fx-border-width: 0 0 1 0;">
             <Label fx:id="lblHeaderTitle" text="LabLife"
-                   style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+                   style="-fx-text-fill: #edf2ff; -fx-font-size: 19; -fx-font-weight: bold;"/>
             <Label fx:id="lblHeaderSubTitle" text="/ Faculty Directory"
-                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13; -fx-padding: 0 0 0 2;"/>
+                   style="-fx-text-fill: #95b3ff; -fx-font-size: 13; -fx-padding: 0 0 0 2;"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
                     onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
-                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                    style="-fx-background-color: transparent; -fx-text-fill: #a9bcff;
                            -fx-padding: 6 14; -fx-background-radius: 4;
-                           -fx-border-color: #800000; -fx-border-radius: 4;
+                           -fx-border-color: #4f67b8; -fx-border-radius: 10;
                            -fx-cursor: hand; -fx-font-size: 12; -fx-font-weight: bold;"/>
             <Button fx:id="btnBack" text="← Back" onAction="#onBack"
                     onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
-                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                    style="-fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: #e7eeff;
                            -fx-padding: 6 14; -fx-background-radius: 4;
                            -fx-cursor: hand; -fx-font-size: 12;"/>
         </HBox>
@@ -34,10 +34,10 @@
 
     <!-- ── Department sidebar ── -->
     <left>
-        <VBox style="-fx-background-color: #1e1e1e; -fx-padding: 16 10;"
+        <VBox style="-fx-background-color: rgba(15,22,44,0.95); -fx-padding: 16 10; -fx-border-color: #2d3a68; -fx-border-width: 0 1 0 0;"
               minWidth="185">
             <Label text="DEPARTMENTS"
-                   style="-fx-text-fill: #666666; -fx-font-size: 10; -fx-font-weight: bold;
+                   style="-fx-text-fill: #7f93c4; -fx-font-size: 10; -fx-font-weight: bold;
                           -fx-padding: 0 0 10 4;"/>
             <VBox fx:id="deptBox" spacing="4"/>
         </VBox>
@@ -48,8 +48,8 @@
         <VBox>
             <!-- Department title bar -->
             <HBox alignment="CENTER_LEFT"
-                  style="-fx-background-color: white; -fx-padding: 14 24;
-                         -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
+                  style="-fx-background-color: #f8fbff; -fx-padding: 14 24;
+                         -fx-border-color: #d3ddf5; -fx-border-width: 0 0 1 0;">
                 <Label fx:id="lblDeptTitle"
                        style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
                 <Region HBox.hgrow="ALWAYS"/>
@@ -59,10 +59,10 @@
 
             <!-- Teacher cards -->
             <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
-                        style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;
+                        style="-fx-background-color: #eef3ff; -fx-background: #eef3ff;
                                -fx-border-color: transparent;">
                 <VBox fx:id="teacherBox" spacing="10"
-                      style="-fx-padding: 20; -fx-background-color: #f4f4f4;"/>
+                      style="-fx-padding: 20; -fx-background-color: #eef3ff;"/>
             </ScrollPane>
         </VBox>
     </center>
