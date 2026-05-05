@@ -1,0 +1,261 @@
+package edu.uchicago.ucls.lablife.controllers;
+
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+import java.awt.Desktop;
+import java.net.URI;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.ResourceBundle;
+
+public class NeighborhoodController implements Initializable {
+
+    @FXML private VBox  placeBox;
+    @FXML private VBox  categoryBox;
+
+    private Runnable onBack;
+    public void setOnBack(Runnable cb) { this.onBack = cb; }
+
+    enum Category { ALL, FOOD, STUDY, THINGS_TO_DO, ON_CAMPUS }
+
+    record Place(
+        String name,
+        Category category,
+        String distance,
+        String address,
+        String description,
+        String badge,
+        String badgeColor
+    ) {}
+
+    private static final List<Place> PLACES = List.of(
+        new Place("Medici on 57th",
+            Category.FOOD, "~6 min walk", "1327 E. 57th St., Chicago",
+            "A Hyde Park institution. Pizza, burgers, and milkshakes in a cozy brick setting. Great after school.",
+            "Food", "#c0392b"),
+        new Place("Noodles Etc.",
+            Category.FOOD, "~6 min walk", "1333 E. 57th St., Chicago",
+            "Affordable and filling Asian noodle dishes. Popular with students for a quick meal.",
+            "Food", "#c0392b"),
+        new Place("Salonica",
+            Category.FOOD, "~7 min walk", "1440 E. 57th St., Chicago",
+            "A no-frills Greek diner known for a hearty breakfast and friendly atmosphere.",
+            "Food", "#c0392b"),
+        new Place("Bonjour Patisserie",
+            Category.FOOD, "~10 min walk", "1550 E. 55th St., Chicago",
+            "French bakery with excellent coffee, croissants, and sandwiches. Great for a quiet snack.",
+            "Food", "#c0392b"),
+        new Place("Kikuya",
+            Category.FOOD, "~10 min walk", "1601 E. 55th St., Chicago",
+            "Cozy Japanese ramen spot. Warm broth and generous portions — perfect on cold days.",
+            "Food", "#c0392b"),
+        new Place("Valois Restaurant",
+            Category.FOOD, "~16 min walk", "1518 E. 53rd St., Chicago",
+            "Obama's favorite Hyde Park diner. Cafeteria-style breakfast and lunch, cash-only, no-frills.",
+            "Food", "#c0392b"),
+        new Place("Virtue Restaurant",
+            Category.FOOD, "~16 min walk", "1462 E. 53rd St., Chicago",
+            "James Beard Award semifinalist. Southern-inspired cooking, elevated atmosphere.",
+            "Food", "#c0392b"),
+        new Place("Harold's Chicken",
+            Category.FOOD, "~18 min walk", "1208 E. 53rd St., Chicago",
+            "A Chicago legend. Classic fried chicken with mild or hot sauce, slaw, and bread.",
+            "Food", "#c0392b"),
+
+        new Place("57th Street Books",
+            Category.STUDY, "~5 min walk", "1301 E. 57th St., Chicago",
+            "Beloved independent bookstore with comfortable reading nooks. Great for browsing or settling in.",
+            "Study", "#1565C0"),
+        new Place("Mansueto Library (UChicago)",
+            Category.STUDY, "~10 min walk", "1100 E. 57th St., Chicago",
+            "Stunning glass-dome library on the UChicago campus. Quiet and beautiful — a must-visit.",
+            "Study", "#1565C0"),
+        new Place("Regenstein Library (UChicago)",
+            Category.STUDY, "~10 min walk", "1100 E. 57th St., Chicago",
+            "The main UChicago library with massive stacks, private study rooms, and reliable Wi-Fi.",
+            "Study", "#1565C0"),
+        new Place("Hyde Park Public Library",
+            Category.STUDY, "~16 min walk", "1449 E. 53rd St., Chicago",
+            "Open to all Chicago residents. Quiet study space, free printing, and community programs.",
+            "Study", "#1565C0"),
+
+        new Place("Rockefeller Memorial Chapel",
+            Category.THINGS_TO_DO, "~3 min walk", "5850 S. Woodlawn Ave., Chicago",
+            "A stunning Gothic chapel right next to campus. Free to walk through, hosts concerts and events.",
+            "Things To Do", "#2e7d32"),
+        new Place("Frank Lloyd Wright's Robie House",
+            Category.THINGS_TO_DO, "~4 min walk", "5757 S. Woodlawn Ave., Chicago",
+            "UNESCO World Heritage Site. One of the most important Prairie-style buildings ever built.",
+            "Things To Do", "#2e7d32"),
+        new Place("Smart Museum of Art",
+            Category.THINGS_TO_DO, "~7 min walk", "5550 S. Greenwood Ave., Chicago",
+            "Free UChicago art museum with modern and contemporary collections. Great rotating exhibits.",
+            "Things To Do", "#2e7d32"),
+        new Place("Oriental Institute",
+            Category.THINGS_TO_DO, "~6 min walk", "1155 E. 58th St., Chicago",
+            "Free museum of ancient Egypt, Mesopotamia, and the Near East. World-class artifacts.",
+            "Things To Do", "#2e7d32"),
+        new Place("DuSable Black History Museum",
+            Category.THINGS_TO_DO, "~10 min walk", "740 E. 56th Pl., Chicago",
+            "Chronicles African-American history and culture from its roots through the present.",
+            "Things To Do", "#2e7d32"),
+        new Place("Museum of Science and Industry",
+            Category.THINGS_TO_DO, "~12 min walk", "5700 S. Lake Shore Dr., Chicago",
+            "One of the largest science museums in the world. Submarines, coal mines, space exhibits.",
+            "Things To Do", "#2e7d32"),
+        new Place("Jackson Park & Osaka Garden",
+            Category.THINGS_TO_DO, "~15 min walk", "6401 S. Stony Island Ave., Chicago",
+            "Beautiful lakefront park with a Japanese garden, lagoons, and walking paths.",
+            "Things To Do", "#2e7d32"),
+        new Place("Promontory Point",
+            Category.THINGS_TO_DO, "~20 min walk", "5491 S. Shore Dr., Chicago",
+            "A lakefront peninsula with incredible views of the city skyline. Popular hangout spot.",
+            "Things To Do", "#2e7d32"),
+
+        new Place("Café Lab",
+            Category.ON_CAMPUS, "On campus", "1362 E. 59th St., Chicago",
+            "The school café — grab a snack or coffee between classes without leaving the building.",
+            "On Campus", "#6a1b9a"),
+        new Place("Gordon Parks Arts Hall",
+            Category.ON_CAMPUS, "On campus", "1362 E. 59th St., Chicago",
+            "Hosts performances, exhibitions, and events. Named after iconic photographer Gordon Parks.",
+            "On Campus", "#6a1b9a")
+    );
+
+    private Category activeCategory = Category.ALL;
+    private List<Button> categoryButtons;
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        buildCategoryBar();
+        renderPlaces();
+    }
+
+    private void buildCategoryBar() {
+        record Cat(String label, Category cat) {}
+        List<Cat> cats = List.of(
+            new Cat("All",           Category.ALL),
+            new Cat("Food",          Category.FOOD),
+            new Cat("Study Spots",   Category.STUDY),
+            new Cat("Things To Do",  Category.THINGS_TO_DO),
+            new Cat("On Campus",     Category.ON_CAMPUS)
+        );
+
+        categoryButtons = new java.util.ArrayList<>();
+        for (Cat c : cats) {
+            Button btn = new Button(c.label());
+            btn.setMaxWidth(Double.MAX_VALUE);
+            btn.setPadding(new Insets(9, 16, 9, 16));
+            btn.setOnAction(e -> {
+                activeCategory = c.cat();
+                refreshButtons();
+                renderPlaces();
+            });
+            categoryButtons.add(btn);
+            categoryBox.getChildren().add(btn);
+        }
+        refreshButtons();
+    }
+
+    private void refreshButtons() {
+        record CatColor(Category cat, String color) {}
+        List<CatColor> colors = List.of(
+            new CatColor(Category.ALL,          "#800000"),
+            new CatColor(Category.FOOD,         "#c0392b"),
+            new CatColor(Category.STUDY,        "#1565C0"),
+            new CatColor(Category.THINGS_TO_DO, "#2e7d32"),
+            new CatColor(Category.ON_CAMPUS,    "#6a1b9a")
+        );
+
+        for (int i = 0; i < categoryButtons.size(); i++) {
+            Button btn = categoryButtons.get(i);
+            boolean active = colors.get(i).cat() == activeCategory;
+            String accent = colors.get(i).color();
+            if (active) {
+                btn.setStyle(
+                    "-fx-background-color: " + accent + "; -fx-text-fill: white;"
+                    + "-fx-font-size: 12; -fx-font-weight: bold;"
+                    + "-fx-background-radius: 4; -fx-cursor: hand;");
+            } else {
+                btn.setStyle(
+                    "-fx-background-color: #2a2a2a; -fx-text-fill: #cccccc;"
+                    + "-fx-font-size: 12; -fx-background-radius: 4; -fx-cursor: hand;");
+            }
+        }
+    }
+
+    private void renderPlaces() {
+        placeBox.getChildren().clear();
+        PLACES.stream()
+            .filter(p -> activeCategory == Category.ALL || p.category() == activeCategory)
+            .forEach(p -> placeBox.getChildren().add(buildCard(p)));
+    }
+
+    private VBox buildCard(Place p) {
+        VBox card = new VBox(6);
+        card.setPadding(new Insets(14, 18, 14, 18));
+        card.setStyle(
+            "-fx-background-color: white;"
+            + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + p.badgeColor() + ";"
+            + "-fx-border-width: 1 1 1 4; -fx-background-radius: 3;");
+
+        HBox topRow = new HBox(8);
+        topRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+        Label name = new Label(p.name());
+        name.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        name.setWrapText(true);
+        HBox.setHgrow(name, Priority.ALWAYS);
+
+        Label badge = new Label(p.badge());
+        badge.setPadding(new Insets(2, 8, 2, 8));
+        badge.setStyle(
+            "-fx-background-color: " + p.badgeColor() + "22;"
+            + "-fx-text-fill: " + p.badgeColor() + ";"
+            + "-fx-font-size: 10; -fx-font-weight: bold;"
+            + "-fx-background-radius: 10;");
+
+        topRow.getChildren().addAll(name, badge);
+
+        Label dist = new Label(p.distance() + "  ·  " + p.address());
+        dist.setStyle("-fx-font-size: 11; -fx-text-fill: #888888;");
+
+        Label desc = new Label(p.description());
+        desc.setWrapText(true);
+        desc.setStyle("-fx-font-size: 12; -fx-text-fill: #444444; -fx-padding: 2 0 0 0;");
+
+        Button mapsBtn = new Button("Open in Google Maps →");
+        mapsBtn.setStyle(
+            "-fx-background-color: transparent; -fx-text-fill: " + p.badgeColor() + ";"
+            + "-fx-font-size: 11; -fx-font-weight: bold; -fx-cursor: hand;"
+            + "-fx-padding: 4 0 0 0; -fx-border-color: transparent;");
+        mapsBtn.setOnAction(e -> openMaps(p.address()));
+
+        card.getChildren().addAll(topRow, dist, desc, mapsBtn);
+        return card;
+    }
+
+    private void openMaps(String address) {
+        try {
+            String encoded = URLEncoder.encode(address, StandardCharsets.UTF_8);
+            URI uri = new URI("https://www.google.com/maps/search/?api=1&query=" + encoded);
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(uri);
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    @FXML private void onBack() { if (onBack != null) onBack.run(); }
+}
