@@ -7,6 +7,7 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.SubScene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -150,6 +151,17 @@ public class MapDashboardController implements Initializable {
         return card;
     }
 
+    private SubScene buildPanoramaIfPresent(Room r) {
+        if (r.panoramaPath == null || r.panoramaPath.isBlank()) return null;
+        URL panoUrl = App.class.getResource(r.panoramaPath.trim());
+        if (panoUrl == null) return null;
+        Image image = new Image(panoUrl.toExternalForm());
+        if (image.isError()) return null;
+        SubScene scene = new PanoramaView().build(image, 440, 360);
+        scene.setStyle("-fx-background-radius: 4;");
+        return scene;
+    }
+
     private void showRoomDetails(Room r) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle(r.name);
@@ -158,18 +170,6 @@ public class MapDashboardController implements Initializable {
         VBox content = new VBox(12);
         content.setPadding(new Insets(8, 4, 4, 4));
         content.setPrefWidth(560);
-
-        ImageView photoView = loadPhoto(r.photoPath);
-        if (photoView != null) {
-            photoView.setFitWidth(540);
-            photoView.setPreserveRatio(true);
-            photoView.setSmooth(true);
-            content.getChildren().add(photoView);
-        } else {
-            Label noPhoto = new Label("No photo available for this room.");
-            noPhoto.setStyle("-fx-font-size: 12; -fx-text-fill: #999999; -fx-font-style: italic;");
-            content.getChildren().add(noPhoto);
-        }
 
         StringBuilder meta = new StringBuilder();
         if (r.building != null) meta.append(r.building);
@@ -197,6 +197,35 @@ public class MapDashboardController implements Initializable {
             content.getChildren().add(desc);
         }
 
+        SubScene panorama = buildPanoramaIfPresent(r);
+        if (panorama != null) {
+            Label hint = new Label("Drag to look around · scroll to zoom");
+            hint.setStyle("-fx-font-size: 11; -fx-text-fill: #888888;");
+            content.getChildren().addAll(panorama, hint);
+        } else if (r.photoPath != null && !r.photoPath.isBlank()) {
+            boolean any = false;
+            for (String path : r.photoPath.split(",")) {
+                String trimmed = path.trim();
+                if (trimmed.isEmpty()) continue;
+                ImageView iv = loadPhoto(trimmed);
+                if (iv == null) continue;
+                iv.setFitWidth(540);
+                iv.setPreserveRatio(true);
+                iv.setSmooth(true);
+                content.getChildren().add(iv);
+                any = true;
+            }
+            if (!any) {
+                Label noPhoto = new Label("No photo available for this room.");
+                noPhoto.setStyle("-fx-font-size: 12; -fx-text-fill: #999999; -fx-font-style: italic;");
+                content.getChildren().add(noPhoto);
+            }
+        } else {
+            Label noPhoto = new Label("No photo available for this room.");
+            noPhoto.setStyle("-fx-font-size: 12; -fx-text-fill: #999999; -fx-font-style: italic;");
+            content.getChildren().add(noPhoto);
+        }
+
         ScrollPane scroller = new ScrollPane(content);
         scroller.setFitToWidth(true);
         scroller.setPrefViewportHeight(520);
@@ -221,6 +250,7 @@ public class MapDashboardController implements Initializable {
         }
         return null;
     }
+
 
     @FXML
     private void onOpenFilter() {

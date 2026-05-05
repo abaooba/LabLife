@@ -28,11 +28,11 @@
             <VBox spacing="28" style="-fx-padding: 36 48;">
 
                 <!-- Date display -->
-                <VBox spacing="4">
+                <VBox spacing="2">
                     <Label fx:id="lblDayName"
-                           style="-fx-font-size: 30; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                           style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
                     <Label fx:id="lblDate"
-                           style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
+                           style="-fx-font-size: 13; -fx-text-fill: #888888; -fx-padding: 0 0 0 2;"/>
                 </VBox>
 
                 <!-- Today section -->
