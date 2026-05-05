@@ -7,34 +7,34 @@
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:id="rootPane"
             fx:controller="edu.uchicago.ucls.lablife.controllers.PlannerController"
-            style="-fx-background-color: linear-gradient(to bottom, #0d1326, #161f3c);">
+            style="-fx-background-color: #f4f4f4;">
 
     <!-- ── Top header bar ───────────────────────────────────────────── -->
     <top>
         <HBox fx:id="topHeaderBar" alignment="CENTER_LEFT" spacing="10"
-              style="-fx-background-color: linear-gradient(to right, #131c36, #20305e); -fx-padding: 14 22; -fx-border-color: #30457f; -fx-border-width: 0 0 1 0;">
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
             <Button text="← Home" onAction="#onOpenDashboard"
-                    style="-fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: #e7eeff;
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
                            -fx-font-size: 12; -fx-padding: 5 12; -fx-background-radius: 4;
                            -fx-cursor: hand; -fx-border-color: transparent;"/>
             <Label text="LabLife"
-                   style="-fx-text-fill: #edf2ff; -fx-font-size: 21; -fx-font-weight: bold;"/>
+                   style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
             <Label text="/ Academic Planner"
-                   style="-fx-text-fill: #95b3ff; -fx-font-size: 14;"/>
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
         </HBox>
     </top>
 
     <!-- ── Left sidebar – feature shortcuts ─────────────────────────── -->
     <left>
-        <VBox spacing="6" style="-fx-background-color: rgba(15,22,44,0.95); -fx-padding: 20 12; -fx-border-color: #2d3a68; -fx-border-width: 0 1 0 0;">
+        <VBox spacing="6" style="-fx-background-color: #1e1e1e; -fx-padding: 20 12;">
             <Label text="FEATURES"
-                   style="-fx-text-fill: #7f93c4; -fx-font-size: 10; -fx-font-weight: bold;
+                   style="-fx-text-fill: #666666; -fx-font-size: 10; -fx-font-weight: bold;
                           -fx-padding: 0 0 6 4;"/>
 
             <Button fx:id="btnHomeworkEntry"        text="Add Assignment"
                     maxWidth="Infinity" onAction="#onHomeworkEntry"
                     onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
-                    style="-fx-background-color: rgba(45,61,104,0.62); -fx-text-fill: #dde6ff;
+                    style="-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnAssignmentCompletion" text="Completion Tracker"
@@ -102,41 +102,41 @@
 
     <!-- ── Center – month calendar ──────────────────────────────────── -->
     <center>
-        <VBox style="-fx-background-color: #f8fbff; -fx-background-radius: 12 0 0 0;">
+        <VBox style="-fx-background-color: white;">
 
             <!-- Month navigation row -->
             <HBox alignment="CENTER" spacing="16"
-                  style="-fx-padding: 14 24; -fx-border-color: #d3ddf5;
+                  style="-fx-padding: 14 24; -fx-border-color: #e0e0e0;
                          -fx-border-width: 0 0 1 0;">
                 <Button fx:id="btnPrevMonth" text="‹" onAction="#onPrevMonth"
                         style="-fx-background-color: transparent; -fx-font-size: 22;
-                               -fx-cursor: hand; -fx-text-fill: #3b4f87;"/>
+                               -fx-cursor: hand; -fx-text-fill: #555555;"/>
                 <Label fx:id="lblMonthYear" text="Month Year"
                        style="-fx-font-size: 20; -fx-font-weight: bold;
-                              -fx-text-fill: #18274f; -fx-min-width: 220;
+                              -fx-text-fill: #222222; -fx-min-width: 220;
                               -fx-alignment: CENTER;"/>
                 <Button fx:id="btnNextMonth" text="›" onAction="#onNextMonth"
                         style="-fx-background-color: transparent; -fx-font-size: 22;
-                               -fx-cursor: hand; -fx-text-fill: #3b4f87;"/>
+                               -fx-cursor: hand; -fx-text-fill: #555555;"/>
                 <Button fx:id="btnToday" text="Today" onAction="#onToday"
-                        style="-fx-background-color: linear-gradient(to bottom right, #3557ae, #4168c3); -fx-text-fill: white;
-                               -fx-padding: 5 14; -fx-background-radius: 10;
+                        style="-fx-background-color: #800000; -fx-text-fill: white;
+                               -fx-padding: 5 14; -fx-background-radius: 4;
                                -fx-cursor: hand;"/>
                 <Button fx:id="btnViewToggle" text="Month" onAction="#onToggleView"
-                        style="-fx-background-color: linear-gradient(to bottom, #2b3763, #1d294b); -fx-text-fill: #f0f4ff;
-                               -fx-padding: 5 14; -fx-background-radius: 10;
+                        style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
+                               -fx-padding: 5 14; -fx-background-radius: 4;
                                -fx-cursor: hand;"/>
                 <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
-                        style="-fx-background-color: transparent; -fx-text-fill: #4465bd;
-                               -fx-padding: 5 10; -fx-background-radius: 10;
-                               -fx-border-color: #4f67b8; -fx-border-radius: 10;
+                        style="-fx-background-color: white; -fx-text-fill: #800000;
+                               -fx-padding: 5 10; -fx-background-radius: 4;
+                               -fx-border-color: #800000; -fx-border-radius: 4;
                                -fx-cursor: hand; -fx-font-weight: bold;"/>
             </HBox>
 
             <!-- Day-of-week header row -->
             <GridPane fx:id="dayOfWeekHeader" maxWidth="Infinity"
-                      style="-fx-background-color: #eef3ff;
-                             -fx-border-color: #d3ddf5; -fx-border-width: 0 0 1 0;">
+                      style="-fx-background-color: #f9f9f9;
+                             -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
                 <columnConstraints>
                     <ColumnConstraints hgrow="ALWAYS" percentWidth="14.285"/>
                     <ColumnConstraints hgrow="ALWAYS" percentWidth="14.285"/>
