@@ -35,6 +35,8 @@
                 <TextField fx:id="searchField" promptText="Search by name, room number, building, or subject"
                            HBox.hgrow="ALWAYS"
                            style="-fx-font-size: 13; -fx-padding: 8 12; -fx-background-radius: 4;"/>
+                <ComboBox fx:id="sortBox"
+                          style="-fx-font-size: 13; -fx-background-radius: 4;"/>
                 <Button fx:id="filterButton" text="Filter" onAction="#onOpenFilter"
                         style="-fx-background-color: white; -fx-text-fill: #800000;
                                -fx-font-size: 13; -fx-font-weight: bold;

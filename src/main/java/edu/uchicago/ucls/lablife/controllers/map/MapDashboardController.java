@@ -11,9 +11,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -21,19 +25,25 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
 
 public class MapDashboardController implements Initializable {
 
-    @FXML private BorderPane rootPane;
-    @FXML private TextField  searchField;
-    @FXML private VBox       roomList;
-    @FXML private Label      resultCount;
-    @FXML private Button     filterButton;
+    @FXML private BorderPane     rootPane;
+    @FXML private TextField      searchField;
+    @FXML private VBox           roomList;
+    @FXML private Label          resultCount;
+    @FXML private Button         filterButton;
+    @FXML private ComboBox<String> sortBox;
 
     private final RoomRepository repo = new RoomRepository();
 
@@ -41,16 +51,40 @@ public class MapDashboardController implements Initializable {
     private final List<Integer> selectedFloors    = new ArrayList<>();
     private final List<String>  selectedSubjects  = new ArrayList<>();
 
+    private static final String SORT_NAME     = "Name (A–Z)";
+    private static final String SORT_ROOM_NUM = "Room number";
+    private static final String SORT_BUILDING = "Building";
+    private static final String SORT_FLOOR    = "Floor";
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        sortBox.getItems().addAll(SORT_NAME, SORT_ROOM_NUM, SORT_BUILDING, SORT_FLOOR);
+        sortBox.getSelectionModel().select(SORT_NAME);
+        sortBox.valueProperty().addListener((obs, old, val) -> applyFilters());
         applyFilters();
         searchField.textProperty().addListener((obs, old, val) -> applyFilters());
     }
 
     private void applyFilters() {
-        renderRooms(repo.filter(searchField.getText(), selectedBuildings, selectedFloors, selectedSubjects));
+        List<Room> rooms = repo.filter(searchField.getText(), selectedBuildings, selectedFloors, selectedSubjects);
+        rooms.sort(currentComparator());
+        renderRooms(rooms);
         int active = selectedBuildings.size() + selectedFloors.size() + selectedSubjects.size();
         filterButton.setText(active == 0 ? "Filter" : "Filter (" + active + ")");
+    }
+
+    private Comparator<Room> currentComparator() {
+        Comparator<String>  nullSafeStr = Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER);
+        Comparator<Integer> nullSafeInt = Comparator.nullsLast(Comparator.naturalOrder());
+        Comparator<Room> byName = Comparator.comparing(r -> r.name, nullSafeStr);
+        String sel = sortBox.getValue();
+        if (sel == null) return byName;
+        return switch (sel) {
+            case SORT_ROOM_NUM -> Comparator.comparing((Room r) -> r.roomNumber, nullSafeStr).thenComparing(byName);
+            case SORT_BUILDING -> Comparator.comparing((Room r) -> r.building,   nullSafeStr).thenComparing(byName);
+            case SORT_FLOOR    -> Comparator.comparing((Room r) -> r.floor,      nullSafeInt).thenComparing(byName);
+            default            -> byName;
+        };
     }
 
     private void renderRooms(List<Room> rooms) {
@@ -70,10 +104,13 @@ public class MapDashboardController implements Initializable {
     private VBox buildCard(Room r) {
         VBox card = new VBox(4);
         card.setPadding(new Insets(12, 16, 12, 16));
-        card.setStyle("-fx-background-color: white;"
-                + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #800000;"
+        String baseStyle = "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #800000;"
                 + "-fx-border-width: 1 1 1 4;"
-                + "-fx-background-radius: 3;");
+                + "-fx-background-radius: 3;";
+        card.setStyle("-fx-background-color: white;" + baseStyle);
+        card.setOnMouseEntered(e -> card.setStyle("-fx-background-color: #f5ecec;" + baseStyle + "-fx-cursor: hand;"));
+        card.setOnMouseExited(e -> card.setStyle("-fx-background-color: white;" + baseStyle));
+        card.setOnMouseClicked(e -> showRoomDetails(r));
 
         HBox titleRow = new HBox(8);
         Label name = new Label(r.name);
@@ -111,6 +148,78 @@ public class MapDashboardController implements Initializable {
             card.getChildren().add(desc);
         }
         return card;
+    }
+
+    private void showRoomDetails(Room r) {
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle(r.name);
+        dialog.setHeaderText(r.name + (r.roomNumber != null ? "  ·  " + r.roomNumber : ""));
+
+        VBox content = new VBox(12);
+        content.setPadding(new Insets(8, 4, 4, 4));
+        content.setPrefWidth(560);
+
+        ImageView photoView = loadPhoto(r.photoPath);
+        if (photoView != null) {
+            photoView.setFitWidth(540);
+            photoView.setPreserveRatio(true);
+            photoView.setSmooth(true);
+            content.getChildren().add(photoView);
+        } else {
+            Label noPhoto = new Label("No photo available for this room.");
+            noPhoto.setStyle("-fx-font-size: 12; -fx-text-fill: #999999; -fx-font-style: italic;");
+            content.getChildren().add(noPhoto);
+        }
+
+        StringBuilder meta = new StringBuilder();
+        if (r.building != null) meta.append(r.building);
+        if (r.floor != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append("Floor ").append(r.floor);
+        }
+        if (r.subject != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append(r.subject);
+        } else if (r.category != null) {
+            if (!meta.isEmpty()) meta.append(" · ");
+            meta.append(r.category);
+        }
+        if (!meta.isEmpty()) {
+            Label metaLbl = new Label(meta.toString());
+            metaLbl.setStyle("-fx-font-size: 13; -fx-text-fill: #800000; -fx-font-weight: bold;");
+            content.getChildren().add(metaLbl);
+        }
+
+        if (r.description != null && !r.description.isBlank()) {
+            Label desc = new Label(r.description);
+            desc.setWrapText(true);
+            desc.setStyle("-fx-font-size: 13; -fx-text-fill: #444444;");
+            content.getChildren().add(desc);
+        }
+
+        ScrollPane scroller = new ScrollPane(content);
+        scroller.setFitToWidth(true);
+        scroller.setPrefViewportHeight(520);
+        scroller.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+
+        dialog.getDialogPane().setContent(scroller);
+        dialog.getDialogPane().setPrefWidth(600);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.showAndWait();
+    }
+
+    private ImageView loadPhoto(String photoPath) {
+        if (photoPath == null || photoPath.isBlank()) return null;
+        String absolute = photoPath.startsWith("/") ? photoPath : "/" + photoPath;
+        URL classpath = App.class.getResource(absolute);
+        if (classpath != null) {
+            return new ImageView(new Image(classpath.toExternalForm()));
+        }
+        Path p = Paths.get(photoPath);
+        if (Files.exists(p)) {
+            return new ImageView(new Image(p.toUri().toString()));
+        }
+        return null;
     }
 
     @FXML
