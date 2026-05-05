@@ -92,34 +92,55 @@ public class DirectoryController implements Initializable {
         // Add teachers below as you learn them — only confirmed names are shown.
 
         new Department("Mathematics", "#1976D2", List.of(
-            new Teacher("To be added", "Math Teacher"),
-            new Teacher("To be added", "Math Teacher"),
-            new Teacher("To be added", "Math Teacher")
+            new Teacher("David Hartigan",   "Mathematics Teacher"),
+            new Teacher("Carrie Prystalski","Mathematics Teacher"),
+            new Teacher("Bosi Kinar",       "Mathematics Teacher"),
+            new Teacher("Joseph Scroll",    "Mathematics Teacher"),
+            new Teacher("Farukh Khan",      "Mathematics Teacher"),
+            new Teacher("Ross Hunefeld",    "Mathematics Teacher"),
+            new Teacher("Fatema Burhani",   "Mathematics Teacher")
         )),
 
         new Department("English", "#2e7d32", List.of(
-            new Teacher("To be added", "English Teacher"),
-            new Teacher("To be added", "English Teacher"),
-            new Teacher("To be added", "English Teacher")
+            new Teacher("Carrie Koenen",       "English Teacher"),
+            new Teacher("Sari Hernandez",      "English Teacher"),
+            new Teacher("Christine Himmelfarb","English Teacher"),
+            new Teacher("Arney Bray",          "English Teacher"),
+            new Teacher("Katharine McJimsey",  "English Teacher"),
+            new Teacher("Rachel Nielsen",      "English Teacher"),
+            new Teacher("Ian Taylor",          "English Teacher"),
+            new Teacher("Mark Krewatch",       "English Teacher"),
+            new Teacher("Daniel Jones",        "English Teacher")
         )),
 
         new Department("Science", "#00838f", List.of(
-            new Teacher("Elizabeth Hubin", "Science Teacher, University High School"),
-            new Teacher("To be added", "Science Teacher"),
-            new Teacher("To be added", "Science Teacher")
+            new Teacher("Elizabeth Hubin",    "Science Teacher"),
+            new Teacher("Daniel Bobo-Jones",  "Science Teacher"),
+            new Teacher("Daniel Calleri",     "Science Teacher"),
+            new Teacher("Jim Catlett",        "Science Teacher"),
+            new Teacher("Kevin Nihil",        "Science Teacher"),
+            new Teacher("Sharon Housinger",   "Science Teacher"),
+            new Teacher("Kenny Fournillier",  "Science Teacher"),
+            new Teacher("Zachary Hund",       "Science Teacher")
         )),
 
         new Department("History & Social Studies", "#e65100", List.of(
-            new Teacher("To be added", "History Teacher"),
-            new Teacher("To be added", "History Teacher"),
-            new Teacher("To be added", "History Teacher")
+            new Teacher("Gabriel Baker",    "History Teacher"),
+            new Teacher("Christine Fojtik", "History Teacher"),
+            new Teacher("Christy Gerst",    "History Teacher"),
+            new Teacher("Charles DiSantis", "History Teacher"),
+            new Teacher("Peter Samuel",     "History Teacher"),
+            new Teacher("Holly Johnston",   "History Teacher"),
+            new Teacher("Cindy Jurisson",   "History Teacher")
         )),
 
         new Department("World Languages", "#558b2f", List.of(
-            new Teacher("To be added", "Spanish Teacher"),
-            new Teacher("To be added", "French Teacher"),
-            new Teacher("To be added", "Mandarin Teacher"),
-            new Teacher("To be added", "Latin Teacher")
+            new Teacher("Catherine Collet-Jarard", "World Languages Teacher"),
+            new Teacher("Mythili Venkataraman",    "World Languages Teacher"),
+            new Teacher("Suzanne Baum",            "World Languages Teacher"),
+            new Teacher("Treena Larson",           "World Languages Teacher"),
+            new Teacher("Tom Pozen",               "World Languages Teacher"),
+            new Teacher("Jean-Franklin Magrou",    "World Languages Teacher")
         )),
 
         new Department("Visual Arts", "#ad1457", List.of(
@@ -134,14 +155,17 @@ public class DirectoryController implements Initializable {
         )),
 
         new Department("Physical Education", "#37474f", List.of(
-            new Teacher("Marty E. Billingsley", "Physical Education / Track & Field", "", "/uploaded/facultyphotos/BILLINGSLEY_MARTY.png"),
-            new Teacher("To be added", "PE Teacher"),
-            new Teacher("To be added", "PE Teacher")
+            new Teacher("Zachary Zavala",  "Physical Education Teacher"),
+            new Teacher("Joseph Potter",   "Physical Education Teacher"),
+            new Teacher("Tina Rivera",     "Physical Education Teacher"),
+            new Teacher("Meghan Janda",    "Physical Education Teacher")
         )),
 
         new Department("Computer Science", "#4e342e", List.of(
-            new Teacher("Eric Rizzi", "Computer Science Instructor, University High School"),
-            new Teacher("To be added", "CS Teacher")
+            new Teacher("Eric Rizzi",          "Computer Science Teacher"),
+            new Teacher("Daniel Wheadon",      "Computer Science Teacher"),
+            new Teacher("Jeremy Schwartz",     "Computer Science Teacher"),
+            new Teacher("Marty E. Billingsley","Computer Science Teacher", "", "/uploaded/facultyphotos/BILLINGSLEY_MARTY.png")
         )),
 
         // ── ATHLETICS (COACHES) ──────────────────────────────────────────────
