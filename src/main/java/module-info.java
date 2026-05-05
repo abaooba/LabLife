@@ -1,5 +1,6 @@
 module edu.uchicago.ucls.lablife {
     requires com.google.gson;
+    requires java.desktop;
     requires java.sql;
     requires javafx.controls;
     requires javafx.fxml;

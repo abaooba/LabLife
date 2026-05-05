@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.SummerLabController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <!-- Header -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+            <Label text="/ Summer Lab"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-padding: 6 14; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-font-size: 12;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;
+                           -fx-border-color: transparent;">
+            <VBox spacing="24" style="-fx-padding: 28 36;">
+
+                <!-- Hero -->
+                <VBox spacing="6"
+                      style="-fx-background-color: #800000; -fx-padding: 24 28;
+                             -fx-background-radius: 6;">
+                    <Label text="Summer Lab 2026"
+                           style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: white;"/>
+                    <Label text="Learning is a Year-Round Experience  ·  75+ years of summer programming"
+                           style="-fx-font-size: 13; -fx-text-fill: #ffcccc;"/>
+                    <Label text="Historic Campus  ·  1362 E. 59th St., Chicago, IL 60637"
+                           style="-fx-font-size: 12; -fx-text-fill: #ffaaaa; -fx-padding: 4 0 0 0;"/>
+                </VBox>
+
+                <!-- Sessions -->
+                <VBox spacing="10">
+                    <Label text="2026 Sessions"
+                           style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                    <HBox spacing="10">
+                        <!-- Full Session -->
+                        <VBox spacing="4" HBox.hgrow="ALWAYS"
+                              style="-fx-background-color: white; -fx-padding: 14 16;
+                                     -fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #800000;
+                                     -fx-border-width: 1 1 1 4; -fx-background-radius: 3;">
+                            <Label text="Full Session"
+                                   style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                            <Label text="June 22 – July 31"
+                                   style="-fx-font-size: 12; -fx-text-fill: #222222;"/>
+                            <Label text="6 weeks"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888;"/>
+                        </VBox>
+                        <!-- Session I -->
+                        <VBox spacing="4" HBox.hgrow="ALWAYS"
+                              style="-fx-background-color: white; -fx-padding: 14 16;
+                                     -fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #1565C0;
+                                     -fx-border-width: 1 1 1 4; -fx-background-radius: 3;">
+                            <Label text="Session I"
+                                   style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #1565C0;"/>
+                            <Label text="June 22 – July 2"
+                                   style="-fx-font-size: 12; -fx-text-fill: #222222;"/>
+                            <Label text="2 weeks"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888;"/>
+                        </VBox>
+                        <!-- Session II -->
+                        <VBox spacing="4" HBox.hgrow="ALWAYS"
+                              style="-fx-background-color: white; -fx-padding: 14 16;
+                                     -fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #2e7d32;
+                                     -fx-border-width: 1 1 1 4; -fx-background-radius: 3;">
+                            <Label text="Session II"
+                                   style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #2e7d32;"/>
+                            <Label text="July 6 – July 17"
+                                   style="-fx-font-size: 12; -fx-text-fill: #222222;"/>
+                            <Label text="2 weeks · Closed July 3"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888;"/>
+                        </VBox>
+                        <!-- Session III -->
+                        <VBox spacing="4" HBox.hgrow="ALWAYS"
+                              style="-fx-background-color: white; -fx-padding: 14 16;
+                                     -fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #6a1b9a;
+                                     -fx-border-width: 1 1 1 4; -fx-background-radius: 3;">
+                            <Label text="Session III"
+                                   style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #6a1b9a;"/>
+                            <Label text="July 20 – July 31"
+                                   style="-fx-font-size: 12; -fx-text-fill: #222222;"/>
+                            <Label text="2 weeks"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888;"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <!-- Grades 6-8 Programs -->
+                <VBox spacing="10">
+                    <VBox spacing="2">
+                        <Label text="Programs — Grades 6–8"
+                               style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                        <Label text="Includes Counselor-in-Training (CIT) for incoming Grade 9 students"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                    </VBox>
+                    <VBox fx:id="programsBox" spacing="6"/>
+                </VBox>
+
+                <!-- Locations -->
+                <VBox spacing="10">
+                    <Label text="Locations &amp; Hours"
+                           style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                    <HBox spacing="12">
+                        <VBox spacing="6" HBox.hgrow="ALWAYS"
+                              style="-fx-background-color: white; -fx-padding: 16 18;
+                                     -fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #800000;
+                                     -fx-border-width: 1 1 1 4; -fx-background-radius: 3;">
+                            <Label text="Historic Campus"
+                                   style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                            <Label text="Grades 3–8"
+                                   style="-fx-font-size: 12; -fx-text-fill: #800000; -fx-font-weight: bold;"/>
+                            <Label text="1362 E. 59th St."
+                                   style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                            <Label text="Arrival 8:00–8:15 a.m.  ·  Start 8:15 a.m."
+                                   style="-fx-font-size: 11; -fx-text-fill: #666666;"/>
+                            <Label text="Dismissal 3:00–3:15 p.m."
+                                   style="-fx-font-size: 11; -fx-text-fill: #666666;"/>
+                            <Label text="Late Day available until 5:00 p.m."
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-style: italic;"/>
+                        </VBox>
+                        <VBox spacing="6" HBox.hgrow="ALWAYS"
+                              style="-fx-background-color: white; -fx-padding: 16 18;
+                                     -fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #1565C0;
+                                     -fx-border-width: 1 1 1 4; -fx-background-radius: 3;">
+                            <Label text="Earl Shapiro Hall"
+                                   style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                            <Label text="Nursery–Grade 2"
+                                   style="-fx-font-size: 12; -fx-text-fill: #1565C0; -fx-font-weight: bold;"/>
+                            <Label text="5800 S. Stony Island Ave."
+                                   style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                            <Label text="Arrival 8:15–8:30 a.m.  ·  Start 8:30 a.m."
+                                   style="-fx-font-size: 11; -fx-text-fill: #666666;"/>
+                            <Label text="Dismissal 3:30–3:45 p.m."
+                                   style="-fx-font-size: 11; -fx-text-fill: #666666;"/>
+                            <Label text="Late Day available until 5:00 p.m."
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-style: italic;"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <!-- New for 2026 -->
+                <VBox spacing="8"
+                      style="-fx-background-color: #e8f5e9; -fx-padding: 16 18;
+                             -fx-border-color: #2e7d32; -fx-border-width: 1;
+                             -fx-background-radius: 4; -fx-border-radius: 4;">
+                    <Label text="New for 2026"
+                           style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #2e7d32;"/>
+                    <Label text="✓  Complimentary bus transportation to/from multiple Chicago neighborhoods"
+                           style="-fx-font-size: 12; -fx-text-fill: #1b5e20;"/>
+                    <Label text="✓  Complimentary lunch included for full-day and dual-session campers"
+                           style="-fx-font-size: 12; -fx-text-fill: #1b5e20;"/>
+                </VBox>
+
+                <!-- Registration & Cost -->
+                <VBox spacing="10">
+                    <Label text="Registration &amp; Cost"
+                           style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                    <VBox spacing="8"
+                          style="-fx-background-color: white; -fx-padding: 18 20;
+                                 -fx-border-color: #e0e0e0; -fx-border-width: 1;
+                                 -fx-background-radius: 4;">
+                        <HBox spacing="40">
+                            <VBox spacing="3">
+                                <Label text="Registration Window"
+                                       style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-weight: bold;"/>
+                                <Label text="January 5 – May 15, 2026"
+                                       style="-fx-font-size: 13; -fx-text-fill: #222222;"/>
+                            </VBox>
+                            <VBox spacing="3">
+                                <Label text="Deposit (nonrefundable)"
+                                       style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-weight: bold;"/>
+                                <Label text="$200 per class"
+                                       style="-fx-font-size: 13; -fx-text-fill: #222222;"/>
+                            </VBox>
+                            <VBox spacing="3">
+                                <Label text="Payment Due"
+                                       style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-weight: bold;"/>
+                                <Label text="May 15, 2026"
+                                       style="-fx-font-size: 13; -fx-text-fill: #222222;"/>
+                            </VBox>
+                        </HBox>
+                        <Separator style="-fx-padding: 4 0;"/>
+                        <Label text="Register at homeroom.com  ·  Search: University of Chicago Laboratory Schools"
+                               style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                        <Label text="Cancellation: Full refund minus deposit if written cancellation received by May 15. No refunds after May 15."
+                               style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-wrap-text: true;"/>
+                    </VBox>
+                </VBox>
+
+                <!-- Financial Aid -->
+                <VBox spacing="8"
+                      style="-fx-background-color: white; -fx-padding: 16 18;
+                             -fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #6a1b9a;
+                             -fx-border-width: 1 1 1 4; -fx-background-radius: 3;">
+                    <Label text="Financial Assistance — Summer Lab Scholarship"
+                           style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #6a1b9a;"/>
+                    <Label text="Covers deposit and full tuition for qualifying families."
+                           style="-fx-font-size: 12; -fx-text-fill: #444444;"/>
+                    <HBox spacing="40" style="-fx-padding: 4 0 0 0;">
+                        <VBox spacing="3">
+                            <Label text="Application Period"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-weight: bold;"/>
+                            <Label text="January 5–16, 2026"
+                                   style="-fx-font-size: 12; -fx-text-fill: #222222;"/>
+                        </VBox>
+                        <VBox spacing="3">
+                            <Label text="FACTS Application Fee"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-weight: bold;"/>
+                            <Label text="$45"
+                                   style="-fx-font-size: 12; -fx-text-fill: #222222;"/>
+                        </VBox>
+                        <VBox spacing="3">
+                            <Label text="Notification By"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-weight: bold;"/>
+                            <Label text="February 1, 2026"
+                                   style="-fx-font-size: 12; -fx-text-fill: #222222;"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <!-- Contact -->
+                <VBox spacing="8"
+                      style="-fx-background-color: white; -fx-padding: 16 18;
+                             -fx-border-color: #e0e0e0; -fx-border-width: 1;
+                             -fx-background-radius: 4;">
+                    <Label text="Contact"
+                           style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                    <HBox spacing="40">
+                        <VBox spacing="3">
+                            <Label text="Email"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-weight: bold;"/>
+                            <Label text="admissions@ucls.uchicago.edu"
+                                   style="-fx-font-size: 12; -fx-text-fill: #800000;"/>
+                        </VBox>
+                        <VBox spacing="3">
+                            <Label text="Phone"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-weight: bold;"/>
+                            <Label text="773-702-9451"
+                                   style="-fx-font-size: 12; -fx-text-fill: #222222;"/>
+                        </VBox>
+                        <VBox spacing="3">
+                            <Label text="Address"
+                                   style="-fx-font-size: 11; -fx-text-fill: #888888; -fx-font-weight: bold;"/>
+                            <Label text="1362 E. 59th St., Chicago, IL 60637"
+                                   style="-fx-font-size: 12; -fx-text-fill: #222222;"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

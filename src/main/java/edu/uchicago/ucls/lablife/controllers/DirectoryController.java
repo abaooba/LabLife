@@ -26,8 +26,8 @@ public class DirectoryController implements Initializable {
     private Runnable onBack;
     public void setOnBack(Runnable cb) { this.onBack = cb; }
 
-    private static final String BASE_URL  = "https://www.ucls.uchicago.edu";
-    private static final String BTN_IDLE  =
+    private static final String BASE_URL = "https://www.ucls.uchicago.edu";
+    private static final String BTN_IDLE =
         "-fx-background-color: #2e2e2e; -fx-text-fill: #dddddd; " +
         "-fx-alignment: CENTER_LEFT; -fx-padding: 9 14; " +
         "-fx-cursor: hand; -fx-background-radius: 4; -fx-font-size: 12;";
@@ -45,62 +45,72 @@ public class DirectoryController implements Initializable {
     }
     record Department(String name, String color, List<Teacher> teachers) {}
 
-    // ── Data ────────────────────────────────────────────────────────────────
+    // ── Photo path shorthands ────────────────────────────────────────────────
 
-    private static final String PHOTO_2024 = "/uploaded/facultystaffphotos/2024/School_Leadershiop/400x600/";
-    private static final String PHOTO_2025 = "/uploaded/facultystaffphotos/2025-2026/";
+    private static final String PL  = "/uploaded/facultystaffphotos/2024/School_Leadershiop/400x600/";
+    private static final String P25 = "/uploaded/facultystaffphotos/2025-2026/";
+    private static final String PC  = "/uploaded/athletics/Coaches/";
+    private static final String P2425 = "/uploaded/athletics/Coaches/Coaches_24-25/200x300/";
+    private static final String P2324 = "/uploaded/athletics/Coaches/Coaches_23-24/";
+
+    // ── Department data ──────────────────────────────────────────────────────
 
     private static final List<Department> DEPARTMENTS = List.of(
 
-        // ── Relevant to every U-High student ────────────────────────────────
+        // ── U-HIGH ADMINISTRATION ─────────────────────────────────────────────
 
         new Department("High School Office", "#800000", List.of(
-            new Teacher("Martin Woods",          "Principal, High School",              "", PHOTO_2024 + "Woods-Martin-L.jpg"),
-            new Teacher("Zilkia Rivera-Vazquez", "Assistant Principal, High School",    "", PHOTO_2024 + "Rivera-Zilkia.jpg"),
-            new Teacher("Ana Campos",            "Dean of Students, High School",       "", PHOTO_2024 + "Campos-Ana.jpg")
+            new Teacher("Martin Woods",          "Principal, High School",           "", PL + "Woods-Martin-L.jpg"),
+            new Teacher("Zilkia Rivera-Vazquez", "Assistant Principal, High School", "", PL + "Rivera-Zilkia.jpg"),
+            new Teacher("Ana Campos",            "Dean of Students, High School",    "", PL + "Campos-Ana.jpg")
         )),
 
         new Department("College Counseling", "#1565C0", List.of(
-            new Teacher("Christian Brown",  "College Counselor",      "cbrown@ucls.uchicago.edu"),
-            new Teacher("Stephan Golas",    "College Counselor",      "sgolas@ucls.uchicago.edu"),
-            new Teacher("Matt Mettille",    "College Counselor",      "mmettille@ucls.uchicago.edu"),
-            new Teacher("Sharon Williams",  "College Counselor",      "swilliams@ucls.uchicago.edu"),
-            new Teacher("Jeannie Grbavac",  "Administrative Assistant","jgrbava@ucls.uchicago.edu")
+            new Teacher("Christian Brown",  "College Counselor",       "cbrown@ucls.uchicago.edu"),
+            new Teacher("Stephan Golas",    "College Counselor",       "sgolas@ucls.uchicago.edu"),
+            new Teacher("Matt Mettille",    "College Counselor",       "mmettille@ucls.uchicago.edu"),
+            new Teacher("Sharon Williams",  "College Counselor",       "swilliams@ucls.uchicago.edu"),
+            new Teacher("Jeannie Grbavac",  "Administrative Assistant", "jgrbava@ucls.uchicago.edu")
         )),
 
         new Department("High School Counseling", "#6a1b9a", List.of(
-            new Teacher("Laura Doto",              "Learning Coordinator"),
-            new Teacher("Heavenly Hicks",          "Learning Coordinator"),
-            new Teacher("Lesley Scott",            "Learning Coordinator"),
+            new Teacher("Laura Doto",               "Learning Coordinator"),
+            new Teacher("Heavenly Hicks",           "Learning Coordinator"),
+            new Teacher("Lesley Scott",             "Learning Coordinator"),
             new Teacher("Camille Baughn-Cunningham","Counselor"),
-            new Teacher("Aria Choi",               "Counselor"),
-            new Teacher("Lavon Robinson",          "Counselor"),
-            new Teacher("Tracy Santoro",           "Counselor"),
-            new Teacher("Teddy Stripling",         "Counselor"),
-            new Teacher("Brittney Barrow",         "Assessment Coordinator"),
-            new Teacher("Megan Hubbard",           "Accommodations Coordinator"),
-            new Teacher("Kelly Shephard",          "Testing Center Coordinator")
+            new Teacher("Aria Choi",                "Counselor"),
+            new Teacher("Lavon Robinson",           "Counselor"),
+            new Teacher("Tracy Santoro",            "Counselor"),
+            new Teacher("Teddy Stripling",          "Counselor"),
+            new Teacher("Brittney Barrow",          "Assessment Coordinator"),
+            new Teacher("Megan Hubbard",            "Accommodations Coordinator"),
+            new Teacher("Kelly Shephard",           "Testing Center Coordinator")
         )),
 
-        // ── Academic Departments ─────────────────────────────────────────────
+        // ── ACADEMIC DEPARTMENTS ─────────────────────────────────────────────
+        // Note: the school website does not publicly list academic faculty by name.
+        // Add teachers below as you learn them — only confirmed names are shown.
 
         new Department("Mathematics", "#1976D2", List.of(
+            new Teacher("To be added", "Math Teacher"),
             new Teacher("To be added", "Math Teacher"),
             new Teacher("To be added", "Math Teacher")
         )),
 
         new Department("English", "#2e7d32", List.of(
             new Teacher("To be added", "English Teacher"),
+            new Teacher("To be added", "English Teacher"),
             new Teacher("To be added", "English Teacher")
         )),
 
         new Department("Science", "#00838f", List.of(
-            new Teacher("To be added", "Science Teacher"),
+            new Teacher("Elizabeth Hubin", "Science Teacher, University High School"),
             new Teacher("To be added", "Science Teacher"),
             new Teacher("To be added", "Science Teacher")
         )),
 
         new Department("History & Social Studies", "#e65100", List.of(
+            new Teacher("To be added", "History Teacher"),
             new Teacher("To be added", "History Teacher"),
             new Teacher("To be added", "History Teacher")
         )),
@@ -124,57 +134,136 @@ public class DirectoryController implements Initializable {
         )),
 
         new Department("Physical Education", "#37474f", List.of(
-            new Teacher("To be added", "PE Teacher / Coach"),
-            new Teacher("To be added", "PE Teacher / Coach")
+            new Teacher("Marty E. Billingsley", "Physical Education / Track & Field", "", "/uploaded/facultyphotos/BILLINGSLEY_MARTY.png"),
+            new Teacher("To be added", "PE Teacher"),
+            new Teacher("To be added", "PE Teacher")
         )),
 
         new Department("Computer Science", "#4e342e", List.of(
-            new Teacher("To be added", "CS Teacher"),
+            new Teacher("Eric Rizzi", "Computer Science Instructor, University High School"),
             new Teacher("To be added", "CS Teacher")
         )),
 
-        // ── School-Wide Leadership ────────────────────────────────────────────
+        // ── ATHLETICS (COACHES) ──────────────────────────────────────────────
 
-        new Department("School Leadership", "#4a148c", List.of(
-            new Teacher("Ethan Bueno de Mesquita", "Interim Director of Schools",                       "", PHOTO_2025 + "Bueno-de-Mesquita_Ethan.jpg"),
-            new Teacher("Carla Ellis",             "Associate Director of Schools",                     "", PHOTO_2024 + "Ellis-Carla.jpg"),
-            new Teacher("Marsha East",             "Associate Director of Schools, Finance & Operations","", PHOTO_2024 + "East-Marsha.jpg"),
-            new Teacher("Nicole Neal",             "Director, Student Services, Learning & Counseling", "", PHOTO_2024 + "Neal-Nicole.jpg"),
-            new Teacher("Brian Hewlett",           "Director of Information, Registrar & Compliance",   "", PHOTO_2024 + "Hewlett-Brian.jpg"),
-            new Teacher("Irene Reed",              "Director, Enrollment Management",                   "", PHOTO_2024 + "Reed-Irene.jpg"),
-            new Teacher("Valerie Reynolds",        "Director, Marketing & Communications",              "", PHOTO_2024 + "Reynolds-Valerie.jpg"),
-            new Teacher("Curtrice White Scott",    "Director, Alumni Relations and Development",        "", PHOTO_2024 + "Scott-Curtrice-W.jpg"),
-            new Teacher("Chantal Thornberry",      "Director, Equal Opportunity & Title IX Coordinator","", PHOTO_2024 + "Thornberry-Chantel.jpg"),
-            new Teacher("Nicole Williams",         "Director, Diversity, Equity, and Inclusion",        "", PHOTO_2024 + "Williams-Nicole.jpg"),
-            new Teacher("Kimberly Williamson",     "Director, Human Resources",                         "", PHOTO_2024 + "Williamson-Kimberly.jpg"),
-            new Teacher("Juliana Zavala",          "Director, Athletics",                               "", PHOTO_2024 + "Zavala-Juliana.jpg"),
-            new Teacher("Tom Burke",               "Director of Family Life Programs",                  "", PHOTO_2024 + "Burke-Tom.jpg"),
-            new Teacher("Brianna King",            "Assistant Director, Human Resources",               "", PHOTO_2024 + "King-Brianna.jpg"),
-            new Teacher("Brian Lipinski",          "Director, Finance & Business Office",               "", PHOTO_2024 + "Lipinski-Brian.jpg"),
-            new Teacher("Mike McGehee",            "Director, Safety & Security",                       "mmcgehee@ucls.uchicago.edu", PHOTO_2024 + "McGeHee-Mike.jpg"),
-            new Teacher("Andrew Miller",           "Assistant Director, Student Services",              "", PHOTO_2024 + "Miller-Andrew.jpg"),
-            new Teacher("Rebecca Reaves",          "Assistant Director, Diversity, Equity & Inclusion", "", PHOTO_2024 + "Reaves-Rebecca.jpg"),
-            new Teacher("Kristen Szewczyk",        "Lead School Nurse, Health Services",                "", PHOTO_2024 + "Szewczyk-Kristen.jpg"),
-            new Teacher("Joseph Wachowski",        "Director, Operations",                              "", PHOTO_2024 + "Wachowski-Joe.jpg")
+        new Department("Soccer", "#1b5e20", List.of(
+            new Teacher("David Vadeboncœur",     "Varsity Head Coach — Boys & Girls Soccer", "", PC + "Fall_2019/David_V.jpg"),
+            new Teacher("Elan Weiner",            "Varsity Assistant Coach — Soccer",         "", P2324 + "Weiner,_Elan.jpg"),
+            new Teacher("Aléjandro Avilla-Lopez", "JV Head Coach — Boys Soccer",              "", P2425 + "Alejandro_Lopez-Avila_JV_Boys_Soccer_002.jpg"),
+            new Teacher("Edgar Alfaro",           "Frosh/Soph Head Coach — Boys Soccer",      "", P2425 + "Edgar_Alfaro_Asst_Frosh-Soph_Boys_Soccer_046.jpg"),
+            new Teacher("Andrew Lechuga",         "JV Assistant Coach — Boys Soccer"),
+            new Teacher("Adam Justice",           "7th Grade Head Coach — Soccer",            "", P2425 + "Adam_Justice_104.jpg"),
+            new Teacher("Khader Michael Rantisi", "8th Grade Head Coach — Boys Soccer",       "", P2425 + "Khader_Rantisi_Frosh-Soph_Boys_Soccer_033.jpg")
         )),
 
-        // ── Other Divisions ───────────────────────────────────────────────────
+        new Department("Basketball", "#e65100", List.of(
+            new Teacher("Andre Battle",   "Varsity Head Coach — Boys Basketball",       "", PC + "Battle_Andre.jpg"),
+            new Teacher("Jordan Moran",   "Varsity Assistant Coach — Boys Basketball"),
+            new Teacher("Darryl Simmons", "JV Head Coach — Boys Basketball",            "", PC + "Coaches_21-22/DarrylSimmons.JPG"),
+            new Teacher("Xavier Smith",   "JV Assistant Coach — Boys Basketball",       "", P2425 + "Xavier_Smith_097.jpg"),
+            new Teacher("Alexis Jenkins", "Varsity Head Coach — Girls Basketball"),
+            new Teacher("Ahmad Starks",   "Varsity Assistant Coach — Girls Basketball", "", P2425 + "Ahmad_Starks_Varsity_Girls_Basketball_050.jpg")
+        )),
+
+        new Department("Volleyball", "#7b1fa2", List.of(
+            new Teacher("Lisa Kirchhoff",  "Varsity Head Coach",    "", P2425 + "Lisa_Kirchhoff_116.jpg"),
+            new Teacher("Anissa Sanders",  "Varsity Assistant",     "", P2425 + "Anissa_Sanders_Asst_Varisty_Volleyball_052.jpg"),
+            new Teacher("Averie Miller",   "JV Head Coach",         "", PC    + "Coaches_24-25/Averie_Miller_122.jpg"),
+            new Teacher("Charlotte Henderson","JV Assistant Coach"),
+            new Teacher("Mandy K. Bunte",  "Frosh/Soph Head Coach"),
+            new Teacher("Carra Gray",      "Frosh/Soph Assistant Coach")
+        )),
+
+        new Department("Tennis", "#00695c", List.of(
+            new Teacher("Dawuad Talib",  "Varsity Head Coach — Boys & Girls Tennis", "", PC + "coaches_22-23/Talib,_Coach_Dawuad.jpg"),
+            new Teacher("Sarah Johnson", "Varsity Assistant — Girls Tennis"),
+            new Teacher("Asa Townsend",  "JV Head Coach — Boys & Girls Tennis",     "", P2425 + "Asa_Townsend_080.jpg"),
+            new Teacher("Sharon Flamon", "Frosh/Soph Assistant — Girls Tennis",     "", P2425 + "Sharon_Flamon_Frosh-Soph_Girls_Tennis_015.jpg"),
+            new Teacher("Andrew Norte",  "JV Assistant Coach — Boys Tennis")
+        )),
+
+        new Department("Track & Cross Country", "#5d4037", List.of(
+            new Teacher("Marty E. Billingsley", "Head Coach — Cross Country / Track", "", "/uploaded/facultyphotos/BILLINGSLEY_MARTY.png"),
+            new Teacher("Austin Warner",         "Head Coach — Track & Field",        "", P2425 + "Austin_Warner_Varsity_Boys_Cross_Ctry_HS_Indor_TRF067.jpg"),
+            new Teacher("Alexys Napper",         "Assistant Coach",                   "", P2425 + "Alexys_Napper_100.jpg"),
+            new Teacher("Lynne Ingalls",         "Head Coach — Track & MS Cross Country"),
+            new Teacher("Matthew Landa",         "Middle School Cross Country",       "", P2425 + "Matt_Landa_082.jpg"),
+            new Teacher("Joy Smith",             "Assistant Coach — Indoor Track",    "", P2425 + "Joy_Smith_Asst_Coach_HS_Indoor_Track_and_Field_040.jpg"),
+            new Teacher("Tina Rivera",           "MS Track Head Coach"),
+            new Teacher("Erin Walsh",            "MS Track Head Coach")
+        )),
+
+        new Department("Swimming & Diving", "#006064", List.of(
+            new Teacher("Roberto Rodriguez", "Head Coach — Boys & Girls Swimming"),
+            new Teacher("Dar Novak",         "Diving Coach — Boys & Girls",         "", P2425 + "Dar_Novak_Varisty_Girls_and_Boys_Diving_034.jpg"),
+            new Teacher("Joy Smith",         "JV Head Coach",                       "", P2425 + "Joy_Smith_Asst_Coach_HS_Indoor_Track_and_Field_040.jpg"),
+            new Teacher("Joseph Del Campo",  "JV Head Coach — Boys Swimming")
+        )),
+
+        new Department("Baseball", "#bf360c", List.of(
+            new Teacher("Lucas Zavala",     "Varsity Head Coach",   "", P2425 + "Luke_Zavala_095.jpg"),
+            new Teacher("Theodore Ratliff", "Varsity Assistant",    "", PC    + "Spring_2019/Ratliff.jpg"),
+            new Teacher("Darryl Simmons",   "JV Head Coach",        "", PC    + "Coaches_21-22/DarrylSimmons.JPG"),
+            new Teacher("Duane Martin",     "JV Assistant Coach"),
+            new Teacher("Anthony Baker",    "MS Head Coach"),
+            new Teacher("AJ Baker",         "MS Assistant Coach")
+        )),
+
+        new Department("Golf", "#33691e", List.of(
+            new Teacher("Marco Fajardo",  "Head Coach — Boys Golf", "", PC + "Spring_2019/Fajardo.jpg"),
+            new Teacher("Darryl Simmons", "Head Coach — Girls Golf", "", PC + "Coaches_21-22/DarrylSimmons.JPG"),
+            new Teacher("Duane Martin",   "Assistant Coach")
+        )),
+
+        new Department("Fencing", "#37474f", List.of(
+            new Teacher("Bakhyt Abdikulov",  "Head Coach", "", PC + "Abdikulov_Bakhyt.jpg"),
+            new Teacher("Jerry Lebiedzinski","Assistant Coach")
+        )),
+
+        new Department("Dance Team", "#880e4f", List.of(
+            new Teacher("Nichole Magliocco", "Head Coach", "", P2425 + "Nichole_Magliocco_Dance_Troupe_061.jpg")
+        )),
+
+        // ── SCHOOL-WIDE ───────────────────────────────────────────────────────
+
+        new Department("School Leadership", "#4a148c", List.of(
+            new Teacher("Ethan Bueno de Mesquita","Interim Director of Schools",                        "", P25 + "Bueno-de-Mesquita_Ethan.jpg"),
+            new Teacher("Carla Ellis",            "Associate Director of Schools",                      "", PL  + "Ellis-Carla.jpg"),
+            new Teacher("Marsha East",            "Associate Director — Finance & Operations",          "", PL  + "East-Marsha.jpg"),
+            new Teacher("Nicole Neal",            "Director, Student Services, Learning & Counseling",  "", PL  + "Neal-Nicole.jpg"),
+            new Teacher("Brian Hewlett",          "Director of Information, Registrar & Compliance",    "", PL  + "Hewlett-Brian.jpg"),
+            new Teacher("Irene Reed",             "Director, Enrollment Management",                    "", PL  + "Reed-Irene.jpg"),
+            new Teacher("Valerie Reynolds",       "Director, Marketing & Communications",               "", PL  + "Reynolds-Valerie.jpg"),
+            new Teacher("Curtrice White Scott",   "Director, Alumni Relations & Development",           "", PL  + "Scott-Curtrice-W.jpg"),
+            new Teacher("Chantal Thornberry",     "Director, Equal Opportunity & Title IX",             "", PL  + "Thornberry-Chantel.jpg"),
+            new Teacher("Nicole Williams",        "Director, Diversity, Equity & Inclusion",            "", PL  + "Williams-Nicole.jpg"),
+            new Teacher("Kimberly Williamson",    "Director, Human Resources",                          "", PL  + "Williamson-Kimberly.jpg"),
+            new Teacher("Juliana Zavala",         "Director, Athletics",                                "", PL  + "Zavala-Juliana.jpg"),
+            new Teacher("Tom Burke",              "Director of Family Life Programs",                   "", PL  + "Burke-Tom.jpg"),
+            new Teacher("Brianna King",           "Assistant Director, Human Resources",                "", PL  + "King-Brianna.jpg"),
+            new Teacher("Brian Lipinski",         "Director, Finance & Business Office",                "", PL  + "Lipinski-Brian.jpg"),
+            new Teacher("Mike McGehee",           "Director, Safety & Security",             "mmcgehee@ucls.uchicago.edu", PL + "McGeHee-Mike.jpg"),
+            new Teacher("Andrew Miller",          "Assistant Director, Student Services",               "", PL  + "Miller-Andrew.jpg"),
+            new Teacher("Rebecca Reaves",         "Assistant Director, Diversity, Equity & Inclusion",  "", PL  + "Reaves-Rebecca.jpg"),
+            new Teacher("Kristen Szewczyk",       "Lead School Nurse, Health Services",                 "", PL  + "Szewczyk-Kristen.jpg"),
+            new Teacher("Joseph Wachowski",       "Director, Operations",                               "", PL  + "Wachowski-Joe.jpg")
+        )),
 
         new Department("Middle School", "#00695c", List.of(
-            new Teacher("Zackary Livingston", "Principal, Middle School",           "", PHOTO_2024 + "Livingston-Zackary.jpg"),
-            new Teacher("Abbey Cullen",       "Assistant Principal, Middle School", "", PHOTO_2024 + "Cullen-Abby.jpg"),
-            new Teacher("Matthew Stephens",   "Dean of Students, Middle School",    "", PHOTO_2024 + "Stephens-Matthew2.jpg"),
-            new Teacher("Meghan Gilbert",     "Learning Coordinator"),
-            new Teacher("Maureen Schmidt",    "Learning Coordinator"),
-            new Teacher("Sylvia Aschliman",   "Counselor"),
-            new Teacher("Matt Landa",         "Counselor"),
-            new Teacher("Lyneth Torres",      "Counselor")
+            new Teacher("Zackary Livingston","Principal, Middle School",            "", PL + "Livingston-Zackary.jpg"),
+            new Teacher("Abbey Cullen",      "Assistant Principal, Middle School",  "", PL + "Cullen-Abby.jpg"),
+            new Teacher("Matthew Stephens",  "Dean of Students, Middle School",     "", PL + "Stephens-Matthew2.jpg"),
+            new Teacher("Meghan Gilbert",    "Learning Coordinator"),
+            new Teacher("Maureen Schmidt",   "Learning Coordinator"),
+            new Teacher("Sylvia Aschliman",  "Counselor"),
+            new Teacher("Matt Landa",        "Counselor"),
+            new Teacher("Lyneth Torres",     "Counselor")
         )),
 
         new Department("Lower School", "#5d4037", List.of(
-            new Teacher("Sylvie A. Anglin", "Principal, Lower School",           "", PHOTO_2024 + "Anglin-Sylvie.jpg"),
-            new Teacher("Riva Cohen",       "Assistant Principal, Lower School", "", PHOTO_2024 + "Cohen-Riva.jpg"),
-            new Teacher("Kevin Kooienga",   "Dean of Students, Lower School",    "", PHOTO_2024 + "Kooinga-Kevin2.jpg"),
+            new Teacher("Sylvie A. Anglin", "Principal, Lower School",            "", PL + "Anglin-Sylvie.jpg"),
+            new Teacher("Riva Cohen",       "Assistant Principal, Lower School",  "", PL + "Cohen-Riva.jpg"),
+            new Teacher("Kevin Kooienga",   "Dean of Students, Lower School",     "", PL + "Kooinga-Kevin2.jpg"),
             new Teacher("Terri Nitahara",   "Learning Coordinator"),
             new Teacher("Mandy Bunte",      "Academic Specialist"),
             new Teacher("Keren Faling",     "Academic Specialist"),
@@ -186,52 +275,47 @@ public class DirectoryController implements Initializable {
         )),
 
         new Department("Early Childhood", "#827717", List.of(
-            new Teacher("Heather Duncan",     "Principal, Early Childhood",                      "", PHOTO_2024 + "Duncan-Heather.jpg"),
-            new Teacher("Arlene Lewis",       "Assistant Principal, Early Childhood",            "", PHOTO_2024 + "Reed-Arlene.jpg"),
-            new Teacher("Heidi Byrnes-Cloët", "Dean of Students, Early Childhood",              "", PHOTO_2024 + "Cloet-Heidi2.jpg"),
-            new Teacher("Elizabeth Johnson",  "Interim Dean of Teaching & Learning, EC",        "", PHOTO_2024 + "Johnson-Eli.jpg"),
-            new Teacher("Foley Burckardt",    "Learning Coordinator"),
-            new Teacher("Karen Andersen",     "Academic Specialist"),
-            new Teacher("Susan Olander",      "Academic Specialist"),
-            new Teacher("Siesan Reich",       "Academic Specialist"),
+            new Teacher("Heather Duncan",       "Principal, Early Childhood",                    "", PL + "Duncan-Heather.jpg"),
+            new Teacher("Arlene Lewis",         "Assistant Principal, Early Childhood",          "", PL + "Reed-Arlene.jpg"),
+            new Teacher("Heidi Byrnes-Cloët",   "Dean of Students, Early Childhood",            "", PL + "Cloet-Heidi2.jpg"),
+            new Teacher("Elizabeth Johnson",    "Interim Dean of Teaching & Learning, EC",      "", PL + "Johnson-Eli.jpg"),
+            new Teacher("Foley Burckardt",      "Learning Coordinator"),
+            new Teacher("Karen Andersen",       "Academic Specialist"),
+            new Teacher("Susan Olander",        "Academic Specialist"),
+            new Teacher("Siesan Reich",         "Academic Specialist"),
             new Teacher("Lydia Friedman-Siddique","Academic Specialist"),
-            new Teacher("Cristina Alvarado",  "Counselor"),
-            new Teacher("Anna Dietz",         "Counselor"),
-            new Teacher("Lauren Snelling",    "Counselor"),
-            new Teacher("Kate Surmeier",      "Counselor"),
-            new Teacher("Maria Torres",       "Counselor")
+            new Teacher("Cristina Alvarado",    "Counselor"),
+            new Teacher("Anna Dietz",           "Counselor"),
+            new Teacher("Lauren Snelling",      "Counselor"),
+            new Teacher("Kate Surmeier",        "Counselor"),
+            new Teacher("Maria Torres",         "Counselor")
         ))
     );
 
+    private record Section(String label, int[] indices) {}
+
+    private static final Section[] SECTIONS = {
+        new Section("U-HIGH",      new int[]{0, 1, 2}),
+        new Section("ACADEMICS",   new int[]{3, 4, 5, 6, 7, 8, 9, 10, 11}),
+        new Section("ATHLETICS",   new int[]{12, 13, 14, 15, 16, 17, 18, 19, 20}),
+        new Section("SCHOOL-WIDE", new int[]{21, 22, 23, 24})
+    };
+
     // ── Init ────────────────────────────────────────────────────────────────
-
-    @Override
-    public void initialize(URL url, ResourceBundle rb) {
-        // Section headers in sidebar
-        addSidebarSection("U-HIGH");
-        addDeptButton(0);  // High School Office
-        addDeptButton(1);  // College Counseling
-        addDeptButton(2);  // High School Counseling
-
-        addSidebarSection("ACADEMICS");
-        for (int i = 3; i <= 11; i++) addDeptButton(i);
-
-        addSidebarSection("SCHOOL-WIDE");
-        addDeptButton(12); // School Leadership
-        addDeptButton(13); // Middle School
-        addDeptButton(14); // Lower School
-        addDeptButton(15); // Early Childhood
-
-        // Show first dept by default
-        activateDept(0);
-    }
 
     private final Button[] deptButtons = new Button[DEPARTMENTS.size()];
 
-    private void addSidebarSection(String label) {
-        Label lbl = new Label(label);
-        lbl.setStyle(SECTION_LABEL);
-        deptBox.getChildren().add(lbl);
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        for (Section section : SECTIONS) {
+            Label sectionLabel = new Label(section.label());
+            sectionLabel.setStyle(SECTION_LABEL);
+            deptBox.getChildren().add(sectionLabel);
+            for (int idx : section.indices()) {
+                addDeptButton(idx);
+            }
+        }
+        activateDept(0);
     }
 
     private void addDeptButton(int index) {
@@ -257,8 +341,7 @@ public class DirectoryController implements Initializable {
     private void showDepartment(Department dept) {
         teacherBox.getChildren().clear();
         lblDeptTitle.setText(dept.name());
-        long real = dept.teachers().stream()
-                .filter(t -> !t.name().startsWith("To be")).count();
+        long real  = dept.teachers().stream().filter(t -> !t.name().startsWith("To be")).count();
         long total = dept.teachers().size();
         lblDeptCount.setText(real + " of " + total + " filled in");
         for (Teacher t : dept.teachers()) {
@@ -274,7 +357,6 @@ public class DirectoryController implements Initializable {
             "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";" +
             "-fx-border-width: 1 1 1 4; -fx-background-radius: 3;");
 
-        // Photo
         if (t.photoPath() != null && !t.photoPath().isBlank()) {
             try {
                 String fullUrl = BASE_URL + t.photoPath();
@@ -283,7 +365,6 @@ public class DirectoryController implements Initializable {
                 iv.setFitWidth(54);
                 iv.setFitHeight(72);
                 iv.setPreserveRatio(true);
-                iv.setStyle("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 4, 0, 0, 1);");
                 card.getChildren().add(iv);
             } catch (Exception ignored) {}
         }
@@ -291,10 +372,10 @@ public class DirectoryController implements Initializable {
         VBox textBox = new VBox(4);
         HBox.setHgrow(textBox, Priority.ALWAYS);
 
-        boolean isPlaceholder = t.name().startsWith("To be");
+        boolean placeholder = t.name().startsWith("To be");
         Label name = new Label(t.name());
         name.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: "
-                + (isPlaceholder ? "#aaaaaa" : "#222222") + ";");
+                + (placeholder ? "#aaaaaa" : "#222222") + ";");
         textBox.getChildren().add(name);
 
         if (t.title() != null && !t.title().isBlank()) {
