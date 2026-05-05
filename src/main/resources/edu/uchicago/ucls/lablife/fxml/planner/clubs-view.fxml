@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
@@ -35,6 +36,15 @@
                style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
         <Label fx:id="lblPageSubTitle" text="Click a category to expand and view clubs."
                style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+        <HBox spacing="8" style="-fx-padding: 8 0 0 0;">
+            <TextField fx:id="txtInterestSearch" promptText="Search interests (e.g., coding, debate, art, service)"
+                       HBox.hgrow="ALWAYS"
+                       style="-fx-font-size: 13; -fx-padding: 8 10; -fx-background-radius: 8; -fx-border-radius: 8;"/>
+            <Button text="Clear" onAction="#onClearSearch"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-border-color: #800000; -fx-border-radius: 8; -fx-background-radius: 8;
+                           -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 12;"/>
+        </HBox>
     </VBox>
 
     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
