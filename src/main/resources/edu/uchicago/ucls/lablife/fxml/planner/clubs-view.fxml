@@ -20,29 +20,29 @@
                 style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
                        -fx-font-size: 12; -fx-padding: 6 14; -fx-background-radius: 4; -fx-cursor: hand;"/>
         <Label fx:id="lblHeaderTitle" text="LabLife"
-               style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+               style="-fx-text-fill: #edf2ff; -fx-font-size: 19; -fx-font-weight: bold;"/>
         <Label fx:id="lblHeaderSubTitle" text="/ Clubs"
                style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
-                style="-fx-background-color: white; -fx-text-fill: #800000;
+                style="-fx-background-color: transparent; -fx-text-fill: #a9bcff;
                        -fx-padding: 6 14; -fx-background-radius: 4;
-                       -fx-border-color: #800000; -fx-border-radius: 4;
+                       -fx-border-color: #4f67b8; -fx-border-radius: 10;
                        -fx-cursor: hand; -fx-font-size: 12; -fx-font-weight: bold;"/>
     </HBox>
 
     <VBox spacing="4" style="-fx-padding: 16 20 10 20; -fx-background-color: white; -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
         <Label fx:id="lblPageTitle" text="Student Clubs and Activities"
-               style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+               style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #1a2a56;"/>
         <Label fx:id="lblPageSubTitle" text="Click a category to expand and view clubs."
                style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
         <HBox spacing="8" style="-fx-padding: 8 0 0 0;">
             <TextField fx:id="txtInterestSearch" promptText="Search interests (e.g., coding, debate, art, service)"
                        HBox.hgrow="ALWAYS"
-                       style="-fx-font-size: 13; -fx-padding: 8 10; -fx-background-radius: 8; -fx-border-radius: 8;"/>
+                       style="-fx-font-size: 13; -fx-padding: 9 10; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #ced9f3;"/>
             <Button text="Clear" onAction="#onClearSearch"
-                    style="-fx-background-color: white; -fx-text-fill: #800000;
-                           -fx-border-color: #800000; -fx-border-radius: 8; -fx-background-radius: 8;
+                    style="-fx-background-color: transparent; -fx-text-fill: #4465bd;
+                           -fx-border-color: #4f67b8; -fx-border-radius: 10; -fx-background-radius: 10;
                            -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 12;"/>
         </HBox>
     </VBox>

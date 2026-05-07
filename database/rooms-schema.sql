@@ -1,14 +1,15 @@
 CREATE TABLE IF NOT EXISTS rooms (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    name         TEXT    NOT NULL,
-    room_number  TEXT,
-    building     TEXT,
-    floor        INTEGER,
-    category     TEXT,
-    description  TEXT,
-    photo_path   TEXT,
-    map_x        REAL,
-    map_y        REAL
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    name           TEXT    NOT NULL,
+    room_number    TEXT,
+    building       TEXT,
+    floor          INTEGER,
+    category       TEXT,
+    description    TEXT,
+    photo_path     TEXT,
+    panorama_path  TEXT,
+    map_x          REAL,
+    map_y          REAL
 );
 
 CREATE INDEX IF NOT EXISTS idx_rooms_name        ON rooms(name);

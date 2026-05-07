@@ -3,6 +3,8 @@ package edu.uchicago.ucls.lablife.controllers.planner;
 import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
+import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
+import edu.uchicago.ucls.lablife.controllers.SummerLabController;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -36,16 +38,16 @@ public class TodayDashboardController implements Initializable {
     @FXML private VBox       tomorrowCards;
     @FXML private ImageView  imgPhoenix;
 
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMMM d, yyyy");
-    private static final DateTimeFormatter DAY_FMT  = DateTimeFormatter.ofPattern("EEEE");
+    private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
+    private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         LocalDate today    = LocalDate.now();
         LocalDate tomorrow = today.plusDays(1);
 
-        lblDayName.setText(today.format(DAY_FMT));
-        lblDate.setText(today.format(DATE_FMT));
+        lblDayName.setText(today.format(FRIENDLY_FMT));
+        lblDate.setText(today.format(YEAR_FMT));
         loadPhoenixHeroImage();
 
         List<HomeworkRecord> all = loadHomework();
@@ -168,6 +170,46 @@ public class TodayDashboardController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    @FXML
+    private void onOpenSummerLab() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/summer-lab.fxml"));
+            Parent root = loader.load();
+            SummerLabController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) { ex.printStackTrace(); }
+            });
+            stage.setScene(new Scene(root, 900, 680));
+            stage.setTitle("LabLife — Summer Lab");
+        } catch (IOException e) { e.printStackTrace(); }
+    }
+
+    @FXML
+    private void onOpenNeighborhood() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/neighborhood.fxml"));
+            Parent root = loader.load();
+            NeighborhoodController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) { ex.printStackTrace(); }
+            });
+            stage.setScene(new Scene(root, 1000, 680));
+            stage.setTitle("LabLife — Hyde Park");
+        } catch (IOException e) { e.printStackTrace(); }
     }
 
     @FXML
