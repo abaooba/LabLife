@@ -12,43 +12,43 @@
 <VBox xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="edu.uchicago.ucls.lablife.controllers.planner.ClubsController"
       spacing="0"
-      style="-fx-background-color: linear-gradient(to bottom, #0d1326, #161f3c);">
+      style="-fx-background-color: #f4f4f4;">
 
     <HBox fx:id="topHeaderBar" alignment="CENTER_LEFT" spacing="10"
-          style="-fx-background-color: linear-gradient(to right, #131c36, #20305e); -fx-padding: 14 22; -fx-border-color: #30457f; -fx-border-width: 0 0 1 0;">
+          style="-fx-background-color: #800000; -fx-padding: 12 20;">
         <Button fx:id="btnBack" text="← Back" onAction="#onBack"
-                style="-fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: #e7eeff;
+                style="-fx-background-color: rgba(255,255,255,0.12); -fx-text-fill: white;
                        -fx-font-size: 12; -fx-padding: 6 14; -fx-background-radius: 4; -fx-cursor: hand;"/>
         <Label fx:id="lblHeaderTitle" text="LabLife"
-               style="-fx-text-fill: #edf2ff; -fx-font-size: 19; -fx-font-weight: bold;"/>
+               style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
         <Label fx:id="lblHeaderSubTitle" text="/ Clubs"
-               style="-fx-text-fill: #95b3ff; -fx-font-size: 13;"/>
+               style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
-                style="-fx-background-color: transparent; -fx-text-fill: #a9bcff;
+                style="-fx-background-color: transparent; -fx-text-fill: white;
                        -fx-padding: 6 14; -fx-background-radius: 4;
-                       -fx-border-color: #4f67b8; -fx-border-radius: 10;
+                       -fx-border-color: white; -fx-border-radius: 4;
                        -fx-cursor: hand; -fx-font-size: 12; -fx-font-weight: bold;"/>
     </HBox>
 
-    <VBox spacing="4" style="-fx-padding: 16 20 10 20; -fx-background-color: #f8fbff; -fx-border-color: #d3ddf5; -fx-border-width: 0 0 1 0;">
+    <VBox spacing="4" style="-fx-padding: 16 20 10 20; -fx-background-color: white; -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
         <Label fx:id="lblPageTitle" text="Student Clubs and Activities"
-               style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #1a2a56;"/>
+               style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
         <Label fx:id="lblPageSubTitle" text="Click a category to expand and view clubs."
-               style="-fx-font-size: 12; -fx-text-fill: #6d7ea8;"/>
+               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
         <HBox spacing="8" style="-fx-padding: 8 0 0 0;">
             <TextField fx:id="txtInterestSearch" promptText="Search interests (e.g., coding, debate, art, service)"
                        HBox.hgrow="ALWAYS"
-                       style="-fx-font-size: 13; -fx-padding: 9 10; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #ced9f3;"/>
+                       style="-fx-font-size: 13; -fx-padding: 8 12; -fx-background-radius: 4;"/>
             <Button text="Clear" onAction="#onClearSearch"
-                    style="-fx-background-color: transparent; -fx-text-fill: #4465bd;
-                           -fx-border-color: #4f67b8; -fx-border-radius: 10; -fx-background-radius: 10;
-                           -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 12;"/>
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4; -fx-background-radius: 4;
+                           -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 14;"/>
         </HBox>
     </VBox>
 
     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
-                style="-fx-background-color: #eef3ff; -fx-background: #eef3ff; -fx-border-color: transparent;">
+                style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4; -fx-border-color: transparent;">
         <VBox fx:id="clubsContainer" style="-fx-padding: 18 20 24 20;"/>
     </ScrollPane>
 
