@@ -3,6 +3,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.geometry.*?>
+<?import javafx.scene.image.ImageView?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:id="rootPane"
@@ -12,9 +13,9 @@
     <!-- Header -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10"
-              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+              style="-fx-background-color: #800000; -fx-padding: 14 22;">
             <Label text="LabLife"
-                   style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                   style="-fx-text-fill: white; -fx-font-size: 21; -fx-font-weight: bold;"/>
             <Label text="/ Today's Overview"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
         </HBox>
@@ -27,13 +28,21 @@
                            -fx-border-color: transparent;">
             <VBox spacing="28" style="-fx-padding: 36 48;">
 
-                <!-- Date display -->
-                <VBox spacing="4">
-                    <Label fx:id="lblDayName"
-                           style="-fx-font-size: 30; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
-                    <Label fx:id="lblDate"
-                           style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
-                </VBox>
+                <!-- Date + hero image -->
+                <HBox spacing="24" alignment="CENTER_LEFT">
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label fx:id="lblDayName"
+                               style="-fx-font-size: 32; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                        <Label fx:id="lblDate"
+                               style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
+                    </VBox>
+                    <VBox alignment="CENTER"
+                          style="-fx-background-color: white; -fx-padding: 12;
+                                 -fx-background-radius: 8; -fx-border-color: #e0e0e0;
+                                 -fx-border-radius: 8; -fx-border-width: 1;">
+                        <ImageView fx:id="imgPhoenix" fitWidth="300" fitHeight="200" preserveRatio="true"/>
+                    </VBox>
+                </HBox>
 
                 <!-- Today section -->
                 <VBox spacing="10">
@@ -64,7 +73,7 @@
                     style="-fx-background-color: #1e3a5f; -fx-text-fill: white;
                            -fx-font-size: 13; -fx-font-weight: bold;
                            -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
-<Button text="My Schedule" onAction="#onOpenSchedule"
+            <Button text="My Schedule" onAction="#onOpenSchedule"
                     style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
                            -fx-font-size: 13; -fx-font-weight: bold;
                            -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
@@ -72,7 +81,12 @@
                     style="-fx-background-color: white; -fx-text-fill: #800000;
                            -fx-font-size: 13; -fx-font-weight: bold;
                            -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
-                           -fx-border-color: #800000; -fx-border-radius: 4;"/>
+                           -fx-border-color: #800000; -fx-border-radius: 4; -fx-border-width: 1;"/>
+            <Button text="Clubs →" onAction="#onOpenClubs"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-radius: 4; -fx-border-width: 1;"/>
             <Button text="Planner →" onAction="#onOpenPlanner"
                     style="-fx-background-color: #800000; -fx-text-fill: white;
                            -fx-font-size: 14; -fx-font-weight: bold;

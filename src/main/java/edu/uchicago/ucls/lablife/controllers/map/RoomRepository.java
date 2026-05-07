@@ -18,7 +18,7 @@ public class RoomRepository {
     private static final String JDBC_URL = "jdbc:sqlite:" + DB_PATH.toAbsolutePath();
 
     private static final String SELECT_COLS =
-        "SELECT id, name, room_number, building, floor, category, subject, description, photo_path, map_x, map_y FROM rooms";
+        "SELECT id, name, room_number, building, floor, category, subject, description, photo_path, panorama_path, map_x, map_y FROM rooms";
 
     public List<Room> findAll() {
         return query(SELECT_COLS + " ORDER BY name");
@@ -126,6 +126,7 @@ public class RoomRepository {
                 rs.getString("subject"),
                 rs.getString("description"),
                 rs.getString("photo_path"),
+                rs.getString("panorama_path"),
                 mx,
                 my
             ));

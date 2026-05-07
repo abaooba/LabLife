@@ -2,9 +2,13 @@ module edu.uchicago.ucls.lablife {
     requires com.google.gson;
     requires java.desktop;
     requires java.sql;
+    requires java.prefs;
     requires javafx.controls;
     requires javafx.fxml;
     requires javafx.graphics;
+    requires javafx.web;
+    requires javafx.swing;
+    requires org.apache.pdfbox;
 
     opens edu.uchicago.ucls.lablife to javafx.fxml;
     opens edu.uchicago.ucls.lablife.controllers to javafx.fxml;

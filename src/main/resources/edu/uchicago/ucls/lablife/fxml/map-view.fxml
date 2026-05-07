@@ -9,12 +9,22 @@
             style="-fx-background-color: #f4f4f4;">
 
     <top>
+        
         <HBox alignment="CENTER_LEFT" spacing="10"
+              fx:id="topHeaderBar"
               style="-fx-background-color: #800000; -fx-padding: 12 20;">
             <Label text="LabLife"
+                   fx:id="lblTitle"
                    style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
             <Label text="/ Map"
+                   fx:id="lblSubTitle"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-padding: 6 12; -fx-background-radius: 4;
+                           -fx-border-color: #800000; -fx-border-radius: 4;
+                           -fx-cursor: hand; -fx-font-weight: bold;"/>
         </HBox>
     </top>
 

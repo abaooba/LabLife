@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.SettingsController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+            <Label text="/ Settings"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;
+                           -fx-border-color: transparent;">
+            <VBox spacing="24" style="-fx-padding: 36 48;">
+
+                <Label text="Settings"
+                       style="-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+
+                <!-- Data section -->
+                <VBox spacing="10"
+                      style="-fx-background-color: white; -fx-padding: 20 24;
+                             -fx-border-color: #e0e0e0; -fx-border-width: 1;
+                             -fx-background-radius: 4; -fx-border-radius: 4;">
+                    <Label text="Data"
+                           style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                    <Label fx:id="lblResetDescription"
+                           text="Clear all locally saved homework, schedules, and other LabLife data. This cannot be undone."
+                           wrapText="true"
+                           style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 6 0 0 0;">
+                        <Button fx:id="btnReset" text="Reset to defaults"
+                                onAction="#onResetToDefaults"
+                                style="-fx-background-color: #b00020; -fx-text-fill: white;
+                                       -fx-font-size: 13; -fx-font-weight: bold;
+                                       -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                        <Label fx:id="lblStatus"
+                               style="-fx-font-size: 12; -fx-text-fill: #2e7d32;"/>
+                    </HBox>
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

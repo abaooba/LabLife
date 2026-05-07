@@ -10,7 +10,10 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -32,23 +35,41 @@ public class TodayDashboardController implements Initializable {
     @FXML private Label      lblDate;
     @FXML private VBox       todayCards;
     @FXML private VBox       tomorrowCards;
+    @FXML private ImageView  imgPhoenix;
 
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMMM d, yyyy");
-    private static final DateTimeFormatter DAY_FMT  = DateTimeFormatter.ofPattern("EEEE");
+    private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
+    private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         LocalDate today    = LocalDate.now();
         LocalDate tomorrow = today.plusDays(1);
 
-        lblDayName.setText(today.format(DAY_FMT));
-        lblDate.setText(today.format(DATE_FMT));
+        lblDayName.setText(today.format(FRIENDLY_FMT));
+        lblDate.setText(today.format(YEAR_FMT));
+        loadPhoenixHeroImage();
 
         List<HomeworkRecord> all = loadHomework();
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
 
         NotificationService.scheduleOnShown(rootPane);
+    }
+
+    private void loadPhoenixHeroImage() {
+        if (imgPhoenix == null) return;
+        String phoenixUrl = "https://creative.uchicago.edu/files/2023/09/UChicago_Phoenix_Outlined_1Color_Maroon_RGB.png";
+        try {
+            Image image = new Image(phoenixUrl, true);
+            imgPhoenix.setImage(image);
+            image.exceptionProperty().addListener((obs, oldVal, ex) -> {
+                if (ex != null) {
+                    imgPhoenix.setStyle("-fx-background-color: rgba(255,255,255,0.15); -fx-border-color: #ffe5ea; -fx-border-radius: 8;");
+                }
+            });
+        } catch (Exception ex) {
+            imgPhoenix.setStyle("-fx-background-color: rgba(255,255,255,0.15); -fx-border-color: #ffe5ea; -fx-border-radius: 8;");
+        }
     }
 
     private void populateSection(VBox container, List<HomeworkRecord> all, LocalDate date) {
@@ -72,10 +93,11 @@ public class TodayDashboardController implements Initializable {
 
         VBox card = new VBox(4);
         card.setPadding(new Insets(10, 14, 10, 14));
+        card.getStyleClass().add("motion-card");
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
                 + "-fx-border-width: 1 1 1 4;"
-                + "-fx-background-radius: 3;");
+                + "-fx-background-radius: 6; -fx-border-radius: 6;");
 
         Label title = new Label(r.task != null ? r.task : "Untitled");
         title.setWrapText(true);
@@ -190,6 +212,43 @@ public class TodayDashboardController implements Initializable {
             stage.setTitle("LabLife — Faculty Directory");
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void onOpenClubs() {
+        try {
+            URL clubsUrl = getClass().getResource("/edu/uchicago/ucls/lablife/fxml/planner/clubs-view.fxml");
+            if (clubsUrl == null) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Could not find clubs-view.fxml in resources.");
+                alert.setHeaderText("Clubs page not found");
+                alert.setTitle("LabLife");
+                alert.showAndWait();
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(clubsUrl);
+            Parent root = loader.load();
+            ClubsController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+            });
+            stage.setScene(new Scene(root, 1000, 700));
+            stage.setTitle("LabLife — Clubs");
+        } catch (Exception e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR,
+                    "Unable to open Clubs page.\n\n" + e.getClass().getSimpleName() + ": " + e.getMessage());
+            alert.setHeaderText("Clubs page failed to load");
+            alert.setTitle("LabLife");
+            alert.showAndWait();
         }
     }
 
