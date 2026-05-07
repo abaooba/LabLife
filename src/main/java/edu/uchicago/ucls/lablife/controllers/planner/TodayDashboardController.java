@@ -16,6 +16,9 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -23,8 +26,12 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URL;
 import java.nio.file.Files;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
@@ -34,8 +41,10 @@ public class TodayDashboardController implements Initializable {
     @FXML private BorderPane rootPane;
     @FXML private Label      lblDayName;
     @FXML private Label      lblDate;
+    @FXML private VBox       scheduleCards;
     @FXML private VBox       todayCards;
     @FXML private VBox       tomorrowCards;
+    @FXML private Label      lblOverdue;
     @FXML private ImageView  imgPhoenix;
 
     private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
@@ -51,6 +60,8 @@ public class TodayDashboardController implements Initializable {
         loadPhoenixHeroImage();
 
         List<HomeworkRecord> all = loadHomework();
+        populateSchedule(loadSchedule(), today);
+        populateOverdue(all, today);
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
 
@@ -270,6 +281,85 @@ public class TodayDashboardController implements Initializable {
             alert.setHeaderText("Clubs page failed to load");
             alert.setTitle("LabLife");
             alert.showAndWait();
+        }
+    }
+
+    private List<RecurringScheduleBlock> loadSchedule() {
+        if (!Files.exists(RecurringScheduleController.SAVE_FILE)) return List.of();
+        try {
+            String json = Files.readString(RecurringScheduleController.SAVE_FILE);
+            Type type = new TypeToken<List<RecurringScheduleBlock>>(){}.getType();
+            List<RecurringScheduleBlock> blocks = AssignmentCompletionController.GSON.fromJson(json, type);
+            return blocks != null ? blocks : List.of();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    private void populateSchedule(List<RecurringScheduleBlock> blocks, LocalDate date) {
+        String today = date.getDayOfWeek().name();
+        DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("h:mm a");
+
+        List<RecurringScheduleBlock> todayBlocks = blocks.stream()
+                .filter(b -> b.days != null && b.days.contains(today))
+                .sorted(Comparator.comparing(b -> {
+                    try { return LocalTime.parse(b.startTime); }
+                    catch (DateTimeParseException | NullPointerException e) { return LocalTime.MIN; }
+                }))
+                .collect(Collectors.toList());
+
+        if (todayBlocks.isEmpty()) {
+            Label empty = new Label("No classes scheduled.");
+            empty.setStyle("-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;");
+            scheduleCards.getChildren().add(empty);
+        } else {
+            for (RecurringScheduleBlock b : todayBlocks) {
+                scheduleCards.getChildren().add(buildSchedulePill(b, timeFmt));
+            }
+        }
+    }
+
+    private HBox buildSchedulePill(RecurringScheduleBlock b, DateTimeFormatter timeFmt) {
+        String color = (b.color != null && !b.color.isBlank()) ? b.color : "#800000";
+
+        String timeRange = "";
+        try {
+            String start = LocalTime.parse(b.startTime).format(timeFmt);
+            String end   = LocalTime.parse(b.endTime).format(timeFmt);
+            timeRange = start + " – " + end;
+        } catch (DateTimeParseException | NullPointerException ignored) {
+            // leave timeRange blank if time data is missing or malformed
+        }
+
+        HBox pill = new HBox(12);
+        pill.setPadding(new Insets(8, 14, 8, 0));
+        pill.setStyle("-fx-background-color: white;"
+                + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
+                + "-fx-border-width: 1 1 1 4;"
+                + "-fx-background-radius: 6; -fx-border-radius: 6;");
+
+        Region spacer = new Region();
+        spacer.setMinWidth(6);
+
+        Label titleLbl = new Label(b.title != null ? b.title : "Class");
+        titleLbl.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        HBox.setHgrow(titleLbl, Priority.ALWAYS);
+
+        Label timeLbl = new Label(timeRange);
+        timeLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #666666;");
+
+        pill.getChildren().addAll(spacer, titleLbl, timeLbl);
+        return pill;
+    }
+
+    private void populateOverdue(List<HomeworkRecord> all, LocalDate today) {
+        long count = all.stream()
+                .filter(r -> !r.done && r.dueDate != null && r.dueDate.compareTo(today.toString()) < 0)
+                .count();
+        if (count > 0) {
+            lblOverdue.setText("⚠  " + count + " overdue");
+            lblOverdue.setVisible(true);
+            lblOverdue.setManaged(true);
         }
     }
 

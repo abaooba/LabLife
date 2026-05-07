@@ -45,8 +45,20 @@
                     </VBox>
                 </HBox>
 
+                <!-- Today's Schedule section -->
+                <VBox spacing="10">
+                    <Label text="Today's Schedule"
+                           style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #9ab4ff;
+                                  -fx-padding: 0 0 2 0;"/>
+                    <VBox fx:id="scheduleCards" spacing="6"/>
+                </VBox>
+
                 <!-- Today section -->
                 <VBox spacing="10">
+                    <Label fx:id="lblOverdue"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #ff8a80;
+                                  -fx-padding: 4 10; -fx-background-color: rgba(255,80,80,0.12);
+                                  -fx-background-radius: 6;" managed="false" visible="false"/>
                     <Label text="Due Today"
                            style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #9ab4ff;
                                   -fx-padding: 0 0 2 0;"/>
