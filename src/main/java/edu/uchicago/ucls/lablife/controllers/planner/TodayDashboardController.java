@@ -127,6 +127,26 @@ public class TodayDashboardController implements Initializable {
     }
 
     @FXML
+    private void onOpenBellSchedule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/bell-schedule.fxml"));
+            Parent root = loader.load();
+            BellScheduleController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) { ex.printStackTrace(); }
+            });
+            stage.setScene(new Scene(root, 900, 680));
+            stage.setTitle("LabLife — Bell Schedule");
+        } catch (IOException e) { e.printStackTrace(); }
+    }
+
+    @FXML
     private void onOpenSchedule() {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/recurring-schedule.fxml"));

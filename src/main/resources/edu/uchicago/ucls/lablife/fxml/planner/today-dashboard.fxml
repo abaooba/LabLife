@@ -69,6 +69,11 @@
                            -fx-font-size: 13; -fx-font-weight: bold;
                            -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
                            -fx-border-color: #2e7d32; -fx-border-radius: 4;"/>
+            <Button text="Bell Schedule" onAction="#onOpenBellSchedule"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-radius: 4;"/>
             <Button text="My Schedule" onAction="#onOpenSchedule"
                     style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
                            -fx-font-size: 13; -fx-font-weight: bold;
