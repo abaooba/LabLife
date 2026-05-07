@@ -2,6 +2,7 @@ package edu.uchicago.ucls.lablife.controllers.map;
 
 import edu.uchicago.ucls.lablife.App;
 import javafx.fxml.FXML;
+import javafx.scene.control.TextArea;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
@@ -23,8 +24,12 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.awt.Desktop;
 import java.io.IOException;
+import java.net.URI;
 import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -197,6 +202,55 @@ public class MapDashboardController implements Initializable {
             box.getChildren().add(cb);
         }
         return box;
+    }
+
+    @FXML
+    private void onReportError() {
+        TextArea area = new TextArea();
+        area.setPromptText("Describe the error — wrong room name, missing location, incorrect floor, etc.");
+        area.setWrapText(true);
+        area.setPrefRowCount(6);
+        area.setStyle("-fx-font-size: 13;");
+
+        VBox content = new VBox(8,
+            new Label("What's wrong with the map?"),
+            area
+        );
+        content.setPadding(new Insets(4, 4, 4, 4));
+        ((Label) content.getChildren().get(0)).setStyle(
+            "-fx-font-size: 13; -fx-text-fill: #444444;");
+
+        ButtonType send   = new ButtonType("Send Report", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancel = ButtonType.CANCEL;
+
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Report Map Error");
+        dialog.setHeaderText("Your report will be emailed to the LabLife team.");
+        dialog.getDialogPane().getButtonTypes().addAll(cancel, send);
+        dialog.getDialogPane().setContent(content);
+        dialog.getDialogPane().setPrefWidth(440);
+
+        Button sendBtn = (Button) dialog.getDialogPane().lookupButton(send);
+        sendBtn.setStyle("-fx-background-color: #c0392b; -fx-text-fill: white; -fx-font-weight: bold;");
+        sendBtn.setDisable(true);
+        area.textProperty().addListener((obs, old, val) -> sendBtn.setDisable(val.isBlank()));
+
+        dialog.setResultConverter(bt -> bt == send ? area.getText().strip() : null);
+        dialog.showAndWait().ifPresent(report -> {
+            if (report == null || report.isBlank()) return;
+            try {
+                String subject = URLEncoder.encode("LabLife Map Error Report", StandardCharsets.UTF_8)
+                        .replace("+", "%20");
+                String body = URLEncoder.encode(report, StandardCharsets.UTF_8)
+                        .replace("+", "%20");
+                URI uri = new URI("mailto:zeidanwanted@gmail.com?subject=" + subject + "&body=" + body);
+                if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.MAIL)) {
+                    Desktop.getDesktop().mail(uri);
+                }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
     }
 
     @FXML

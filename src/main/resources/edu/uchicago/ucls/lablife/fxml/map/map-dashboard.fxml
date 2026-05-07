@@ -134,6 +134,11 @@
         <HBox alignment="CENTER_RIGHT" spacing="10"
               style="-fx-background-color: white; -fx-padding: 12 20;
                      -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
+            <Button text="Report Map Error" onAction="#onReportError"
+                    style="-fx-background-color: white; -fx-text-fill: #c0392b;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #c0392b; -fx-border-radius: 4; -fx-border-width: 1;"/>
             <Button text="← Back" onAction="#onBack"
                     style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
                            -fx-font-size: 13; -fx-font-weight: bold;

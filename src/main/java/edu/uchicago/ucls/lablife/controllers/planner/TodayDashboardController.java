@@ -4,7 +4,6 @@ import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
-import edu.uchicago.ucls.lablife.controllers.SummerLabController;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -150,27 +149,7 @@ public class TodayDashboardController implements Initializable {
         }
     }
 
-    @FXML
-    private void onOpenSummerLab() {
-        try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/summer-lab.fxml"));
-            Parent root = loader.load();
-            SummerLabController ctrl = loader.getController();
-            Stage stage = (Stage) rootPane.getScene().getWindow();
-            ctrl.setOnBack(() -> {
-                try {
-                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
-                    Parent homeRoot = homeLoader.load();
-                    stage.setScene(new Scene(homeRoot, 900, 640));
-                    stage.setTitle("LabLife — Today's Overview");
-                } catch (IOException ex) { ex.printStackTrace(); }
-            });
-            stage.setScene(new Scene(root, 900, 680));
-            stage.setTitle("LabLife — Summer Lab");
-        } catch (IOException e) { e.printStackTrace(); }
-    }
-
-    @FXML
+@FXML
     private void onOpenNeighborhood() {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/neighborhood.fxml"));
