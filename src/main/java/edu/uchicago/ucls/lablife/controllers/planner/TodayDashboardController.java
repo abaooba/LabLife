@@ -44,12 +44,30 @@ public class TodayDashboardController implements Initializable {
 
         lblDayName.setText(today.format(FRIENDLY_FMT));
         lblDate.setText(today.format(YEAR_FMT));
+        addDailyFunFact(today);
 
         List<HomeworkRecord> all = loadHomework();
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
 
         NotificationService.scheduleOnShown(rootPane);
+    }
+
+    private void addDailyFunFact(LocalDate date) {
+        String fact = LabFunFacts.factForDate(date);
+        if (fact.isBlank() || lblDate == null || !(lblDate.getParent() instanceof VBox)) return;
+        VBox dateCol = (VBox) lblDate.getParent();
+
+        Label header = new Label("Lab fact of the day");
+        header.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #800000;"
+                + "-fx-padding: 14 0 0 0;");
+
+        Label body = new Label(fact);
+        body.setWrapText(true);
+        body.setMaxWidth(440);
+        body.setStyle("-fx-font-size: 13; -fx-text-fill: #333333; -fx-font-style: italic;");
+
+        dateCol.getChildren().addAll(header, body);
     }
 
     private void populateSection(VBox container, List<HomeworkRecord> all, LocalDate date) {
