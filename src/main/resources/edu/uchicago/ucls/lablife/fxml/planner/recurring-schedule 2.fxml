@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleController"
+      spacing="16"
+      style="-fx-background-color: white; -fx-padding: 24;">
+
+    <!-- Header -->
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <Button text="← Calendar" onAction="#onBack"
+                style="-fx-background-color: transparent; -fx-text-fill: #800000;
+                       -fx-font-weight: bold; -fx-font-size: 13; -fx-cursor: hand;
+                       -fx-underline: true; -fx-padding: 0;"/>
+        <Label text="Recurring Schedule"
+               style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Week View" onAction="#onToggleView"
+                style="-fx-background-color: #f0f0f0; -fx-text-fill: #444444;
+                       -fx-padding: 5 14; -fx-background-radius: 4; -fx-cursor: hand;
+                       -fx-font-size: 12;"/>
+        <Label fx:id="lblClock"
+               style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
+    </HBox>
+
+    <!-- Weekly view (hidden by default; toggled via onToggleView) -->
+    <ScrollPane fx:id="weekScrollPane" VBox.vgrow="ALWAYS" fitToWidth="true"
+                visible="false" managed="false"
+                style="-fx-background-color: white; -fx-background: white;
+                       -fx-border-color: #e0e0e0; -fx-border-width: 1;">
+        <HBox fx:id="weekContainer" spacing="0"
+              style="-fx-background-color: #f9f9f9; -fx-padding: 0;"/>
+    </ScrollPane>
+
+    <!-- Two-pane list + form (shown by default) -->
+    <HBox fx:id="listPane" spacing="24" VBox.vgrow="ALWAYS">
+
+        <!-- Left: block list -->
+        <VBox spacing="8" prefWidth="340" minWidth="280">
+            <Label text="Today's Blocks"
+                   style="-fx-font-weight: bold; -fx-text-fill: #555555; -fx-font-size: 14;"/>
+            <ScrollPane VBox.vgrow="ALWAYS" fitToWidth="true"
+                        style="-fx-background-color: #f5f5f5; -fx-background: #f5f5f5;
+                               -fx-border-color: #e0e0e0; -fx-border-width: 1; -fx-border-radius: 4;">
+                <VBox fx:id="blocksContainer" spacing="8"
+                      style="-fx-padding: 10; -fx-background-color: #f5f5f5;"/>
+            </ScrollPane>
+            <HBox spacing="8">
+                <Button text="Delete Selected" onAction="#onDelete"
+                        style="-fx-background-color: #e53935; -fx-text-fill: white;
+                               -fx-padding: 6 16; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                <Button text="Clear Form" onAction="#onClear"
+                        style="-fx-background-color: #e0e0e0; -fx-text-fill: #444444;
+                               -fx-padding: 6 16; -fx-background-radius: 4; -fx-cursor: hand;"/>
+            </HBox>
+        </VBox>
+
+        <!-- Right: edit form -->
+        <VBox spacing="12" HBox.hgrow="ALWAYS">
+            <Label text="Add / Edit Block"
+                   style="-fx-font-weight: bold; -fx-text-fill: #555555; -fx-font-size: 14;"/>
+
+            <TextField fx:id="tfTitle" promptText="Course or block title"/>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Subject:" style="-fx-text-fill: #555555;"/>
+                <ComboBox fx:id="cbSubject" editable="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            </HBox>
+
+            <Label text="Days:" style="-fx-text-fill: #555555;"/>
+            <HBox spacing="6">
+                <ToggleButton fx:id="tbSun" text="Su"
+                              style="-fx-min-width: 36; -fx-min-height: 32; -fx-cursor: hand;"/>
+                <ToggleButton fx:id="tbMon" text="M"
+                              style="-fx-min-width: 36; -fx-min-height: 32; -fx-cursor: hand;"/>
+                <ToggleButton fx:id="tbTue" text="Tu"
+                              style="-fx-min-width: 36; -fx-min-height: 32; -fx-cursor: hand;"/>
+                <ToggleButton fx:id="tbWed" text="W"
+                              style="-fx-min-width: 36; -fx-min-height: 32; -fx-cursor: hand;"/>
+                <ToggleButton fx:id="tbThu" text="Th"
+                              style="-fx-min-width: 36; -fx-min-height: 32; -fx-cursor: hand;"/>
+                <ToggleButton fx:id="tbFri" text="F"
+                              style="-fx-min-width: 36; -fx-min-height: 32; -fx-cursor: hand;"/>
+                <ToggleButton fx:id="tbSat" text="Sa"
+                              style="-fx-min-width: 36; -fx-min-height: 32; -fx-cursor: hand;"/>
+            </HBox>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Time:" style="-fx-text-fill: #555555;"/>
+                <TextField fx:id="tfStart" promptText="e.g. 9:30 AM" prefWidth="100"/>
+                <Label text="to" style="-fx-text-fill: #555555;"/>
+                <TextField fx:id="tfEnd" promptText="e.g. 10:50 AM" prefWidth="100"/>
+            </HBox>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Color:" style="-fx-text-fill: #555555;"/>
+                <ColorPicker fx:id="cpColor"/>
+            </HBox>
+
+            <TextArea fx:id="taNotes" promptText="Notes (optional)"
+                      prefRowCount="3" wrapText="true"/>
+
+            <Button text="Save Block" onAction="#onSave"
+                    style="-fx-background-color: #800000; -fx-text-fill: white;
+                           -fx-font-weight: bold; -fx-padding: 8 24;
+                           -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: 13;"/>
+        </VBox>
+
+    </HBox>
+</VBox>

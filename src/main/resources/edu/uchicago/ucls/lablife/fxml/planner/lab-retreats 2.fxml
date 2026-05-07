@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.LABRetreatsController"
+            style="-fx-background-color: #f4f4f4;"
+            prefWidth="900" prefHeight="650">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Calendar" onAction="#onBack"
+                    style="-fx-background-color: transparent; -fx-text-fill: white;
+                           -fx-font-weight: bold; -fx-font-size: 13;
+                           -fx-cursor: hand; -fx-padding: 0;"/>
+            <VBox spacing="1">
+                <Label text="LabLife"
+                       style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                <Label text="LAB Retreats"
+                       style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+            </VBox>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                    style="-fx-background-color: transparent; -fx-background: transparent;
+                           -fx-border-color: transparent;">
+            <content>
+                <VBox spacing="14" style="-fx-padding: 22 24 24 24; -fx-background-color: #f4f4f4;">
+
+                    <VBox spacing="8"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Grade 9 Class Retreat"
+                               style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333;"
+                               text="Before the academic year starts, the entire ninth-grade class will gather off campus for two days of team-building activities, discussion, and bonding exercises. During this retreat students are led through workshops and dialogue about the transition from the Middle School to University High School and what it means to be a student in the U-High community. Activities are designed to not only cultivate a sense of camaraderie among the ninth-grade students, but also provide a platform for open discussions on teamwork, communication, and shared values."/>
+                    </VBox>
+
+                    <VBox spacing="8"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Grade 10 Class Retreat"
+                               style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333;"
+                               text="At the onset of the fall quarter of each school year, the tenth-grade class at Lab embarks on a transformative two-night retreat away from campus. This retreat serves as a dedicated opportunity for students to deeply reflect on the meaningful role that service can play in shaping their personal lives. Amidst the natural beauty of their surroundings, students engage in thoughtful discussions, collaborative activities, and self-exploration, fostering a profound understanding of the impact service can have on both themselves and the communities they aim to serve."/>
+                    </VBox>
+
+                    <VBox spacing="8"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Grade 11 Class Retreat"
+                               style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333;"
+                               text="Taking place in the vibrant season of spring, this transformative retreat spans three days and two nights; it is strategically timed as eleventh-grade students transition their focus toward the imminent senior year and beyond. Engaging in both large and intimate group settings, students delve into a comprehensive exploration of their strengths and opportunities. Within an affirming environment, the retreat not only recognizes their unique abilities but also fosters a deep sense of individuality, setting the stage for a meaningful journey towards their senior year and the exciting prospects that lie ahead."/>
+                    </VBox>
+
+                    <VBox spacing="8"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Grade 12 Class Retreat"
+                               style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333;"
+                               text="As January draws to a close, the winter chill settles in and the unmistakable symptoms of &quot;senioritis&quot; begin to surface among our twelfth graders. What could be a more invigorating remedy than whisking them away for a rejuvenating weekend filled with skiing, skating, sledding, and cherished moments spent hanging out and playing with their closest friends—some they’ve been in school with since the age of 3? This retreat becomes a poignant occasion for many, representing the final extended gathering before the school year concludes and the class disperses across the nation to embark on their respective journeys at colleges and universities. It's a bittersweet celebration of camaraderie and shared memories that will linger in their hearts as they navigate the exciting paths that lie ahead."/>
+                    </VBox>
+
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+</BorderPane>
