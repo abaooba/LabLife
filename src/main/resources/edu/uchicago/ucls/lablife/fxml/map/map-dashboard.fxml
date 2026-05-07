@@ -128,6 +128,11 @@
                 </VBox>
             </Tab>
 
+            <!-- ── Pathfinder tab ── -->
+            <Tab text="Pathfinder">
+                <fx:include source="pathfinder-tab.fxml"/>
+            </Tab>
+
         </TabPane>
     </center>
 
