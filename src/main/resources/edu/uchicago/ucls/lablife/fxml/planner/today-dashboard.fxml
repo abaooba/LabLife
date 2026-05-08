@@ -45,6 +45,23 @@
                     </VBox>
                 </HBox>
 
+                <!-- Orientation progress card (hidden once all tasks complete) -->
+                <VBox fx:id="orientationCard" spacing="8" managed="false" visible="false"
+                      style="-fx-background-color: white; -fx-padding: 16;
+                             -fx-background-radius: 8; -fx-border-color: #800000;
+                             -fx-border-width: 1; -fx-border-radius: 8;">
+                    <Label text="Welcome to Lab!"
+                           style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                    <Label fx:id="lblOrientationProgress"
+                           style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                    <ProgressBar fx:id="orientationProgressBar" maxWidth="Infinity"
+                                 style="-fx-accent: #800000; -fx-pref-height: 7;"/>
+                    <Button text="Continue Orientation →" onAction="#onOpenOrientationHub"
+                            style="-fx-background-color: #800000; -fx-text-fill: white;
+                                   -fx-font-size: 12; -fx-font-weight: bold;
+                                   -fx-padding: 6 16; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                </VBox>
+
                 <!-- Today's Schedule section -->
                 <VBox spacing="10">
                     <Label text="Today's Schedule"

@@ -4,7 +4,8 @@ import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
-import edu.uchicago.ucls.lablife.controllers.SummerLabController;
+import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -17,6 +18,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -42,15 +44,18 @@ import java.util.stream.Collectors;
 
 public class TodayDashboardController implements Initializable {
 
-    @FXML private BorderPane rootPane;
-    @FXML private Label      lblDayName;
-    @FXML private Label      lblDate;
-    @FXML private VBox       scheduleCards;
-    @FXML private VBox       todayCards;
-    @FXML private VBox       tomorrowCards;
-    @FXML private Label      lblOverdue;
-    @FXML private ImageView  imgPhoenix;
-    @FXML private Button     btnMore;
+    @FXML private BorderPane  rootPane;
+    @FXML private Label       lblDayName;
+    @FXML private Label       lblDate;
+    @FXML private VBox        scheduleCards;
+    @FXML private VBox        todayCards;
+    @FXML private VBox        tomorrowCards;
+    @FXML private Label       lblOverdue;
+    @FXML private ImageView   imgPhoenix;
+    @FXML private Button      btnMore;
+    @FXML private VBox        orientationCard;
+    @FXML private Label       lblOrientationProgress;
+    @FXML private ProgressBar orientationProgressBar;
 
     private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
     private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
@@ -70,6 +75,7 @@ public class TodayDashboardController implements Initializable {
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
 
+        initOrientationCard();
         NotificationService.scheduleOnShown(rootPane);
     }
 
@@ -156,21 +162,21 @@ public class TodayDashboardController implements Initializable {
         ContextMenu menu = new ContextMenu();
         menu.setStyle("-fx-font-size: 13;");
 
-        MenuItem itemMap       = new MenuItem("Map");
-        MenuItem itemSchedule  = new MenuItem("My Schedule");
-        MenuItem itemDirectory = new MenuItem("Faculty Directory");
-        MenuItem itemClubs     = new MenuItem("Clubs");
-        MenuItem itemNeighbor  = new MenuItem("Hyde Park");
-        MenuItem itemSummer    = new MenuItem("Summer Lab");
+        MenuItem itemMap         = new MenuItem("Map");
+        MenuItem itemSchedule    = new MenuItem("My Schedule");
+        MenuItem itemDirectory   = new MenuItem("Faculty Directory");
+        MenuItem itemClubs       = new MenuItem("Clubs");
+        MenuItem itemNeighbor    = new MenuItem("Hyde Park");
+        MenuItem itemOrientation = new MenuItem("New Student Hub");
 
         itemMap.setOnAction(e -> onOpenMap());
         itemSchedule.setOnAction(e -> onOpenSchedule());
         itemDirectory.setOnAction(e -> onOpenDirectory());
         itemClubs.setOnAction(e -> onOpenClubs());
         itemNeighbor.setOnAction(e -> onOpenNeighborhood());
-        itemSummer.setOnAction(e -> onOpenSummerLab());
+        itemOrientation.setOnAction(e -> onOpenOrientationHub());
 
-        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs, itemNeighbor, itemSummer);
+        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs, itemNeighbor, itemOrientation);
         menu.show(btnMore, Side.TOP, 0, 0);
     }
 
@@ -212,11 +218,11 @@ public class TodayDashboardController implements Initializable {
     }
 
     @FXML
-    private void onOpenSummerLab() {
+    private void onOpenOrientationHub() {
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/summer-lab.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/orientation-hub.fxml"));
             Parent root = loader.load();
-            SummerLabController ctrl = loader.getController();
+            OrientationHubController ctrl = loader.getController();
             Stage stage = (Stage) rootPane.getScene().getWindow();
             ctrl.setOnBack(() -> {
                 try {
@@ -226,9 +232,35 @@ public class TodayDashboardController implements Initializable {
                     stage.setTitle("LabLife — Today's Overview");
                 } catch (IOException ex) { ex.printStackTrace(); }
             });
-            stage.setScene(new Scene(root, 900, 680));
-            stage.setTitle("LabLife — Summer Lab");
+            stage.setScene(new Scene(root, 1000, 700));
+            stage.setTitle("LabLife — New Student Hub");
         } catch (IOException e) { e.printStackTrace(); }
+    }
+
+    private void initOrientationCard() {
+        int total = OrientationHubController.CHECKLIST_SIZE;
+        if (!java.nio.file.Files.exists(OrientationHubController.SAVE_FILE)) {
+            showOrientationCard(0, total);
+            return;
+        }
+        try {
+            String json = java.nio.file.Files.readString(OrientationHubController.SAVE_FILE);
+            java.lang.reflect.Type type = new com.google.gson.reflect.TypeToken<java.util.Set<Integer>>(){}.getType();
+            java.util.Set<Integer> done = AssignmentCompletionController.GSON.fromJson(json, type);
+            int completedCount = done != null ? done.size() : 0;
+            if (completedCount < total) {
+                showOrientationCard(completedCount, total);
+            }
+        } catch (java.io.IOException e) {
+            showOrientationCard(0, total);
+        }
+    }
+
+    private void showOrientationCard(int done, int total) {
+        lblOrientationProgress.setText(done + " of " + total + " orientation tasks complete");
+        orientationProgressBar.setProgress((double) done / total);
+        orientationCard.setVisible(true);
+        orientationCard.setManaged(true);
     }
 
     @FXML
