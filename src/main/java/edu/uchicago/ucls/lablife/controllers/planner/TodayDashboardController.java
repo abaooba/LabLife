@@ -9,10 +9,14 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
+import javafx.geometry.Side;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -46,6 +50,7 @@ public class TodayDashboardController implements Initializable {
     @FXML private VBox       tomorrowCards;
     @FXML private Label      lblOverdue;
     @FXML private ImageView  imgPhoenix;
+    @FXML private Button     btnMore;
 
     private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
     private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
@@ -144,6 +149,29 @@ public class TodayDashboardController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    @FXML
+    private void onOpenMore() {
+        ContextMenu menu = new ContextMenu();
+        menu.setStyle("-fx-font-size: 13;");
+
+        MenuItem itemMap       = new MenuItem("Map");
+        MenuItem itemSchedule  = new MenuItem("My Schedule");
+        MenuItem itemDirectory = new MenuItem("Faculty Directory");
+        MenuItem itemClubs     = new MenuItem("Clubs");
+        MenuItem itemNeighbor  = new MenuItem("Hyde Park");
+        MenuItem itemSummer    = new MenuItem("Summer Lab");
+
+        itemMap.setOnAction(e -> onOpenMap());
+        itemSchedule.setOnAction(e -> onOpenSchedule());
+        itemDirectory.setOnAction(e -> onOpenDirectory());
+        itemClubs.setOnAction(e -> onOpenClubs());
+        itemNeighbor.setOnAction(e -> onOpenNeighborhood());
+        itemSummer.setOnAction(e -> onOpenSummerLab());
+
+        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs, itemNeighbor, itemSummer);
+        menu.show(btnMore, Side.TOP, 0, 0);
     }
 
     @FXML
