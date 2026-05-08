@@ -61,6 +61,14 @@
                     <VBox fx:id="tomorrowCards" spacing="8"/>
                 </VBox>
 
+                <VBox spacing="3"
+                      style="-fx-padding: 8 0 0 0;">
+                    <Label text="Connect With Us"
+                           style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                    <Label text="1362 E. 59th St.&#10;Chicago, IL 60637&#10;P: 773-702-9450  F: 773-702-7455&#10;E: lab@ucls.uchicago.edu"
+                           style="-fx-font-size: 11; -fx-text-fill: #777777; -fx-line-spacing: 2;"/>
+                </VBox>
+
             </VBox>
         </ScrollPane>
     </center>
