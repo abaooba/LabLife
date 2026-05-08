@@ -69,10 +69,31 @@
 
     </VBox>
 
-    <!-- ── RIGHT PANEL: Map Canvas ── -->
+    <!-- ── RIGHT PANEL: Floor buttons + Map Canvas ── -->
     <VBox HBox.hgrow="ALWAYS"
-          style="-fx-padding: 16; -fx-background-color: white;">
-        <Canvas fx:id="mapCanvas" width="700" height="440"/>
+          style="-fx-padding: 16; -fx-background-color: white;" spacing="10">
+
+        <!-- Floor selector -->
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <Label text="Floor:"
+                   style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+            <Button fx:id="btnFloor1" text="Floor 1" onAction="#onFloor1"
+                    style="-fx-background-color: #800000; -fx-text-fill: white;
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-padding: 5 16; -fx-background-radius: 4; -fx-cursor: hand;"/>
+            <Button fx:id="btnFloor2" text="Floor 2" onAction="#onFloor2"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;
+                           -fx-background-radius: 4; -fx-padding: 5 16; -fx-cursor: hand;"/>
+            <Button fx:id="btnFloor3" text="Floor 3" onAction="#onFloor3"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;
+                           -fx-background-radius: 4; -fx-padding: 5 16; -fx-cursor: hand;"/>
+        </HBox>
+
+        <Canvas fx:id="mapCanvas" width="700" height="430"/>
     </VBox>
 
 </HBox>
