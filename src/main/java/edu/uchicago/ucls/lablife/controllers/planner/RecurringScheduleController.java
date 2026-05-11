@@ -46,6 +46,7 @@ public class RecurringScheduleController implements Initializable {
     @FXML private TextField        tfStart;
     @FXML private TextField        tfEnd;
     @FXML private ColorPicker      cpColor;
+    @FXML private TextField        tfRoom;
     @FXML private TextArea         taNotes;
     @FXML private VBox             blocksContainer;
     @FXML private HBox             listPane;
@@ -373,6 +374,7 @@ public class RecurringScheduleController implements Initializable {
             selectedBlock.endTime   = built.endTime;
             selectedBlock.color     = built.color;
             selectedBlock.notes     = built.notes;
+            selectedBlock.room      = built.room;
         } else {
             built.id = UUID.randomUUID().toString();
             blocks.add(built);
@@ -433,6 +435,7 @@ public class RecurringScheduleController implements Initializable {
                 (int)(c.getGreen() * 255),
                 (int)(c.getBlue()  * 255));
         b.notes     = taNotes.getText().trim();
+        b.room      = tfRoom.getText().trim();
         return b;
     }
 
@@ -454,6 +457,7 @@ public class RecurringScheduleController implements Initializable {
             cpColor.setValue(Color.web(DEFAULT_COLOR));
         }
         taNotes.setText(b.notes != null ? b.notes : "");
+        tfRoom.setText(b.room != null ? b.room : "");
     }
 
     private void clearForm() {
@@ -470,6 +474,7 @@ public class RecurringScheduleController implements Initializable {
         tfEnd.clear();
         cpColor.setValue(Color.web(DEFAULT_COLOR));
         taNotes.clear();
+        tfRoom.clear();
     }
 
     // ── Persistence ───────────────────────────────────────────────────────────

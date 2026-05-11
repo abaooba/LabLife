@@ -96,6 +96,11 @@
             </HBox>
 
             <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Room:" style="-fx-text-fill: #555555;"/>
+                <TextField fx:id="tfRoom" promptText="e.g. C309" prefWidth="120"/>
+            </HBox>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
                 <Label text="Color:" style="-fx-text-fill: #555555;"/>
                 <ColorPicker fx:id="cpColor"/>
             </HBox>
