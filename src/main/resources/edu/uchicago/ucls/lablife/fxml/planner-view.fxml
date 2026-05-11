@@ -91,8 +91,8 @@
                     style="-fx-background-color: #f4f4f4; -fx-text-fill: #222222;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
-            <Button fx:id="btnHighSchoolSchedule"   text="High School Schedule"
-                    maxWidth="Infinity" onAction="#onHighSchoolSchedule"
+            <Button fx:id="btnCourseCatalog"        text="Course Catalog"
+                    maxWidth="Infinity" onAction="#onCourseCatalog"
                     onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #f4f4f4; -fx-text-fill: #222222;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;

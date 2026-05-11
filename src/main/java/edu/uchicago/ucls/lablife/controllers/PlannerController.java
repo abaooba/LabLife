@@ -8,6 +8,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.AssignmentEditController;
 import edu.uchicago.ucls.lablife.controllers.planner.AssignmentNotesController;
 import edu.uchicago.ucls.lablife.controllers.planner.CalendarSyncController;
 import edu.uchicago.ucls.lablife.controllers.planner.ColorCodedPlannerController;
+import edu.uchicago.ucls.lablife.controllers.planner.CourseCatalogController;
 import edu.uchicago.ucls.lablife.controllers.planner.FocusTimerController;
 import edu.uchicago.ucls.lablife.controllers.planner.LABRetreatsController;
 import edu.uchicago.ucls.lablife.controllers.planner.EventRecord;
@@ -1147,6 +1148,7 @@ public class PlannerController implements Initializable {
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
     @FXML private void onHighSchoolSchedule()   { loadFeatureView("planner/high-school-schedule.fxml"); }
+    @FXML private void onCourseCatalog()        { loadFeatureView("planner/course-catalog.fxml"); }
 
     // ── Recurring schedule helpers ────────────────────────────────────────────
 
@@ -1260,6 +1262,8 @@ public class PlannerController implements Initializable {
                 });
             } else if (ctrl instanceof HighSchoolScheduleController hsc) {
                 hsc.setOnBack(backAction);
+            } else if (ctrl instanceof CourseCatalogController ccc) {
+                ccc.setOnBack(backAction);
             }
 
             rootPane.setCenter(view);

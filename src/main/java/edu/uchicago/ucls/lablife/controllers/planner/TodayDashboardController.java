@@ -68,6 +68,7 @@ public class TodayDashboardController implements Initializable {
         lblDayName.setText(today.format(FRIENDLY_FMT));
         lblDate.setText(today.format(YEAR_FMT));
         loadPhoenixHeroImage();
+        addDailyFunFact(today);
 
         List<HomeworkRecord> all = loadHomework();
         populateSchedule(loadSchedule(), today);
@@ -95,6 +96,23 @@ public class TodayDashboardController implements Initializable {
         }
     }
 
+    private void addDailyFunFact(LocalDate date) {
+        String fact = LabFunFacts.factForDate(date);
+        if (fact.isBlank() || lblDate == null || !(lblDate.getParent() instanceof VBox)) return;
+        VBox dateCol = (VBox) lblDate.getParent();
+
+        Label header = new Label("Lab fact of the day");
+        header.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #800000;"
+                + "-fx-padding: 14 0 0 0;");
+
+        Label body = new Label(fact);
+        body.setWrapText(true);
+        body.setMaxWidth(440);
+        body.setStyle("-fx-font-size: 13; -fx-text-fill: #333333; -fx-font-style: italic;");
+
+        dateCol.getChildren().addAll(header, body);
+    }
+
     private void populateSection(VBox container, List<HomeworkRecord> all, LocalDate date) {
         List<HomeworkRecord> items = all.stream()
                 .filter(r -> date.toString().equals(r.dueDate))
@@ -116,11 +134,10 @@ public class TodayDashboardController implements Initializable {
 
         VBox card = new VBox(4);
         card.setPadding(new Insets(10, 14, 10, 14));
-        card.getStyleClass().add("motion-card");
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
                 + "-fx-border-width: 1 1 1 4;"
-                + "-fx-background-radius: 6; -fx-border-radius: 6;");
+                + "-fx-background-radius: 3;");
 
         Label title = new Label(r.task != null ? r.task : "Untitled");
         title.setWrapText(true);
@@ -191,6 +208,26 @@ public class TodayDashboardController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    @FXML
+    private void onOpenBellSchedule() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/bell-schedule.fxml"));
+            Parent root = loader.load();
+            BellScheduleController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) { ex.printStackTrace(); }
+            });
+            stage.setScene(new Scene(root, 900, 680));
+            stage.setTitle("LabLife — Bell Schedule");
+        } catch (IOException e) { e.printStackTrace(); }
     }
 
     @FXML
@@ -284,30 +321,6 @@ public class TodayDashboardController implements Initializable {
     }
 
     @FXML
-    private void onOpenDirectory() {
-        try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/directory-view.fxml"));
-            Parent root = loader.load();
-            DirectoryController ctrl = loader.getController();
-            Stage stage = (Stage) rootPane.getScene().getWindow();
-            ctrl.setOnBack(() -> {
-                try {
-                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
-                    Parent homeRoot = homeLoader.load();
-                    stage.setScene(new Scene(homeRoot, 900, 640));
-                    stage.setTitle("LabLife — Today's Overview");
-                } catch (IOException ex) {
-                    ex.printStackTrace();
-                }
-            });
-            stage.setScene(new Scene(root, 1000, 680));
-            stage.setTitle("LabLife — Faculty Directory");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    @FXML
     private void onOpenClubs() {
         try {
             URL clubsUrl = getClass().getResource("/edu/uchicago/ucls/lablife/fxml/planner/clubs-view.fxml");
@@ -387,9 +400,7 @@ public class TodayDashboardController implements Initializable {
             String start = LocalTime.parse(b.startTime).format(timeFmt);
             String end   = LocalTime.parse(b.endTime).format(timeFmt);
             timeRange = start + " – " + end;
-        } catch (DateTimeParseException | NullPointerException ignored) {
-            // leave timeRange blank if time data is missing or malformed
-        }
+        } catch (DateTimeParseException | NullPointerException ignored) {}
 
         HBox pill = new HBox(12);
         pill.setPadding(new Insets(8, 14, 8, 0));
@@ -420,6 +431,30 @@ public class TodayDashboardController implements Initializable {
             lblOverdue.setText("⚠  " + count + " overdue");
             lblOverdue.setVisible(true);
             lblOverdue.setManaged(true);
+        }
+    }
+
+    @FXML
+    private void onOpenDirectory() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/directory-view.fxml"));
+            Parent root = loader.load();
+            DirectoryController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+            });
+            stage.setScene(new Scene(root, 1000, 680));
+            stage.setTitle("LabLife — Faculty Directory");
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
