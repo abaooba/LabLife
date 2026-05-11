@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.GradeCalculatorController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Calendar" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-font-size: 12; -fx-padding: 6 14; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-border-color: transparent;"/>
+            <Label text="LabLife"
+                   style="-fx-text-fill: #edf2ff; -fx-font-size: 19; -fx-font-weight: bold;"/>
+            <Label text="/ GPA Calculator"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE"
+                 style="-fx-background-color: #f4f4f4;">
+            <tabs>
+                <Tab text="GPA Tracker">
+                    <ScrollPane fitToWidth="true"
+                                style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4; -fx-border-color: transparent;">
+                        <VBox spacing="14" style="-fx-padding: 20;">
+                            <VBox spacing="10"
+                                  style="-fx-background-color: white; -fx-padding: 16;
+                                         -fx-background-radius: 8; -fx-border-radius: 8;
+                                         -fx-border-color: #e1e1e1;">
+                                <Label text="Courses"
+                                       style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT">
+                                    <TextField fx:id="txtCourseName" promptText="Course name" HBox.hgrow="ALWAYS"/>
+                                    <TextField fx:id="txtCredits" promptText="Credits" prefWidth="90"/>
+                                    <ComboBox fx:id="cmbGrade" promptText="Grade" prefWidth="95"/>
+                                    <Button text="Add" onAction="#onAddCourse"
+                                            style="-fx-background-color: #800000; -fx-text-fill: white;
+                                                   -fx-font-weight: bold; -fx-padding: 7 18;
+                                                   -fx-background-radius: 4; -fx-cursor: hand;"/>
+                                    <Button text="Remove Selected" onAction="#onRemoveCourse"
+                                            style="-fx-background-color: white; -fx-text-fill: #800000;
+                                                   -fx-font-weight: bold; -fx-padding: 7 14;
+                                                   -fx-border-color: #800000; -fx-border-radius: 4;
+                                                   -fx-background-radius: 4; -fx-cursor: hand;"/>
+                                </HBox>
+
+                                <TableView fx:id="courseTable" prefHeight="245"
+                                           style="-fx-border-color: #e1e1e1;">
+                                    <columns>
+                                        <TableColumn fx:id="colCourseName" text="Course" prefWidth="280"/>
+                                        <TableColumn fx:id="colCredits" text="Credits" prefWidth="90"/>
+                                        <TableColumn fx:id="colGrade" text="Grade" prefWidth="90"/>
+                                        <TableColumn fx:id="colPoints" text="Points" prefWidth="90"/>
+                                    </columns>
+                                    <placeholder>
+                                        <Label text="No courses yet. Add one above."
+                                               style="-fx-text-fill: #999999; -fx-font-style: italic;"/>
+                                    </placeholder>
+                                </TableView>
+
+                                <HBox spacing="18" alignment="CENTER_LEFT">
+                                    <Label fx:id="lblGpa" text="GPA: 0.00"
+                                           style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                                    <Label fx:id="lblCredits" text="Credits: 0"
+                                           style="-fx-font-size: 13; -fx-text-fill: #555555;"/>
+                                </HBox>
+                            </VBox>
+
+                            <VBox spacing="10"
+                                  style="-fx-background-color: white; -fx-padding: 16;
+                                         -fx-background-radius: 8; -fx-border-radius: 8;
+                                         -fx-border-color: #e1e1e1;">
+                                <Label text="What If"
+                                       style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT">
+                                    <TextField fx:id="txtWhatIfName" promptText="Future course" HBox.hgrow="ALWAYS"/>
+                                    <TextField fx:id="txtWhatIfCredits" promptText="Credits" prefWidth="90"/>
+                                    <ComboBox fx:id="cmbWhatIfGrade" promptText="Grade" prefWidth="95"/>
+                                </HBox>
+                                <Label fx:id="lblWhatIf" text="Add a future course to preview your GPA."
+                                       style="-fx-font-size: 14; -fx-text-fill: #333333;"/>
+                            </VBox>
+                        </VBox>
+                    </ScrollPane>
+                </Tab>
+
+                <Tab text="Grade Calculator">
+                    <ScrollPane fitToWidth="true"
+                                style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4; -fx-border-color: transparent;">
+                        <VBox spacing="14" style="-fx-padding: 20;">
+                            <VBox spacing="10"
+                                  style="-fx-background-color: white; -fx-padding: 16;
+                                         -fx-background-radius: 8; -fx-border-radius: 8;
+                                         -fx-border-color: #e1e1e1;">
+                                <Label text="Weighted Grade"
+                                       style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT">
+                                    <TextField fx:id="txtAssignmentName" promptText="Assignment" HBox.hgrow="ALWAYS"/>
+                                    <TextField fx:id="txtAssignmentScore" promptText="Score %" prefWidth="100"/>
+                                    <TextField fx:id="txtAssignmentWeight" promptText="Weight %" prefWidth="100"/>
+                                    <Button text="Add" onAction="#onAddAssignment"
+                                            style="-fx-background-color: #800000; -fx-text-fill: white;
+                                                   -fx-font-weight: bold; -fx-padding: 7 18;
+                                                   -fx-background-radius: 4; -fx-cursor: hand;"/>
+                                    <Button text="Remove Selected" onAction="#onRemoveAssignment"
+                                            style="-fx-background-color: white; -fx-text-fill: #800000;
+                                                   -fx-font-weight: bold; -fx-padding: 7 14;
+                                                   -fx-border-color: #800000; -fx-border-radius: 4;
+                                                   -fx-background-radius: 4; -fx-cursor: hand;"/>
+                                </HBox>
+
+                                <TableView fx:id="assignmentTable" prefHeight="245"
+                                           style="-fx-border-color: #e1e1e1;">
+                                    <columns>
+                                        <TableColumn fx:id="colAssignmentName" text="Assignment" prefWidth="280"/>
+                                        <TableColumn fx:id="colAssignmentScore" text="Score %" prefWidth="110"/>
+                                        <TableColumn fx:id="colAssignmentWeight" text="Weight %" prefWidth="110"/>
+                                        <TableColumn fx:id="colAssignmentContribution" text="Contribution" prefWidth="130"/>
+                                    </columns>
+                                    <placeholder>
+                                        <Label text="No scores yet. Add weighted assignments above."
+                                               style="-fx-text-fill: #999999; -fx-font-style: italic;"/>
+                                    </placeholder>
+                                </TableView>
+
+                                <HBox spacing="18" alignment="CENTER_LEFT">
+                                    <Label fx:id="lblWeightedGrade" text="Current weighted grade: 0.0%"
+                                           style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                                    <Label fx:id="lblWeightUsed" text="Weight entered: 0%"
+                                           style="-fx-font-size: 13; -fx-text-fill: #555555;"/>
+                                </HBox>
+                            </VBox>
+
+                            <VBox spacing="10"
+                                  style="-fx-background-color: white; -fx-padding: 16;
+                                         -fx-background-radius: 8; -fx-border-radius: 8;
+                                         -fx-border-color: #e1e1e1;">
+                                <Label text="Target Grade"
+                                       style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT">
+                                    <TextField fx:id="txtTargetGrade" promptText="Target %, e.g. 90" prefWidth="180"/>
+                                    <Label fx:id="lblNeededGrade" text="Enter a target to see what you need on remaining weight."
+                                           style="-fx-font-size: 14; -fx-text-fill: #333333;"/>
+                                </HBox>
+                            </VBox>
+                        </VBox>
+                    </ScrollPane>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </center>
+</BorderPane>
