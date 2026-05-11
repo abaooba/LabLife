@@ -22,7 +22,9 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URL;
 import java.nio.file.Files;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -36,9 +38,14 @@ public class TodayDashboardController implements Initializable {
     @FXML private VBox       todayCards;
     @FXML private VBox       tomorrowCards;
     @FXML private ImageView  imgPhoenix;
+    @FXML private VBox       currentClassBanner;
+    @FXML private Label      lblCurrentClassTitle;
+    @FXML private Label      lblCurrentClassMeta;
 
     private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
     private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
+    private static final DateTimeFormatter TIME_FMT     = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DISPLAY_FMT  = DateTimeFormatter.ofPattern("h:mm a");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -53,7 +60,53 @@ public class TodayDashboardController implements Initializable {
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
 
+        showCurrentClassBanner();
         NotificationService.scheduleOnShown(rootPane);
+    }
+
+    private void showCurrentClassBanner() {
+        if (!Files.exists(RecurringScheduleController.SAVE_FILE)) return;
+        try {
+            String json = Files.readString(RecurringScheduleController.SAVE_FILE);
+            Type type = new com.google.gson.reflect.TypeToken<List<RecurringScheduleBlock>>(){}.getType();
+            List<RecurringScheduleBlock> blocks = new com.google.gson.Gson().fromJson(json, type);
+            if (blocks == null) return;
+
+            DayOfWeek today = LocalDate.now().getDayOfWeek();
+            LocalTime now   = LocalTime.now();
+
+            RecurringScheduleBlock active = blocks.stream()
+                .filter(b -> b.days != null && b.days.contains(today.name()))
+                .filter(b -> {
+                    try {
+                        LocalTime start = LocalTime.parse(b.startTime, TIME_FMT);
+                        LocalTime end   = LocalTime.parse(b.endTime,   TIME_FMT);
+                        return !now.isBefore(start) && now.isBefore(end);
+                    } catch (Exception e) { return false; }
+                })
+                .findFirst().orElse(null);
+
+            if (active == null) return;
+
+            String timeRange = LocalTime.parse(active.startTime, TIME_FMT).format(DISPLAY_FMT)
+                + " – " + LocalTime.parse(active.endTime, TIME_FMT).format(DISPLAY_FMT);
+            String meta = timeRange
+                + (active.room != null && !active.room.isBlank() ? "  ·  Room " + active.room : "")
+                + (active.subject != null && !active.subject.isBlank() ? "  ·  " + active.subject : "");
+
+            lblCurrentClassTitle.setText(active.title != null ? active.title : "Class");
+            lblCurrentClassMeta.setText(meta);
+
+            if (active.color != null && !active.color.isBlank()) {
+                currentClassBanner.setStyle(
+                    "-fx-background-color: " + active.color + ";" +
+                    "-fx-padding: 16 20; -fx-background-radius: 8;"
+                );
+            }
+
+            currentClassBanner.setVisible(true);
+            currentClassBanner.setManaged(true);
+        } catch (Exception e) { /* banner stays hidden */ }
     }
 
     private void loadPhoenixHeroImage() {
