@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.web.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.CafeteriaMenuController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-font-size: 12; -fx-padding: 6 14; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-border-color: transparent;"/>
+            <VBox spacing="0" HBox.hgrow="ALWAYS">
+                <Label text="LabLife"
+                       style="-fx-text-fill: white; -fx-font-size: 21; -fx-font-weight: bold;"/>
+                <Label text="Cafeteria Menu"
+                       style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+            </VBox>
+            <Button text="↻ Refresh" onAction="#onRefresh"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 7 16; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="10"
+              style="-fx-background-color: white; -fx-padding: 14;
+                     -fx-border-color: #e1e1e1; -fx-border-width: 1;
+                     -fx-background-radius: 8; -fx-border-radius: 8;
+                     -fx-background-insets: 16; -fx-border-insets: 16;">
+            <Label fx:id="lblLoading" text="Loading menu..."
+                   style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #800000;
+                          -fx-padding: 2 0 4 2;"/>
+            <WebView fx:id="webView" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </center>
+</BorderPane>

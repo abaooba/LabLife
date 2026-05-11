@@ -287,6 +287,19 @@ public class TodayDashboardController implements Initializable {
     }
 
     @FXML
+    private void onOpenCafeteriaMenu() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/cafeteria-menu.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new Scene(root, 1000, 700));
+            stage.setTitle("LabLife - Cafeteria Menu");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
     private void onOpenDirectory() {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/directory-view.fxml"));
