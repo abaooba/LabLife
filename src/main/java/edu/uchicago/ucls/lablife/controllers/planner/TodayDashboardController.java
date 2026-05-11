@@ -4,6 +4,8 @@ import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
+import edu.uchicago.ucls.lablife.controllers.SharedSettingsDialog;
+import edu.uchicago.ucls.lablife.controllers.SharedUiSettings;
 import edu.uchicago.ucls.lablife.controllers.SummerLabController;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -11,11 +13,13 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -32,17 +36,24 @@ import java.util.stream.Collectors;
 public class TodayDashboardController implements Initializable {
 
     @FXML private BorderPane rootPane;
+    @FXML private HBox       topHeaderBar;
+    @FXML private Button     btnSettings;
     @FXML private Label      lblDayName;
     @FXML private Label      lblDate;
     @FXML private VBox       todayCards;
     @FXML private VBox       tomorrowCards;
     @FXML private ImageView  imgPhoenix;
+    private int textSize = 12;
+    private String accentColor = "#800000";
 
     private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
     private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        textSize = SharedUiSettings.getFontSize(textSize);
+        accentColor = SharedUiSettings.getAccentColor(accentColor);
+        applyTheme();
         LocalDate today    = LocalDate.now();
         LocalDate tomorrow = today.plusDays(1);
 
@@ -56,6 +67,33 @@ public class TodayDashboardController implements Initializable {
         populateSection(tomorrowCards, all, tomorrow);
 
         NotificationService.scheduleOnShown(rootPane);
+    }
+
+    private void applyTheme() {
+        if (rootPane != null) {
+            rootPane.setStyle("-fx-background-color: #f4f4f4; -fx-font-size: " + textSize + ";");
+        }
+        if (topHeaderBar != null) {
+            topHeaderBar.setStyle("-fx-background-color: " + accentColor + "; -fx-padding: 12 20;");
+        }
+        if (btnSettings != null) {
+            btnSettings.setStyle("-fx-background-color: white; -fx-text-fill: " + accentColor + ";"
+                    + "-fx-padding: 6 14; -fx-background-radius: 4;"
+                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 4;"
+                    + "-fx-cursor: hand; -fx-font-size: " + textSize + "; -fx-font-weight: bold;");
+        }
+    }
+
+    @FXML
+    private void onSettings() {
+        SharedSettingsDialog.show("Dashboard Settings - LabLife", "Customize LabLife", textSize, accentColor)
+                .ifPresent(settings -> {
+                    textSize = settings.fontSize();
+                    accentColor = settings.accentColor();
+                    SharedUiSettings.setFontSize(textSize);
+                    SharedUiSettings.setAccentColor(accentColor);
+                    applyTheme();
+                });
     }
 
     private void loadPhoenixHeroImage() {
@@ -108,7 +146,7 @@ public class TodayDashboardController implements Initializable {
     }
 
     private VBox buildCard(HomeworkRecord r) {
-        String color = (r.color != null && !r.color.isBlank()) ? r.color : "#800000";
+        String color = (r.color != null && !r.color.isBlank()) ? r.color : accentColor;
 
         VBox card = new VBox(4);
         card.setPadding(new Insets(10, 14, 10, 14));

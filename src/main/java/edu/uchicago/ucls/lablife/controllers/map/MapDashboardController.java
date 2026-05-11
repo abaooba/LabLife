@@ -1,6 +1,8 @@
 package edu.uchicago.ucls.lablife.controllers.map;
 
 import edu.uchicago.ucls.lablife.App;
+import edu.uchicago.ucls.lablife.controllers.SharedSettingsDialog;
+import edu.uchicago.ucls.lablife.controllers.SharedUiSettings;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -40,6 +42,8 @@ import java.util.ResourceBundle;
 public class MapDashboardController implements Initializable {
 
     @FXML private BorderPane     rootPane;
+    @FXML private HBox           topHeaderBar;
+    @FXML private Button         btnSettings;
     @FXML private TextField      searchField;
     @FXML private VBox           roomList;
     @FXML private Label          resultCount;
@@ -52,6 +56,8 @@ public class MapDashboardController implements Initializable {
     private final List<String>  selectedBuildings = new ArrayList<>();
     private final List<Integer> selectedFloors    = new ArrayList<>();
     private final List<String>  selectedSubjects  = new ArrayList<>();
+    private int textSize = 12;
+    private String accentColor = "#800000";
 
     private static final String SORT_NAME     = "Name (A–Z)";
     private static final String SORT_ROOM_NUM = "Room number";
@@ -60,6 +66,9 @@ public class MapDashboardController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        textSize = SharedUiSettings.getFontSize(textSize);
+        accentColor = SharedUiSettings.getAccentColor(accentColor);
+        applyTheme();
         sortBox.getItems().addAll(SORT_NAME, SORT_ROOM_NUM, SORT_BUILDING, SORT_FLOOR);
         sortBox.getSelectionModel().select(SORT_NAME);
         sortBox.valueProperty().addListener((obs, old, val) -> applyFilters());
@@ -72,6 +81,34 @@ public class MapDashboardController implements Initializable {
         }
         applyFilters();
         searchField.textProperty().addListener((obs, old, val) -> applyFilters());
+    }
+
+    @FXML
+    private void onSettings() {
+        SharedSettingsDialog.show("Map Settings - LabLife", "Customize LabLife", textSize, accentColor)
+                .ifPresent(settings -> {
+                    textSize = settings.fontSize();
+                    accentColor = settings.accentColor();
+                    SharedUiSettings.setFontSize(textSize);
+                    SharedUiSettings.setAccentColor(accentColor);
+                    applyTheme();
+                    applyFilters();
+                });
+    }
+
+    private void applyTheme() {
+        if (rootPane != null) {
+            rootPane.setStyle("-fx-background-color: #f4f4f4; -fx-font-size: " + textSize + ";");
+        }
+        if (topHeaderBar != null) {
+            topHeaderBar.setStyle("-fx-background-color: " + accentColor + "; -fx-padding: 12 20;");
+        }
+        if (btnSettings != null) {
+            btnSettings.setStyle("-fx-background-color: white; -fx-text-fill: " + accentColor + ";"
+                    + "-fx-padding: 6 14; -fx-background-radius: 4;"
+                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 4;"
+                    + "-fx-cursor: hand; -fx-font-size: " + textSize + "; -fx-font-weight: bold;");
+        }
     }
 
     private void applyFilters() {
@@ -113,7 +150,7 @@ public class MapDashboardController implements Initializable {
     private VBox buildCard(Room r) {
         VBox card = new VBox(4);
         card.setPadding(new Insets(12, 16, 12, 16));
-        String baseStyle = "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #800000;"
+        String baseStyle = "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + accentColor + ";"
                 + "-fx-border-width: 1 1 1 4;"
                 + "-fx-background-radius: 3;";
         card.setStyle("-fx-background-color: white;" + baseStyle);
@@ -127,7 +164,7 @@ public class MapDashboardController implements Initializable {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Label number = new Label(r.roomNumber != null ? r.roomNumber : "");
-        number.setStyle("-fx-font-size: 12; -fx-text-fill: #800000; -fx-font-weight: bold;");
+        number.setStyle("-fx-font-size: 12; -fx-text-fill: " + accentColor + "; -fx-font-weight: bold;");
         titleRow.getChildren().addAll(name, spacer, number);
 
         StringBuilder meta = new StringBuilder();

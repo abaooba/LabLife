@@ -12,12 +12,18 @@
 
     <!-- Header -->
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="10"
+        <HBox fx:id="topHeaderBar" alignment="CENTER_LEFT" spacing="10"
               style="-fx-background-color: #800000; -fx-padding: 12 20;">
             <Label text="LabLife"
                    style="-fx-text-fill: #edf2ff; -fx-font-size: 21; -fx-font-weight: bold;"/>
             <Label text="/ School Map"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-padding: 6 14; -fx-background-radius: 4;
+                           -fx-border-color: #800000; -fx-border-radius: 4;
+                           -fx-cursor: hand; -fx-font-size: 12; -fx-font-weight: bold;"/>
         </HBox>
     </top>
 
@@ -36,6 +42,8 @@
                 <TextField fx:id="searchField" promptText="Search by name, room number, building, or subject"
                            HBox.hgrow="ALWAYS"
                            style="-fx-font-size: 13; -fx-padding: 9 12; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #ced9f3;"/>
+                <ComboBox fx:id="sortBox" prefWidth="150"
+                          style="-fx-font-size: 13; -fx-background-radius: 10; -fx-border-radius: 10;"/>
                 <Button fx:id="filterButton" text="Filter" onAction="#onOpenFilter"
                         style="-fx-background-color: transparent; -fx-text-fill: #4465bd;
                                -fx-font-size: 13; -fx-font-weight: bold;
@@ -43,16 +51,12 @@
                                -fx-background-radius: 10; -fx-padding: 9 18; -fx-cursor: hand;"/>
             </HBox>
 
-                    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
-                                style="-fx-background-color: transparent; -fx-background: transparent;
-                                       -fx-border-color: transparent;">
-                        <VBox fx:id="roomList" spacing="8"/>
-                    </ScrollPane>
-
-                </VBox>
-            </Tab>
-
-        </TabPane>
+            <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                        style="-fx-background-color: transparent; -fx-background: transparent;
+                               -fx-border-color: transparent;">
+                <VBox fx:id="roomList" spacing="8"/>
+            </ScrollPane>
+        </VBox>
     </center>
 
     <!-- Bottom bar -->

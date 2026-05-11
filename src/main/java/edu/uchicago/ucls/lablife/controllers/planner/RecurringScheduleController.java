@@ -3,6 +3,8 @@ package edu.uchicago.ucls.lablife.controllers.planner;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import edu.uchicago.ucls.lablife.controllers.SharedSettingsDialog;
+import edu.uchicago.ucls.lablife.controllers.SharedUiSettings;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
@@ -33,6 +35,9 @@ import java.util.stream.Collectors;
 
 public class RecurringScheduleController implements Initializable {
 
+    @FXML private VBox             rootPane;
+    @FXML private HBox             topHeaderBar;
+    @FXML private Button           btnSettings;
     @FXML private Label            lblClock;
     @FXML private TextField        tfTitle;
     @FXML private ComboBox<String> cbSubject;
@@ -57,6 +62,8 @@ public class RecurringScheduleController implements Initializable {
     private Runnable onBack;
     private Timeline clockTimeline;
     private boolean  weekMode = false;
+    private int textSize = 12;
+    private String accentColor = "#800000";
 
     private static final String DEFAULT_COLOR = "#800000";
     private static final String FX_BG        = "-fx-background-color: ";
@@ -93,11 +100,39 @@ public class RecurringScheduleController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        textSize = SharedUiSettings.getFontSize(textSize);
+        accentColor = SharedUiSettings.getAccentColor(accentColor);
+        applyTheme();
         cbSubject.getItems().addAll(PRESET_SUBJECTS);
-        cpColor.setValue(Color.web(DEFAULT_COLOR));
+        cpColor.setValue(Color.web(accentColor));
         loadFromDisk();
         renderBlocks();
         startClock();
+    }
+
+    @FXML
+    private void onSettings() {
+        SharedSettingsDialog.show("Schedule Settings - LabLife", "Customize LabLife", textSize, accentColor)
+                .ifPresent(settings -> {
+                    textSize = settings.fontSize();
+                    accentColor = settings.accentColor();
+                    SharedUiSettings.setFontSize(textSize);
+                    SharedUiSettings.setAccentColor(accentColor);
+                    applyTheme();
+                    renderBlocks();
+                });
+    }
+
+    private void applyTheme() {
+        if (rootPane != null) {
+            rootPane.setStyle("-fx-background-color: white; -fx-padding: 24; -fx-font-size: " + textSize + ";");
+        }
+        if (btnSettings != null) {
+            btnSettings.setStyle("-fx-background-color: white; -fx-text-fill: " + accentColor + ";"
+                    + "-fx-padding: 5 14; -fx-background-radius: 4;"
+                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 4;"
+                    + "-fx-cursor: hand; -fx-font-size: " + textSize + "; -fx-font-weight: bold;");
+        }
     }
 
     // ── Time helpers ──────────────────────────────────────────────────────────

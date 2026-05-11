@@ -10,7 +10,7 @@
             style="-fx-background-color: #f4f4f4;">
 
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="10"
+        <HBox fx:id="topHeaderBar" alignment="CENTER_LEFT" spacing="10"
               style="-fx-background-color: #800000; -fx-padding: 12 20;">
             <Button text="← Back" onAction="#onBack"
                     style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
@@ -22,7 +22,12 @@
                 <Label text="Cafeteria Menu"
                        style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
             </VBox>
-            <Button text="↻ Refresh" onAction="#onRefresh"
+            <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 7 16; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
+            <Button fx:id="btnRefresh" text="↻ Refresh" onAction="#onRefresh"
                     style="-fx-background-color: white; -fx-text-fill: #800000;
                            -fx-font-size: 13; -fx-font-weight: bold;
                            -fx-padding: 7 16; -fx-background-radius: 4; -fx-cursor: hand;
