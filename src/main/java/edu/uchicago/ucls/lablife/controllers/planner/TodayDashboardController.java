@@ -32,7 +32,6 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URL;
 import java.nio.file.Files;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -53,12 +52,25 @@ public class TodayDashboardController implements Initializable {
     @FXML private Label       lblOverdue;
     @FXML private ImageView   imgPhoenix;
     @FXML private Button      btnMore;
+    @FXML private VBox        eventCards;
     @FXML private VBox        orientationCard;
     @FXML private Label       lblOrientationProgress;
     @FXML private ProgressBar orientationProgressBar;
 
+    static final java.nio.file.Path EVENTS_FILE =
+            java.nio.file.Path.of(System.getProperty("user.home"), ".lablife", "events.json");
+
     private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
     private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
+    private static final DateTimeFormatter EVENT_DATE_FMT = DateTimeFormatter.ofPattern("MMM d");
+    private static final String EMPTY_LABEL_STYLE = "-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;";
+
+    static class SchoolEvent {
+        String title;
+        String date;
+        String location;
+        String category;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -72,6 +84,7 @@ public class TodayDashboardController implements Initializable {
 
         List<HomeworkRecord> all = loadHomework();
         populateSchedule(loadSchedule(), today);
+        populateEvents(loadEvents(), today);
         populateOverdue(all, today);
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
@@ -120,7 +133,7 @@ public class TodayDashboardController implements Initializable {
 
         if (items.isEmpty()) {
             Label empty = new Label("Nothing due.");
-            empty.setStyle("-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;");
+            empty.setStyle(EMPTY_LABEL_STYLE);
             container.getChildren().add(empty);
         } else {
             for (HomeworkRecord r : items) {
@@ -383,7 +396,7 @@ public class TodayDashboardController implements Initializable {
 
         if (todayBlocks.isEmpty()) {
             Label empty = new Label("No classes scheduled.");
-            empty.setStyle("-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;");
+            empty.setStyle(EMPTY_LABEL_STYLE);
             scheduleCards.getChildren().add(empty);
         } else {
             for (RecurringScheduleBlock b : todayBlocks) {
@@ -456,6 +469,75 @@ public class TodayDashboardController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    private List<SchoolEvent> loadEvents() {
+        if (!Files.exists(EVENTS_FILE)) return List.of();
+        try {
+            String json = Files.readString(EVENTS_FILE);
+            Type type = new TypeToken<List<SchoolEvent>>(){}.getType();
+            List<SchoolEvent> events = AssignmentCompletionController.GSON.fromJson(json, type);
+            return events != null ? events : List.of();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    private void populateEvents(List<SchoolEvent> events, LocalDate today) {
+        LocalDate weekOut = today.plusDays(6);
+        List<SchoolEvent> upcoming = events.stream()
+                .filter(ev -> {
+                    if (ev.date == null) return false;
+                    try {
+                        LocalDate d = LocalDate.parse(ev.date);
+                        return !d.isBefore(today) && !d.isAfter(weekOut);
+                    } catch (Exception ex) { return false; }
+                })
+                .sorted(Comparator.comparing(ev -> ev.date))
+                .collect(Collectors.toList());
+
+        if (upcoming.isEmpty()) {
+            Label empty = new Label("No events this week.");
+            empty.setStyle(EMPTY_LABEL_STYLE);
+            eventCards.getChildren().add(empty);
+        } else {
+            for (SchoolEvent ev : upcoming) {
+                eventCards.getChildren().add(buildEventCard(ev));
+            }
+        }
+    }
+
+    private HBox buildEventCard(SchoolEvent ev) {
+        HBox card = new HBox(12);
+        card.setPadding(new Insets(9, 14, 9, 14));
+        card.setStyle("-fx-background-color: white;"
+                + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #3d5a80;"
+                + "-fx-border-width: 1 1 1 4;"
+                + "-fx-background-radius: 6; -fx-border-radius: 6;");
+
+        VBox info = new VBox(2);
+        HBox.setHgrow(info, Priority.ALWAYS);
+
+        Label titleLbl = new Label(ev.title != null ? ev.title : "Untitled");
+        titleLbl.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        info.getChildren().add(titleLbl);
+
+        if (ev.location != null && !ev.location.isBlank()) {
+            Label locLbl = new Label(ev.location);
+            locLbl.setStyle("-fx-font-size: 11; -fx-text-fill: #666666;");
+            info.getChildren().add(locLbl);
+        }
+
+        String dateDisplay = "";
+        try {
+            dateDisplay = LocalDate.parse(ev.date).format(EVENT_DATE_FMT);
+        } catch (Exception ignored) {}
+
+        Label dateLbl = new Label(dateDisplay);
+        dateLbl.setStyle("-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #800000;");
+
+        card.getChildren().addAll(info, dateLbl);
+        return card;
     }
 
     private List<HomeworkRecord> loadHomework() {
