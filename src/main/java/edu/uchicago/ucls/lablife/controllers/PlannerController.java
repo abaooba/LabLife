@@ -9,6 +9,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.AssignmentNotesController;
 import edu.uchicago.ucls.lablife.controllers.planner.AlumniController;
 import edu.uchicago.ucls.lablife.controllers.planner.CalendarSyncController;
 import edu.uchicago.ucls.lablife.controllers.planner.ColorCodedPlannerController;
+import edu.uchicago.ucls.lablife.controllers.planner.CourseCatalogController;
 import edu.uchicago.ucls.lablife.controllers.planner.FocusTimerController;
 import edu.uchicago.ucls.lablife.controllers.planner.GradeCalculatorController;
 import edu.uchicago.ucls.lablife.controllers.planner.LABRetreatsController;
@@ -1149,8 +1150,6 @@ public class PlannerController implements Initializable {
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
     @FXML private void onHighSchoolSchedule()   { loadFeatureView("planner/high-school-schedule.fxml"); }
-    @FXML private void onGradeCalculator()      { loadFeatureView("planner/grade-calculator.fxml"); }
-    @FXML private void onAlumni()               { loadFeatureView("planner/alumni.fxml"); }
 
     // ── Recurring schedule helpers ────────────────────────────────────────────
 
@@ -1264,10 +1263,6 @@ public class PlannerController implements Initializable {
                 });
             } else if (ctrl instanceof HighSchoolScheduleController hsc) {
                 hsc.setOnBack(backAction);
-            } else if (ctrl instanceof GradeCalculatorController gcc) {
-                gcc.setOnBack(backAction);
-            } else if (ctrl instanceof AlumniController ac) {
-                ac.setOnBack(backAction);
             }
 
             rootPane.setCenter(view);

@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.CourseCatalogController"
+            style="-fx-background-color: #f4f4f4;"
+            prefWidth="900" prefHeight="650">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Calendar" onAction="#onBack"
+                    style="-fx-background-color: transparent; -fx-text-fill: white;
+                           -fx-font-weight: bold; -fx-font-size: 13;
+                           -fx-cursor: hand; -fx-padding: 0;"/>
+            <VBox spacing="1">
+                <Label text="LabLife"
+                       style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                <Label text="Course Catalog / Mathematics 2025–2026"
+                       style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+            </VBox>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                    style="-fx-background-color: transparent; -fx-background: transparent;
+                           -fx-border-color: transparent;">
+            <content>
+                <VBox spacing="14" style="-fx-padding: 22 24 24 24; -fx-background-color: #f4f4f4;">
+
+                    <!-- Header card -->
+                    <VBox spacing="8"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1; -fx-border-radius: 8; -fx-padding: 18 20;">
+                        <Label text="Mathematics Department"
+                               style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="University High School Program of Studies, 2025–2026"
+                               style="-fx-font-size: 12; -fx-text-fill: #888888;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="The mathematics curriculum at U-High has breadth and depth. We prepare students for calculus, which can be taken in either high school or college. We prepare students to analyze data, understand probability, and learn other topics that prepare them for future study in the social sciences, computer science, and humanities. We help students discover why things are true while also teaching them the necessary algorithms for solving problems."/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333;"
+                               text="U-High requires that every student successfully complete at least three years of mathematics while in high school. Depending on previous math classes, students entering Grade 9 are generally placed in Algebra, Geometry, Advanced Algebra, or Accelerated Advanced Algebra and Trigonometry. Graphing calculators (TI-84 recommended) are required in all courses."/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666; -fx-font-style: italic; -fx-padding: 4 0 0 0;"
+                               text="Use this catalog to plan a path through high school math. Talk to your math teacher or the department chair if you have questions about prerequisites, placement, or acceleration."/>
+                    </VBox>
+
+                    <!-- Algebra I -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Algebra I"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1410  ·  1 credit  ·  Prerequisite: Placement by the department"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="The foundation for high school mathematics courses. Topics include simplifying and evaluating expressions; solving equations, inequalities, and systems of equations; graphing linear and quadratic functions; and operations with polynomials, rational expressions, radicals, and exponents. Applications are presented within the course content. Daily homework gives students a chance to independently practice skills taught in class."/>
+                    </VBox>
+
+                    <!-- Summer School Geometry -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Summer School Geometry"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 2450  ·  1 credit  ·  Prerequisite: Algebra I (Lab MS or HS) with ≥90% average and department placement"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Designed for students who have already completed a year of Algebra in Grade 8 or high school and wish to advance in mathematics. The course includes congruence and similarity; properties of polygons, circles, and solids; and proofs. Both synthetic and coordinate geometry approaches are explored, along with constructions and dynamic geometry software. An intensive six-week course equivalent to a yearlong Geometry class — about four hours of daily homework."/>
+                    </VBox>
+
+                    <!-- Geometry -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Geometry"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1420  ·  1 credit  ·  Prerequisite: Algebra I and department placement (or ≥70% in Algebra from Lab MS and placement)"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Properties of points, lines, and planes; parallel and perpendicular lines; triangles and their congruence and similarity; and properties of polygons, circles, and solids. Both synthetic and coordinate geometry approaches are used. Emphasis is placed on writing clear and concise proofs and developing geometric intuition. Writing proofs is a new skill for most students, but one that they can master with sufficient practice."/>
+                    </VBox>
+
+                    <!-- Advanced Algebra -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Advanced Algebra"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1430  ·  1 credit  ·  Prerequisite: Geometry or department placement"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="An introduction to basic mathematical functions. Topics include number systems (including complex numbers); equations and inequalities; linear, quadratic, polynomial, and rational functions, their properties and graphs; radicals, exponents, and logarithms; systems of equations; and applications. Compared to AAAT, the coverage is more limited, giving students an opportunity to mature mathematically. Trigonometry is not covered."/>
+                    </VBox>
+
+                    <!-- Accelerated Advanced Algebra/Trigonometry -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Accelerated Advanced Algebra/Trigonometry (AAAT)"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1431  ·  1 credit  ·  Prerequisite: Algebra and Geometry with final grade ≥ B, or placement by the department"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="A thorough introduction to mathematical functions. Topics include linear, quadratic, exponential, logarithmic, rational, polynomial, and trigonometric functions, applications, and proofs. Compared to Advanced Algebra, the coverage of topics is more comprehensive and the pace faster. Daily homework gives students a chance to independently practice the skills learned in class."/>
+                    </VBox>
+
+                    <!-- Trigonometry, Statistics, and Discrete Math Topics -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Trigonometry, Statistics, and Discrete Math Topics (TSDMT)"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1450  ·  1 credit  ·  Prerequisite: Advanced Algebra, AAAT, or department placement"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Topics include trigonometry, matrices, sequences and series, combinatorics, the binomial theorem, probability, and statistics. Comparable to Discrete Mathematics and Statistics, but the scope is more limited. Aimed at students who have completed Advanced Algebra, so it includes an introduction to trigonometry. Strong students may have a path into AB Calculus or Accelerated Precalculus/Calculus A with summer work, a placement exam, and departmental approval."/>
+                    </VBox>
+
+                    <!-- Discrete Mathematics and Statistics -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Discrete Mathematics and Statistics"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1440  ·  1 credit  ·  Prerequisite: AAAT with final grade ≥ B–, or department placement"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Topics include matrices, sequences and series, mathematical induction, combinatorics, the binomial theorem, probability, and statistics. Part of the accelerated sequence, placing greater demands in pace and depth. Students are expected to know trigonometry and other AAAT topics. Exceptionally well-prepared students may place into BC Calculus after this course by studying Accelerated Precalculus/Calculus A material over the summer and passing a placement exam."/>
+                    </VBox>
+
+                    <!-- Computational Intro to Combinatorics and Number Theory -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Computational Introduction to Combinatorics and Number Theory"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"
+                               wrapText="true"/>
+                        <Label text="Course 1476  ·  1 credit  ·  Prerequisite: Discrete Mathematics with grade ≥ B, or department placement. May not be taken in place of Accelerated Precalculus/Calculus A."
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Introduces students to scientific computing in the context of combinatorics and elementary number theory. Using the Wolfram language and Python, students explore primality testing, simulations for discrete probability, and other accessible pathways into abstract math. The class runs as a workshop with collaborative short- and long-term projects. Appeals to students interested in pure math, computer science, computational physics, or quantitative biology."/>
+                    </VBox>
+
+                    <!-- Precalculus Concepts -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Precalculus Concepts"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1459  ·  1 credit  ·  Prerequisite: TSDMT, or department placement"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Topics include linear, quadratic, and polynomial functions; radical, rational, exponential, and logarithmic functions; and trigonometry. In addition to reinforcing earlier algebra, this course introduces new ideas needed for a subsequent calculus course. Designed for students who might need additional support in developing prerequisites for calculus; pace is slower and coverage more limited than Precalculus/Intro to Calculus. Strong A students may qualify for AP Calculus AB with extra summer work and a placement exam."/>
+                    </VBox>
+
+                    <!-- Precalculus/Intro to Calculus -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Precalculus / Intro to Calculus"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1460  ·  1 credit  ·  Prerequisite: Advanced Algebra and TSDMT with final grade ≥ C in each, or department placement"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Topics include polynomial and rational functions and inequalities; exponential and logarithmic functions; trigonometry, polar coordinates, and complex numbers; conic sections; vectors and parametric equations; topics in three dimensions; limits; and an introduction to polynomial derivatives and integrals and their applications. An aim of this course is to prepare students to take AP Calculus AB."/>
+                    </VBox>
+
+                    <!-- Accelerated Precalculus/Calculus A -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Accelerated Precalculus / Calculus A"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1461  ·  1 credit  ·  Prerequisite: Discrete Mathematics with final grade ≥ B, or department placement"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Topics include polynomial, rational, exponential, and logarithmic functions; trigonometry; conic sections; polar coordinates and polar form of complex numbers; vectors and parametric equations; and topics in three dimensions. Spring is devoted to the beginning of BC Calculus, covering limits and derivatives and their applications. Designed for students who plan to complete AP Calculus BC. Demanding pace and depth — daily homework is essential."/>
+                    </VBox>
+
+                    <!-- AP Calculus AB -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="AP Calculus AB"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1470  ·  1 credit  ·  Prerequisite: Accelerated Precalc/Calc A ≥ C–, Precalc/Intro to Calc ≥ B–, Precalculus ≥ A–, or department placement"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Follows the Advanced Placement AB Calculus syllabus, including limits, derivatives, integrals, and differential equations. Success on the AP Calculus AB exam normally leads to advanced placement and/or credit in college mathematics. There is a higher expectation of mathematical maturity than in earlier courses."/>
+                    </VBox>
+
+                    <!-- AP Calculus BC -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="AP Calculus BC"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1472  ·  1 credit  ·  Prerequisite: Accelerated Precalc/Calc A with final grade ≥ B–, or department placement"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Follows the Advanced Placement BC Calculus syllabus. In addition to all AB topics, topics include analysis of vector, polar, and parametric functions, as well as sequences and series. Success on the AP Calculus BC exam typically leads to advanced placement and/or credit in college mathematics. The course moves quickly — students are expected to assume responsibility for keeping up with daily assignments."/>
+                    </VBox>
+
+                    <!-- Linear Algebra and Multivariable Calculus -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="Linear Algebra and Multivariable Calculus"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1475  ·  1 credit  ·  Prerequisite: Completion of AP Calculus BC, or department placement"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="A rigorous introduction to linear algebra and the calculus of several real variables. Linear algebra topics include matrices, vector spaces, linear transformations, and inner-product spaces. Analytic topics include constructing the real numbers, topology of Euclidean spaces, derivatives of functions of several variables, inverse and implicit function theorems, Taylor expansion, extrema with constraints, and Lagrange multipliers. Time permitting, the basics of Riemann integration in several variables. Intended for students with a strong interest in mathematics, physical sciences, computer science, or quantitative economics."/>
+                    </VBox>
+
+                    <!-- AP Statistics -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #800000;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <Label text="AP Statistics"
+                               style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Course 1477  ·  1 credit  ·  Prerequisite: Biology and Chemistry (or Accelerated Chemistry); completion of or concurrent enrollment in Precalculus, Precalc/Intro to Calc, or Accelerated Precalc/Calc A; grades 11–12 only"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Follows the AP Statistics syllabus, built around four main topics: exploring data, planning a study, probability as it relates to distributions of data, and inferential reasoning. Intended for students interested in the foundations of data science and data analysis. Independent projects culminate in class presentations and short papers; regular in-class activities form an essential part of the course."/>
+                    </VBox>
+
+                    <!-- Data Science and Literacy -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1 #e1e1e1 #e1e1e1 #999999;
+                                 -fx-border-width: 1 1 1 5; -fx-border-radius: 8; -fx-padding: 16 18;">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Data Science and Literacy"
+                                   style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+                            <Label text="Not offered 2025–2026"
+                                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: white;
+                                          -fx-background-color: #999999; -fx-background-radius: 10;
+                                          -fx-padding: 3 8;"/>
+                        </HBox>
+                        <Label text="Course 1479  ·  1 credit  ·  Prerequisite: TSDMT or Discrete Math and Statistics, or department placement; grades 11–12 only"
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-padding: 4 0 0 0;"
+                               text="Project-based course. The fall uses case studies and projects to understand visualizing data, informed decision-making, and data collection, with R and RStudio taught and used throughout. The spring focuses on modeling, simulation, and analysis of data: students develop a central question, design a sampling method or experiment, collect data, model results, and analyze data to answer their essential question."/>
+                    </VBox>
+
+                    <!-- Notes / footer card -->
+                    <VBox spacing="6"
+                          style="-fx-background-color: #fffaf2; -fx-background-radius: 8;
+                                 -fx-border-color: #f0d8a8; -fx-border-radius: 8; -fx-padding: 14 18;">
+                        <Label text="Planning Notes"
+                               style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #6b4a0b;"/>
+                        <Label wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #4a3300;"
+                               text="• Graduation requires at least 3 credits in math.
+• Students typically take one math course per year; doubling up or summer work is possible with departmental approval.
+• The Mathematics Department does not accept AP scores for placement out of courses.
+• To take University of Chicago math courses, students must have completed AP Calc BC at Lab and earned (or be expected to earn) a 5 on the AP exam, plus department approval.
+• Questions about placement, prerequisites, or acceleration should go to your math teacher or the department chair."/>
+                    </VBox>
+
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+</BorderPane>
