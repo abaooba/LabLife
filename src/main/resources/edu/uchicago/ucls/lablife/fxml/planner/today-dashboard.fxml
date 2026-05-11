@@ -2,6 +2,7 @@
 
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.geometry.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
@@ -14,7 +15,7 @@
         <HBox alignment="CENTER_LEFT" spacing="10"
               style="-fx-background-color: #800000; -fx-padding: 12 20;">
             <Label text="LabLife"
-                   style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                   style="-fx-text-fill: white; -fx-font-size: 21; -fx-font-weight: bold;"/>
             <Label text="/ Today's Overview"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
         </HBox>
@@ -27,13 +28,22 @@
                            -fx-border-color: transparent;">
             <VBox spacing="28" style="-fx-padding: 36 48;">
 
-                <!-- Date display -->
-                <VBox spacing="2">
-                    <Label fx:id="lblDayName"
-                           style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
-                    <Label fx:id="lblDate"
-                           style="-fx-font-size: 13; -fx-text-fill: #888888; -fx-padding: 0 0 0 2;"/>
-                </VBox>
+                <!-- Date + hero image -->
+                <HBox spacing="24" alignment="CENTER_LEFT">
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label fx:id="lblDayName"
+                               style="-fx-font-size: 32; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label fx:id="lblDate"
+                               style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
+                    </VBox>
+                    <VBox spacing="8" alignment="CENTER"
+                          style="-fx-background-color: white;
+                                 -fx-padding: 12; -fx-background-radius: 8;
+                                 -fx-border-color: #e0e0e0; -fx-border-radius: 8;">
+                        <ImageView fx:id="imgPhoenix" fitWidth="430" fitHeight="330" preserveRatio="true"
+                                   style="-fx-background-radius: 8;"/>
+                    </VBox>
+                </HBox>
 
                 <!-- Today section -->
                 <VBox spacing="10">
@@ -46,7 +56,7 @@
                 <!-- Tomorrow section -->
                 <VBox spacing="10">
                     <Label text="Due Tomorrow"
-                           style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #444444;
+                           style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #800000;
                                   -fx-padding: 0 0 2 0;"/>
                     <VBox fx:id="tomorrowCards" spacing="8"/>
                 </VBox>
@@ -58,37 +68,44 @@
     <!-- Bottom bar -->
     <bottom>
         <HBox alignment="CENTER_RIGHT" spacing="10"
-              style="-fx-background-color: white; -fx-padding: 12 20;
+              style="-fx-background-color: white; -fx-padding: 14 20;
                      -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
             <Button text="Hyde Park" onAction="#onOpenNeighborhood"
-                    style="-fx-background-color: #1e3a5f; -fx-text-fill: white;
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
                            -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
             <Button text="Summer Lab" onAction="#onOpenSummerLab"
-                    style="-fx-background-color: white; -fx-text-fill: #2e7d32;
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
                            -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
-                           -fx-border-color: #2e7d32; -fx-border-radius: 4;"/>
+                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
             <Button text="Bell Schedule" onAction="#onOpenBellSchedule"
                     style="-fx-background-color: white; -fx-text-fill: #800000;
                            -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
-                           -fx-border-color: #800000; -fx-border-radius: 4;"/>
+                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
             <Button text="My Schedule" onAction="#onOpenSchedule"
-                    style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
                            -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
             <Button text="Faculty Directory" onAction="#onOpenDirectory"
                     style="-fx-background-color: white; -fx-text-fill: #800000;
                            -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
-                           -fx-border-color: #800000; -fx-border-radius: 4;"/>
+                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
+            <Button text="Clubs →" onAction="#onOpenClubs"
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
             <Button text="Planner →" onAction="#onOpenPlanner"
                     style="-fx-background-color: #800000; -fx-text-fill: white;
                            -fx-font-size: 14; -fx-font-weight: bold;
                            -fx-padding: 10 28; -fx-background-radius: 4; -fx-cursor: hand;"/>
             <Button text="Map →" onAction="#onOpenMap"
-                    style="-fx-background-color: #1e3a5f; -fx-text-fill: white;
+                    style="-fx-background-color: #800000; -fx-text-fill: white;
                            -fx-font-size: 14; -fx-font-weight: bold;
                            -fx-padding: 10 28; -fx-background-radius: 4; -fx-cursor: hand;"/>
         </HBox>
