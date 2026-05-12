@@ -21,6 +21,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleBlock;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleController;
 import edu.uchicago.ucls.lablife.controllers.planner.SchoologySignInController;
+import edu.uchicago.ucls.lablife.controllers.planner.WriterCenterController;
 import edu.uchicago.ucls.lablife.model.Assignment;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -1150,6 +1151,10 @@ public class PlannerController implements Initializable {
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
     @FXML private void onHighSchoolSchedule()   { loadFeatureView("planner/high-school-schedule.fxml"); }
+    @FXML private void onWriterCenter()         { loadFeatureView("planner/writer-center.fxml"); }
+    @FXML private void onCourseCatalog()        { loadFeatureView("planner/course-catalog.fxml"); }
+    @FXML private void onGradeCalculator()      { loadFeatureView("planner/grade-calculator.fxml"); }
+    @FXML private void onAlumni()               { loadFeatureView("planner/alumni.fxml"); }
 
     // ── Recurring schedule helpers ────────────────────────────────────────────
 
@@ -1263,6 +1268,14 @@ public class PlannerController implements Initializable {
                 });
             } else if (ctrl instanceof HighSchoolScheduleController hsc) {
                 hsc.setOnBack(backAction);
+            } else if (ctrl instanceof WriterCenterController wcc) {
+                wcc.setOnBack(backAction);
+            } else if (ctrl instanceof CourseCatalogController ccc) {
+                ccc.setOnBack(backAction);
+            } else if (ctrl instanceof GradeCalculatorController gcc) {
+                gcc.setOnBack(backAction);
+            } else if (ctrl instanceof AlumniController ac) {
+                ac.setOnBack(backAction);
             }
 
             rootPane.setCenter(view);
