@@ -13,11 +13,23 @@
     <!-- Header -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10"
-              style="-fx-background-color: #800000; -fx-padding: 14 22;">
+              style="-fx-background-color: #800000; -fx-padding: 12 22;">
             <Label text="LabLife"
                    style="-fx-text-fill: white; -fx-font-size: 21; -fx-font-weight: bold;"/>
             <Label text="/ Today's Overview"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox alignment="CENTER_LEFT" spacing="0"
+                  style="-fx-background-color: rgba(255,255,255,0.16); -fx-background-radius: 8;
+                         -fx-border-color: rgba(255,255,255,0.3); -fx-border-radius: 8;
+                         -fx-border-width: 1; -fx-padding: 5 14 5 12;">
+                <Label text="🔍" style="-fx-font-size: 13; -fx-padding: 0 6 0 0;"/>
+                <TextField fx:id="tfSearch" promptText="Search rooms, classes, assignments…"
+                           style="-fx-background-color: transparent; -fx-text-fill: white;
+                                  -fx-prompt-text-fill: rgba(255,255,255,0.55);
+                                  -fx-border-width: 0; -fx-font-size: 13;"
+                           prefWidth="290"/>
+            </HBox>
         </HBox>
     </top>
 
