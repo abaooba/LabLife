@@ -5,6 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
+import edu.uchicago.ucls.lablife.controllers.FourYearPlannerController;
 import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
 import edu.uchicago.ucls.lablife.controllers.map.Room;
 import edu.uchicago.ucls.lablife.controllers.map.RoomRepository;
@@ -422,6 +423,7 @@ public class TodayDashboardController implements Initializable {
         MenuItem itemClubs       = new MenuItem("Clubs");
         MenuItem itemNeighbor    = new MenuItem("Hyde Park");
         MenuItem itemOrientation = new MenuItem("New Student Hub");
+        MenuItem itemFlowchart   = new MenuItem("Course Flowchart");
 
         itemMap.setOnAction(e -> onOpenMap());
         itemSchedule.setOnAction(e -> onOpenSchedule());
@@ -429,9 +431,31 @@ public class TodayDashboardController implements Initializable {
         itemClubs.setOnAction(e -> onOpenClubs());
         itemNeighbor.setOnAction(e -> onOpenNeighborhood());
         itemOrientation.setOnAction(e -> onOpenOrientationHub());
+        itemFlowchart.setOnAction(e -> onOpenCourseFlowchart());
 
-        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs, itemNeighbor, itemOrientation);
+        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs,
+                               itemNeighbor, itemOrientation, itemFlowchart);
         menu.show(btnMore, Side.TOP, 0, 0);
+    }
+
+    @FXML
+    private void onOpenCourseFlowchart() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/four-year-planner.fxml"));
+            Parent root = loader.load();
+            FourYearPlannerController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) { ex.printStackTrace(); }
+            });
+            stage.setScene(new Scene(root, 1100, 720));
+            stage.setTitle("LabLife — Course Flowchart");
+        } catch (IOException e) { e.printStackTrace(); }
     }
 
     @FXML
