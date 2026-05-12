@@ -3,6 +3,9 @@ package edu.uchicago.ucls.lablife.controllers.planner;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
 import edu.uchicago.ucls.lablife.controllers.map.Room;
@@ -52,10 +55,14 @@ public class TodayDashboardController implements Initializable {
     @FXML private VBox       currentClassBanner;
     @FXML private Label      lblCurrentClassTitle;
     @FXML private Label      lblCurrentClassMeta;
+    @FXML private Label      lblTimeLeft;
+    @FXML private Label      lblClock;
     @FXML private TextField  tfSearch;
 
-    private Popup searchPopup;
-    private VBox  searchResultsBox;
+    private Popup    searchPopup;
+    private VBox     searchResultsBox;
+    private Timeline clockTimeline;
+    private List<RecurringScheduleBlock> cachedBlocks = new ArrayList<>();
 
     private static final int MAX_PER_CATEGORY = 4;
 
@@ -79,9 +86,90 @@ public class TodayDashboardController implements Initializable {
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
 
-        showCurrentClassBanner();
+        cachedBlocks = loadScheduleBlocks();
+        startLiveClock();
         initSearch();
         NotificationService.scheduleOnShown(rootPane);
+    }
+
+    // ── Live clock + class banner ─────────────────────────────────────────────
+
+    private void startLiveClock() {
+        tick(); // immediate render
+        clockTimeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> tick()));
+        clockTimeline.setCycleCount(Timeline.INDEFINITE);
+        clockTimeline.play();
+        // stop when we navigate away
+        rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null && clockTimeline != null) clockTimeline.stop();
+        });
+    }
+
+    private void tick() {
+        LocalTime now = LocalTime.now();
+        if (lblClock != null) lblClock.setText(now.format(DISPLAY_FMT));
+
+        DayOfWeek today = LocalDate.now().getDayOfWeek();
+
+        RecurringScheduleBlock active = cachedBlocks.stream()
+            .filter(b -> b.days != null && b.days.contains(today.name()))
+            .filter(b -> {
+                try {
+                    LocalTime s = LocalTime.parse(b.startTime, TIME_FMT);
+                    LocalTime e = LocalTime.parse(b.endTime,   TIME_FMT);
+                    return !now.isBefore(s) && now.isBefore(e);
+                } catch (Exception ex) { return false; }
+            })
+            .findFirst().orElse(null);
+
+        if (active == null) {
+            currentClassBanner.setVisible(false);
+            currentClassBanner.setManaged(false);
+            return;
+        }
+
+        // Update title and meta
+        String timeRange = LocalTime.parse(active.startTime, TIME_FMT).format(DISPLAY_FMT)
+            + " – " + LocalTime.parse(active.endTime, TIME_FMT).format(DISPLAY_FMT);
+        String meta = timeRange
+            + (active.room    != null && !active.room.isBlank()    ? "  ·  Room " + active.room    : "")
+            + (active.subject != null && !active.subject.isBlank() ? "  ·  "      + active.subject : "");
+        lblCurrentClassTitle.setText(active.title != null ? active.title : "Class");
+        lblCurrentClassMeta.setText(meta);
+
+        // Minutes remaining
+        try {
+            LocalTime end = LocalTime.parse(active.endTime, TIME_FMT);
+            long minsLeft = (long) end.getHour() * 60 + end.getMinute()
+                          - (long) now.getHour() * 60 - now.getMinute();
+            if (minsLeft <= 0) {
+                lblTimeLeft.setText("< 1 min");
+            } else if (minsLeft >= 60) {
+                long h = minsLeft / 60, m = minsLeft % 60;
+                lblTimeLeft.setText(h + "h " + (m > 0 ? m + "m" : ""));
+            } else {
+                lblTimeLeft.setText(minsLeft + " min");
+            }
+        } catch (Exception ex) { lblTimeLeft.setText(""); }
+
+        // Banner color
+        String color = (active.color != null && !active.color.isBlank()) ? active.color : "#800000";
+        currentClassBanner.setStyle(
+            "-fx-background-color: " + color + ";" +
+            "-fx-padding: 16 22; -fx-background-radius: 8;"
+        );
+        currentClassBanner.setVisible(true);
+        currentClassBanner.setManaged(true);
+    }
+
+    private List<RecurringScheduleBlock> loadScheduleBlocks() {
+        if (!Files.exists(RecurringScheduleController.SAVE_FILE)) return new ArrayList<>();
+        try {
+            String json = Files.readString(RecurringScheduleController.SAVE_FILE);
+            Type type = new TypeToken<List<RecurringScheduleBlock>>(){}.getType();
+            List<RecurringScheduleBlock> loaded = new Gson().fromJson(json, type);
+            return loaded != null ? loaded : new ArrayList<>();
+        } catch (Exception e) { return new ArrayList<>(); }
     }
 
     // ── Global search ─────────────────────────────────────────────────────────
@@ -238,51 +326,6 @@ public class TodayDashboardController implements Initializable {
             if (f != null && f.toLowerCase().contains(lower)) return true;
         }
         return false;
-    }
-
-    private void showCurrentClassBanner() {
-        if (!Files.exists(RecurringScheduleController.SAVE_FILE)) return;
-        try {
-            String json = Files.readString(RecurringScheduleController.SAVE_FILE);
-            Type type = new com.google.gson.reflect.TypeToken<List<RecurringScheduleBlock>>(){}.getType();
-            List<RecurringScheduleBlock> blocks = new com.google.gson.Gson().fromJson(json, type);
-            if (blocks == null) return;
-
-            DayOfWeek today = LocalDate.now().getDayOfWeek();
-            LocalTime now   = LocalTime.now();
-
-            RecurringScheduleBlock active = blocks.stream()
-                .filter(b -> b.days != null && b.days.contains(today.name()))
-                .filter(b -> {
-                    try {
-                        LocalTime start = LocalTime.parse(b.startTime, TIME_FMT);
-                        LocalTime end   = LocalTime.parse(b.endTime,   TIME_FMT);
-                        return !now.isBefore(start) && now.isBefore(end);
-                    } catch (Exception e) { return false; }
-                })
-                .findFirst().orElse(null);
-
-            if (active == null) return;
-
-            String timeRange = LocalTime.parse(active.startTime, TIME_FMT).format(DISPLAY_FMT)
-                + " – " + LocalTime.parse(active.endTime, TIME_FMT).format(DISPLAY_FMT);
-            String meta = timeRange
-                + (active.room != null && !active.room.isBlank() ? "  ·  Room " + active.room : "")
-                + (active.subject != null && !active.subject.isBlank() ? "  ·  " + active.subject : "");
-
-            lblCurrentClassTitle.setText(active.title != null ? active.title : "Class");
-            lblCurrentClassMeta.setText(meta);
-
-            if (active.color != null && !active.color.isBlank()) {
-                currentClassBanner.setStyle(
-                    "-fx-background-color: " + active.color + ";" +
-                    "-fx-padding: 16 20; -fx-background-radius: 8;"
-                );
-            }
-
-            currentClassBanner.setVisible(true);
-            currentClassBanner.setManaged(true);
-        } catch (Exception e) { /* banner stays hidden */ }
     }
 
     private void loadPhoenixHeroImage() {
