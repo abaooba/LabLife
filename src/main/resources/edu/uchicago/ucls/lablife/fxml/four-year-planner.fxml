@@ -2,6 +2,9 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -20,10 +23,43 @@
         </VBox>
     </top>
     <center>
-        <VBox fx:id="rootContainer" spacing="20">
-            <padding>
-                <Insets top="20" right="20" bottom="20" left="20" />
-            </padding>
-        </VBox>
+        <TabPane fx:id="gradeTabPane" tabClosingPolicy="UNAVAILABLE" style="-fx-padding: 0;">
+            <Tab text="9th Grade" fx:id="tab9th">
+                <ScrollPane fitToWidth="true" style="-fx-border-color: none;">
+                    <VBox fx:id="container9th" spacing="15" style="-fx-padding: 20;">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10" />
+                        </padding>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+            <Tab text="10th Grade" fx:id="tab10th">
+                <ScrollPane fitToWidth="true" style="-fx-border-color: none;">
+                    <VBox fx:id="container10th" spacing="15" style="-fx-padding: 20;">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10" />
+                        </padding>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+            <Tab text="11th Grade" fx:id="tab11th">
+                <ScrollPane fitToWidth="true" style="-fx-border-color: none;">
+                    <VBox fx:id="container11th" spacing="15" style="-fx-padding: 20;">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10" />
+                        </padding>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+            <Tab text="12th Grade" fx:id="tab12th">
+                <ScrollPane fitToWidth="true" style="-fx-border-color: none;">
+                    <VBox fx:id="container12th" spacing="15" style="-fx-padding: 20;">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10" />
+                        </padding>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+        </TabPane>
     </center>
 </BorderPane>
