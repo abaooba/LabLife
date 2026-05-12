@@ -34,13 +34,21 @@
 
     <!-- ── Department sidebar ── -->
     <left>
-        <VBox style="-fx-background-color: white; -fx-padding: 16 10; -fx-border-color: #e0e0e0; -fx-border-width: 0 1 0 0;"
-              minWidth="185">
-            <Label text="DEPARTMENTS"
-                   style="-fx-text-fill: #800000; -fx-font-size: 10; -fx-font-weight: bold;
-                          -fx-padding: 0 0 10 4;"/>
-            <VBox fx:id="deptBox" spacing="4"/>
-        </VBox>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                    style="-fx-background-color: white; -fx-background: white;
+                           -fx-border-color: #e0e0e0; -fx-border-width: 0 1 0 0;"
+                    minWidth="185" maxWidth="185">
+            <VBox style="-fx-background-color: white; -fx-padding: 16 10;" spacing="8">
+                <TextField fx:id="searchField" promptText="Search faculty..."
+                           style="-fx-background-radius: 6; -fx-border-radius: 6;
+                                  -fx-border-color: #dddddd; -fx-border-width: 1;
+                                  -fx-padding: 7 10; -fx-font-size: 12;"/>
+                <Label text="DEPARTMENTS"
+                       style="-fx-text-fill: #800000; -fx-font-size: 10; -fx-font-weight: bold;
+                              -fx-padding: 4 0 2 4;"/>
+                <VBox fx:id="deptBox" spacing="4"/>
+            </VBox>
+        </ScrollPane>
     </left>
 
     <!-- ── Teacher content area ── -->

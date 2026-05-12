@@ -4,18 +4,27 @@ import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
-import edu.uchicago.ucls.lablife.controllers.SummerLabController;
+import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
+import javafx.geometry.Side;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -24,22 +33,44 @@ import java.lang.reflect.Type;
 import java.net.URL;
 import java.nio.file.Files;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 public class TodayDashboardController implements Initializable {
 
-    @FXML private BorderPane rootPane;
-    @FXML private Label      lblDayName;
-    @FXML private Label      lblDate;
-    @FXML private VBox       todayCards;
-    @FXML private VBox       tomorrowCards;
-    @FXML private ImageView  imgPhoenix;
+    @FXML private BorderPane  rootPane;
+    @FXML private Label       lblDayName;
+    @FXML private Label       lblDate;
+    @FXML private VBox        scheduleCards;
+    @FXML private VBox        todayCards;
+    @FXML private VBox        tomorrowCards;
+    @FXML private Label       lblOverdue;
+    @FXML private ImageView   imgPhoenix;
+    @FXML private Button      btnMore;
+    @FXML private VBox        eventCards;
+    @FXML private VBox        orientationCard;
+    @FXML private Label       lblOrientationProgress;
+    @FXML private ProgressBar orientationProgressBar;
+
+    static final java.nio.file.Path EVENTS_FILE =
+            java.nio.file.Path.of(System.getProperty("user.home"), ".lablife", "events.json");
 
     private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
     private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
+    private static final DateTimeFormatter EVENT_DATE_FMT = DateTimeFormatter.ofPattern("MMM d");
+    private static final String EMPTY_LABEL_STYLE = "-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;";
+
+    static class SchoolEvent {
+        String title;
+        String date;
+        String location;
+        String category;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -52,9 +83,13 @@ public class TodayDashboardController implements Initializable {
         addDailyFunFact(today);
 
         List<HomeworkRecord> all = loadHomework();
+        populateSchedule(loadSchedule(), today);
+        populateEvents(loadEvents(), today);
+        populateOverdue(all, today);
         populateSection(todayCards,    all, today);
         populateSection(tomorrowCards, all, tomorrow);
 
+        initOrientationCard();
         NotificationService.scheduleOnShown(rootPane);
     }
 
@@ -98,7 +133,7 @@ public class TodayDashboardController implements Initializable {
 
         if (items.isEmpty()) {
             Label empty = new Label("Nothing due.");
-            empty.setStyle("-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;");
+            empty.setStyle(EMPTY_LABEL_STYLE);
             container.getChildren().add(empty);
         } else {
             for (HomeworkRecord r : items) {
@@ -150,6 +185,29 @@ public class TodayDashboardController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    @FXML
+    private void onOpenMore() {
+        ContextMenu menu = new ContextMenu();
+        menu.setStyle("-fx-font-size: 13;");
+
+        MenuItem itemMap         = new MenuItem("Map");
+        MenuItem itemSchedule    = new MenuItem("My Schedule");
+        MenuItem itemDirectory   = new MenuItem("Faculty Directory");
+        MenuItem itemClubs       = new MenuItem("Clubs");
+        MenuItem itemNeighbor    = new MenuItem("Hyde Park");
+        MenuItem itemOrientation = new MenuItem("New Student Hub");
+
+        itemMap.setOnAction(e -> onOpenMap());
+        itemSchedule.setOnAction(e -> onOpenSchedule());
+        itemDirectory.setOnAction(e -> onOpenDirectory());
+        itemClubs.setOnAction(e -> onOpenClubs());
+        itemNeighbor.setOnAction(e -> onOpenNeighborhood());
+        itemOrientation.setOnAction(e -> onOpenOrientationHub());
+
+        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs, itemNeighbor, itemOrientation);
+        menu.show(btnMore, Side.TOP, 0, 0);
     }
 
     @FXML
@@ -210,11 +268,11 @@ public class TodayDashboardController implements Initializable {
     }
 
     @FXML
-    private void onOpenSummerLab() {
+    private void onOpenOrientationHub() {
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/summer-lab.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/orientation-hub.fxml"));
             Parent root = loader.load();
-            SummerLabController ctrl = loader.getController();
+            OrientationHubController ctrl = loader.getController();
             Stage stage = (Stage) rootPane.getScene().getWindow();
             ctrl.setOnBack(() -> {
                 try {
@@ -224,9 +282,35 @@ public class TodayDashboardController implements Initializable {
                     stage.setTitle("LabLife — Today's Overview");
                 } catch (IOException ex) { ex.printStackTrace(); }
             });
-            stage.setScene(new Scene(root, 900, 680));
-            stage.setTitle("LabLife — Summer Lab");
+            stage.setScene(new Scene(root, 1000, 700));
+            stage.setTitle("LabLife — New Student Hub");
         } catch (IOException e) { e.printStackTrace(); }
+    }
+
+    private void initOrientationCard() {
+        int total = OrientationHubController.CHECKLIST_SIZE;
+        if (!java.nio.file.Files.exists(OrientationHubController.SAVE_FILE)) {
+            showOrientationCard(0, total);
+            return;
+        }
+        try {
+            String json = java.nio.file.Files.readString(OrientationHubController.SAVE_FILE);
+            java.lang.reflect.Type type = new com.google.gson.reflect.TypeToken<java.util.Set<Integer>>(){}.getType();
+            java.util.Set<Integer> done = AssignmentCompletionController.GSON.fromJson(json, type);
+            int completedCount = done != null ? done.size() : 0;
+            if (completedCount < total) {
+                showOrientationCard(completedCount, total);
+            }
+        } catch (java.io.IOException e) {
+            showOrientationCard(0, total);
+        }
+    }
+
+    private void showOrientationCard(int done, int total) {
+        lblOrientationProgress.setText(done + " of " + total + " orientation tasks complete");
+        orientationProgressBar.setProgress((double) done / total);
+        orientationCard.setVisible(true);
+        orientationCard.setManaged(true);
     }
 
     @FXML
@@ -286,6 +370,83 @@ public class TodayDashboardController implements Initializable {
         }
     }
 
+    private List<RecurringScheduleBlock> loadSchedule() {
+        if (!Files.exists(RecurringScheduleController.SAVE_FILE)) return List.of();
+        try {
+            String json = Files.readString(RecurringScheduleController.SAVE_FILE);
+            Type type = new TypeToken<List<RecurringScheduleBlock>>(){}.getType();
+            List<RecurringScheduleBlock> blocks = AssignmentCompletionController.GSON.fromJson(json, type);
+            return blocks != null ? blocks : List.of();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    private void populateSchedule(List<RecurringScheduleBlock> blocks, LocalDate date) {
+        String today = date.getDayOfWeek().name();
+        DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("h:mm a");
+
+        List<RecurringScheduleBlock> todayBlocks = blocks.stream()
+                .filter(b -> b.days != null && b.days.contains(today))
+                .sorted(Comparator.comparing(b -> {
+                    try { return LocalTime.parse(b.startTime); }
+                    catch (DateTimeParseException | NullPointerException e) { return LocalTime.MIN; }
+                }))
+                .collect(Collectors.toList());
+
+        if (todayBlocks.isEmpty()) {
+            Label empty = new Label("No classes scheduled.");
+            empty.setStyle(EMPTY_LABEL_STYLE);
+            scheduleCards.getChildren().add(empty);
+        } else {
+            for (RecurringScheduleBlock b : todayBlocks) {
+                scheduleCards.getChildren().add(buildSchedulePill(b, timeFmt));
+            }
+        }
+    }
+
+    private HBox buildSchedulePill(RecurringScheduleBlock b, DateTimeFormatter timeFmt) {
+        String color = (b.color != null && !b.color.isBlank()) ? b.color : "#800000";
+
+        String timeRange = "";
+        try {
+            String start = LocalTime.parse(b.startTime).format(timeFmt);
+            String end   = LocalTime.parse(b.endTime).format(timeFmt);
+            timeRange = start + " – " + end;
+        } catch (DateTimeParseException | NullPointerException ignored) {}
+
+        HBox pill = new HBox(12);
+        pill.setPadding(new Insets(8, 14, 8, 0));
+        pill.setStyle("-fx-background-color: white;"
+                + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + color + ";"
+                + "-fx-border-width: 1 1 1 4;"
+                + "-fx-background-radius: 6; -fx-border-radius: 6;");
+
+        Region spacer = new Region();
+        spacer.setMinWidth(6);
+
+        Label titleLbl = new Label(b.title != null ? b.title : "Class");
+        titleLbl.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        HBox.setHgrow(titleLbl, Priority.ALWAYS);
+
+        Label timeLbl = new Label(timeRange);
+        timeLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #666666;");
+
+        pill.getChildren().addAll(spacer, titleLbl, timeLbl);
+        return pill;
+    }
+
+    private void populateOverdue(List<HomeworkRecord> all, LocalDate today) {
+        long count = all.stream()
+                .filter(r -> !r.done && r.dueDate != null && r.dueDate.compareTo(today.toString()) < 0)
+                .count();
+        if (count > 0) {
+            lblOverdue.setText("⚠  " + count + " overdue");
+            lblOverdue.setVisible(true);
+            lblOverdue.setManaged(true);
+        }
+    }
+
     @FXML
     private void onOpenDirectory() {
         try {
@@ -308,6 +469,75 @@ public class TodayDashboardController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    private List<SchoolEvent> loadEvents() {
+        if (!Files.exists(EVENTS_FILE)) return List.of();
+        try {
+            String json = Files.readString(EVENTS_FILE);
+            Type type = new TypeToken<List<SchoolEvent>>(){}.getType();
+            List<SchoolEvent> events = AssignmentCompletionController.GSON.fromJson(json, type);
+            return events != null ? events : List.of();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    private void populateEvents(List<SchoolEvent> events, LocalDate today) {
+        LocalDate weekOut = today.plusDays(6);
+        List<SchoolEvent> upcoming = events.stream()
+                .filter(ev -> {
+                    if (ev.date == null) return false;
+                    try {
+                        LocalDate d = LocalDate.parse(ev.date);
+                        return !d.isBefore(today) && !d.isAfter(weekOut);
+                    } catch (Exception ex) { return false; }
+                })
+                .sorted(Comparator.comparing(ev -> ev.date))
+                .collect(Collectors.toList());
+
+        if (upcoming.isEmpty()) {
+            Label empty = new Label("No events this week.");
+            empty.setStyle(EMPTY_LABEL_STYLE);
+            eventCards.getChildren().add(empty);
+        } else {
+            for (SchoolEvent ev : upcoming) {
+                eventCards.getChildren().add(buildEventCard(ev));
+            }
+        }
+    }
+
+    private HBox buildEventCard(SchoolEvent ev) {
+        HBox card = new HBox(12);
+        card.setPadding(new Insets(9, 14, 9, 14));
+        card.setStyle("-fx-background-color: white;"
+                + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #3d5a80;"
+                + "-fx-border-width: 1 1 1 4;"
+                + "-fx-background-radius: 6; -fx-border-radius: 6;");
+
+        VBox info = new VBox(2);
+        HBox.setHgrow(info, Priority.ALWAYS);
+
+        Label titleLbl = new Label(ev.title != null ? ev.title : "Untitled");
+        titleLbl.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        info.getChildren().add(titleLbl);
+
+        if (ev.location != null && !ev.location.isBlank()) {
+            Label locLbl = new Label(ev.location);
+            locLbl.setStyle("-fx-font-size: 11; -fx-text-fill: #666666;");
+            info.getChildren().add(locLbl);
+        }
+
+        String dateDisplay = "";
+        try {
+            dateDisplay = LocalDate.parse(ev.date).format(EVENT_DATE_FMT);
+        } catch (Exception ignored) {}
+
+        Label dateLbl = new Label(dateDisplay);
+        dateLbl.setStyle("-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #800000;");
+
+        card.getChildren().addAll(info, dateLbl);
+        return card;
     }
 
     private List<HomeworkRecord> loadHomework() {
