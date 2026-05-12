@@ -1,15 +1,19 @@
 package edu.uchicago.ucls.lablife.controllers.planner;
 
+import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
 import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
-
+import edu.uchicago.ucls.lablife.controllers.map.Room;
+import edu.uchicago.ucls.lablife.controllers.map.RoomRepository;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.geometry.Side;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -19,6 +23,7 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -26,16 +31,19 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URL;
 import java.nio.file.Files;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -56,6 +64,17 @@ public class TodayDashboardController implements Initializable {
     @FXML private VBox        orientationCard;
     @FXML private Label       lblOrientationProgress;
     @FXML private ProgressBar orientationProgressBar;
+    @FXML private VBox        currentClassBanner;
+    @FXML private Label       lblCurrentClassTitle;
+    @FXML private Label       lblCurrentClassMeta;
+    @FXML private TextField   tfSearch;
+
+    private Popup searchPopup;
+    private VBox  searchResultsBox;
+
+    private static final int MAX_PER_CATEGORY = 4;
+
+    private record SR(String category, String title, String subtitle, Runnable action) {}
 
     static final java.nio.file.Path EVENTS_FILE =
             java.nio.file.Path.of(System.getProperty("user.home"), ".lablife", "events.json");
@@ -63,6 +82,8 @@ public class TodayDashboardController implements Initializable {
     private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
     private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
     private static final DateTimeFormatter EVENT_DATE_FMT = DateTimeFormatter.ofPattern("MMM d");
+    private static final DateTimeFormatter TIME_FMT     = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DISPLAY_FMT  = DateTimeFormatter.ofPattern("h:mm a");
     private static final String EMPTY_LABEL_STYLE = "-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;";
 
     static class SchoolEvent {
@@ -90,7 +111,210 @@ public class TodayDashboardController implements Initializable {
         populateSection(tomorrowCards, all, tomorrow);
 
         initOrientationCard();
+        showCurrentClassBanner();
+        initSearch();
         NotificationService.scheduleOnShown(rootPane);
+    }
+
+    // ── Global search ─────────────────────────────────────────────────────────
+
+    private void initSearch() {
+        searchResultsBox = new VBox(0);
+        searchResultsBox.setStyle(
+            "-fx-background-color: white;" +
+            "-fx-border-color: #dddddd; -fx-border-radius: 6; -fx-background-radius: 6;" +
+            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 10, 0, 0, 3);"
+        );
+        searchResultsBox.setMinWidth(440);
+
+        searchPopup = new Popup();
+        searchPopup.setAutoHide(true);
+        searchPopup.getContent().add(searchResultsBox);
+
+        tfSearch.textProperty().addListener((obs, oldVal, newVal) -> updateSearch(newVal));
+    }
+
+    private void updateSearch(String query) {
+        if (query == null || query.trim().length() < 2) {
+            searchPopup.hide();
+            return;
+        }
+        List<SR> results = doSearch(query.trim());
+        searchResultsBox.getChildren().clear();
+
+        if (results.isEmpty()) {
+            Label none = new Label("No results for \"" + query.trim() + "\"");
+            none.setStyle("-fx-padding: 14 18; -fx-text-fill: #999999; -fx-font-size: 13;");
+            searchResultsBox.getChildren().add(none);
+        } else {
+            String lastCat = null;
+            for (SR r : results) {
+                if (!r.category().equals(lastCat)) {
+                    lastCat = r.category();
+                    Label hdr = new Label(r.category().toUpperCase());
+                    hdr.setMaxWidth(Double.MAX_VALUE);
+                    hdr.setStyle(
+                        "-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #888888;" +
+                        "-fx-padding: 9 16 5 16; -fx-background-color: #f8f8f8;" +
+                        "-fx-border-color: #eeeeee; -fx-border-width: 0 0 1 0;"
+                    );
+                    searchResultsBox.getChildren().add(hdr);
+                }
+                searchResultsBox.getChildren().add(buildResultRow(r));
+            }
+        }
+
+        if (tfSearch.getScene() != null) {
+            Bounds b = tfSearch.localToScreen(tfSearch.getBoundsInLocal());
+            if (b != null && !searchPopup.isShowing()) {
+                searchPopup.show(tfSearch, b.getMinX(), b.getMaxY() + 4);
+            }
+        }
+    }
+
+    private HBox buildResultRow(SR r) {
+        HBox row = new HBox(12);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setPadding(new Insets(10, 18, 10, 18));
+        String base = "-fx-cursor: hand; -fx-border-color: #f0f0f0; -fx-border-width: 0 0 1 0;";
+        row.setStyle(base + " -fx-background-color: white;");
+
+        String icon = switch (r.category()) {
+            case "Rooms"       -> "📍";
+            case "Assignments" -> "📋";
+            case "My Schedule" -> "📅";
+            default            -> "•";
+        };
+        Label iconLbl = new Label(icon);
+        iconLbl.setStyle("-fx-font-size: 15;");
+
+        VBox text = new VBox(1);
+        Label title = new Label(r.title());
+        title.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        text.getChildren().add(title);
+        if (r.subtitle() != null && !r.subtitle().isBlank()) {
+            Label sub = new Label(r.subtitle());
+            sub.setStyle("-fx-font-size: 11; -fx-text-fill: #888888;");
+            text.getChildren().add(sub);
+        }
+        HBox.setHgrow(text, Priority.ALWAYS);
+
+        Label arrow = new Label("→");
+        arrow.setStyle("-fx-font-size: 12; -fx-text-fill: #cccccc;");
+
+        row.getChildren().addAll(iconLbl, text, arrow);
+        row.setOnMouseEntered(e -> row.setStyle(base + " -fx-background-color: #f5f5f5;"));
+        row.setOnMouseExited(e  -> row.setStyle(base + " -fx-background-color: white;"));
+        row.setOnMouseClicked(e -> {
+            searchPopup.hide();
+            tfSearch.clear();
+            r.action().run();
+        });
+        return row;
+    }
+
+    private List<SR> doSearch(String query) {
+        String lower = query.toLowerCase();
+        List<SR> results = new ArrayList<>();
+
+        // Rooms (SQLite)
+        try {
+            new RoomRepository().filter(query, null, null, null)
+                .stream().limit(MAX_PER_CATEGORY).forEach(r -> {
+                    String title = (r.roomNumber != null ? r.roomNumber + " – " : "") + r.name;
+                    StringBuilder sub = new StringBuilder();
+                    if (r.building != null) sub.append(r.building);
+                    if (r.floor    != null) sub.append(" · Floor ").append(r.floor);
+                    if (r.subject  != null && !r.subject.isBlank()) sub.append(" · ").append(r.subject);
+                    results.add(new SR("Rooms", title, sub.toString(), this::onOpenMap));
+                });
+        } catch (Exception ignored) {}
+
+        // Assignments (JSON)
+        loadHomework().stream()
+            .filter(r -> matches(lower, r.task, r.subject, r.type))
+            .limit(MAX_PER_CATEGORY)
+            .forEach(r -> {
+                String sub = (r.type    != null && !r.type.isBlank()    ? r.type    : "Assignment")
+                    + (r.subject != null && !r.subject.isBlank() ? " · " + r.subject : "")
+                    + (r.dueDateDisplay != null && !r.dueDateDisplay.isBlank()
+                        && !r.dueDateDisplay.equals("—") ? " · Due " + r.dueDateDisplay : "");
+                results.add(new SR("Assignments", r.task != null ? r.task : "Untitled", sub, this::onOpenPlanner));
+            });
+
+        // Schedule blocks (JSON)
+        if (Files.exists(RecurringScheduleController.SAVE_FILE)) {
+            try {
+                String json = Files.readString(RecurringScheduleController.SAVE_FILE);
+                Type type = new TypeToken<List<RecurringScheduleBlock>>(){}.getType();
+                List<RecurringScheduleBlock> blocks = new Gson().fromJson(json, type);
+                if (blocks != null) {
+                    blocks.stream()
+                        .filter(b -> matches(lower, b.title, b.subject, b.room))
+                        .limit(MAX_PER_CATEGORY)
+                        .forEach(b -> {
+                            String sub = (b.room    != null && !b.room.isBlank()    ? "Room " + b.room + " · " : "")
+                                       + (b.subject != null && !b.subject.isBlank() ? b.subject : "");
+                            results.add(new SR("My Schedule",
+                                b.title != null ? b.title : "Untitled", sub, this::onOpenSchedule));
+                        });
+                }
+            } catch (Exception ignored) {}
+        }
+
+        return results;
+    }
+
+    private boolean matches(String lower, String... fields) {
+        for (String f : fields) {
+            if (f != null && f.toLowerCase().contains(lower)) return true;
+        }
+        return false;
+    }
+
+    private void showCurrentClassBanner() {
+        if (!Files.exists(RecurringScheduleController.SAVE_FILE)) return;
+        try {
+            String json = Files.readString(RecurringScheduleController.SAVE_FILE);
+            Type type = new com.google.gson.reflect.TypeToken<List<RecurringScheduleBlock>>(){}.getType();
+            List<RecurringScheduleBlock> blocks = new com.google.gson.Gson().fromJson(json, type);
+            if (blocks == null) return;
+
+            DayOfWeek today = LocalDate.now().getDayOfWeek();
+            LocalTime now   = LocalTime.now();
+
+            RecurringScheduleBlock active = blocks.stream()
+                .filter(b -> b.days != null && b.days.contains(today.name()))
+                .filter(b -> {
+                    try {
+                        LocalTime start = LocalTime.parse(b.startTime, TIME_FMT);
+                        LocalTime end   = LocalTime.parse(b.endTime,   TIME_FMT);
+                        return !now.isBefore(start) && now.isBefore(end);
+                    } catch (Exception e) { return false; }
+                })
+                .findFirst().orElse(null);
+
+            if (active == null) return;
+
+            String timeRange = LocalTime.parse(active.startTime, TIME_FMT).format(DISPLAY_FMT)
+                + " – " + LocalTime.parse(active.endTime, TIME_FMT).format(DISPLAY_FMT);
+            String meta = timeRange
+                + (active.room != null && !active.room.isBlank() ? "  ·  Room " + active.room : "")
+                + (active.subject != null && !active.subject.isBlank() ? "  ·  " + active.subject : "");
+
+            lblCurrentClassTitle.setText(active.title != null ? active.title : "Class");
+            lblCurrentClassMeta.setText(meta);
+
+            if (active.color != null && !active.color.isBlank()) {
+                currentClassBanner.setStyle(
+                    "-fx-background-color: " + active.color + ";" +
+                    "-fx-padding: 16 20; -fx-background-radius: 8;"
+                );
+            }
+
+            currentClassBanner.setVisible(true);
+            currentClassBanner.setManaged(true);
+        } catch (Exception e) { /* banner stays hidden */ }
     }
 
     private void loadPhoenixHeroImage() {
