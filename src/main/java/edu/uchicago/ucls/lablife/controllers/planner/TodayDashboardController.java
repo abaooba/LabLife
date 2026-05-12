@@ -192,12 +192,13 @@ public class TodayDashboardController implements Initializable {
         ContextMenu menu = new ContextMenu();
         menu.setStyle("-fx-font-size: 13;");
 
-        MenuItem itemMap         = new MenuItem("Map");
-        MenuItem itemSchedule    = new MenuItem("My Schedule");
-        MenuItem itemDirectory   = new MenuItem("Faculty Directory");
-        MenuItem itemClubs       = new MenuItem("Clubs");
-        MenuItem itemNeighbor    = new MenuItem("Hyde Park");
-        MenuItem itemOrientation = new MenuItem("New Student Hub");
+        MenuItem itemMap                = new MenuItem("Map");
+        MenuItem itemSchedule           = new MenuItem("My Schedule");
+        MenuItem itemDirectory          = new MenuItem("Faculty Directory");
+        MenuItem itemClubs              = new MenuItem("Clubs");
+        MenuItem itemNeighbor           = new MenuItem("Hyde Park");
+        MenuItem itemOrientation        = new MenuItem("New Student Hub");
+        MenuItem itemFourYearPlanner    = new MenuItem("Four Year Course Planner");
 
         itemMap.setOnAction(e -> onOpenMap());
         itemSchedule.setOnAction(e -> onOpenSchedule());
@@ -205,8 +206,9 @@ public class TodayDashboardController implements Initializable {
         itemClubs.setOnAction(e -> onOpenClubs());
         itemNeighbor.setOnAction(e -> onOpenNeighborhood());
         itemOrientation.setOnAction(e -> onOpenOrientationHub());
+        itemFourYearPlanner.setOnAction(e -> onOpenFourYearPlanner());
 
-        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs, itemNeighbor, itemOrientation);
+        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs, itemNeighbor, itemOrientation, itemFourYearPlanner);
         menu.show(btnMore, Side.TOP, 0, 0);
     }
 
@@ -285,6 +287,19 @@ public class TodayDashboardController implements Initializable {
             stage.setScene(new Scene(root, 1000, 700));
             stage.setTitle("LabLife — New Student Hub");
         } catch (IOException e) { e.printStackTrace(); }
+    }
+
+    @FXML
+    private void onOpenFourYearPlanner() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/four-year-planner.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new Scene(root, 1200, 800));
+            stage.setTitle("LabLife — Four Year Course Planner");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private void initOrientationCard() {
