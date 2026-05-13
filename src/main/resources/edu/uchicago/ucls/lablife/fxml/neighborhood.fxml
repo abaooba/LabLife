@@ -40,6 +40,16 @@
                           -fx-padding: 20 16 10 16; -fx-letter-spacing: 1;"/>
 
             <VBox fx:id="categoryBox" spacing="4" style="-fx-padding: 0 10 16 10;"/>
+
+            <Label text="TRANSIT"
+                   style="-fx-text-fill: #888888; -fx-font-size: 10; -fx-font-weight: bold;
+                          -fx-padding: 8 16 10 16; -fx-letter-spacing: 1;"/>
+            <Button text="UGo" maxWidth="Infinity" onAction="#onOpenTransit"
+                    style="-fx-background-color: #800000; -fx-text-fill: white;
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-alignment: CENTER_LEFT; -fx-padding: 9 16;
+                           -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: transparent; -fx-translate-x: 10;"/>
         </VBox>
     </left>
 

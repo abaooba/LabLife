@@ -1,8 +1,10 @@
 package edu.uchicago.ucls.lablife.controllers;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
@@ -12,6 +14,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.awt.Desktop;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -28,6 +31,7 @@ public class NeighborhoodController implements Initializable {
     @FXML private VBox  categoryBox;
 
     private Runnable onBack;
+    private Node mainContent;
     private int textSize = 12;
     private String accentColor = "#800000";
     public void setOnBack(Runnable cb) { this.onBack = cb; }
@@ -143,6 +147,7 @@ public class NeighborhoodController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        mainContent = rootPane.getCenter();
         textSize = SharedUiSettings.getFontSize(textSize);
         accentColor = SharedUiSettings.getAccentColor(accentColor);
         applyTheme();
@@ -282,6 +287,19 @@ public class NeighborhoodController implements Initializable {
     }
 
     @FXML private void onBack() { if (onBack != null) onBack.run(); }
+
+    @FXML
+    private void onOpenTransit() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/edu/uchicago/ucls/lablife/fxml/transit-view.fxml"));
+            Node view = loader.load();
+            TransitController controller = loader.getController();
+            controller.setOnBack(() -> rootPane.setCenter(mainContent));
+            rootPane.setCenter(view);
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
+    }
 
     @FXML
     private void onSettings() {
