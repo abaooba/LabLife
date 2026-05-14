@@ -40,6 +40,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
@@ -53,9 +54,12 @@ public class TodayDashboardController implements Initializable {
     @FXML private VBox       tomorrowCards;
     @FXML private ImageView  imgPhoenix;
     @FXML private VBox       currentClassBanner;
+    @FXML private Label      lblBannerHeader;
     @FXML private Label      lblCurrentClassTitle;
     @FXML private Label      lblCurrentClassMeta;
     @FXML private Label      lblTimeLeft;
+    @FXML private Label      lblTimeLeftSub;
+    @FXML private VBox       timeLeftBox;
     @FXML private Label      lblClock;
     @FXML private TextField  tfSearch;
 
@@ -106,13 +110,15 @@ public class TodayDashboardController implements Initializable {
     }
 
     private void tick() {
-        LocalTime now = LocalTime.now();
+        LocalTime now   = LocalTime.now();
+        DayOfWeek today = LocalDate.now().getDayOfWeek();
         if (lblClock != null) lblClock.setText(now.format(DISPLAY_FMT));
 
-        DayOfWeek today = LocalDate.now().getDayOfWeek();
+        String todayName = today.name();
 
+        // ── State 1: currently in a class ────────────────────────────────────
         RecurringScheduleBlock active = cachedBlocks.stream()
-            .filter(b -> b.days != null && b.days.contains(today.name()))
+            .filter(b -> b.days != null && b.days.contains(todayName))
             .filter(b -> {
                 try {
                     LocalTime s = LocalTime.parse(b.startTime, TIME_FMT);
@@ -122,44 +128,83 @@ public class TodayDashboardController implements Initializable {
             })
             .findFirst().orElse(null);
 
-        if (active == null) {
-            currentClassBanner.setVisible(false);
-            currentClassBanner.setManaged(false);
-            return;
-        }
+        if (active != null) {
+            String color = (active.color != null && !active.color.isBlank()) ? active.color : "#800000";
+            currentClassBanner.setStyle("-fx-background-color: " + color + "; -fx-padding: 16 22; -fx-background-radius: 8;");
+            lblBannerHeader.setText("You're in class right now");
 
-        // Update title and meta
-        String timeRange = LocalTime.parse(active.startTime, TIME_FMT).format(DISPLAY_FMT)
-            + " – " + LocalTime.parse(active.endTime, TIME_FMT).format(DISPLAY_FMT);
-        String meta = timeRange
-            + (active.room    != null && !active.room.isBlank()    ? "  ·  Room " + active.room    : "")
-            + (active.subject != null && !active.subject.isBlank() ? "  ·  "      + active.subject : "");
-        lblCurrentClassTitle.setText(active.title != null ? active.title : "Class");
-        lblCurrentClassMeta.setText(meta);
+            String range = LocalTime.parse(active.startTime, TIME_FMT).format(DISPLAY_FMT)
+                + " – " + LocalTime.parse(active.endTime, TIME_FMT).format(DISPLAY_FMT);
+            lblCurrentClassTitle.setText(active.title != null ? active.title : "Class");
+            lblCurrentClassMeta.setText(range
+                + (active.room    != null && !active.room.isBlank()    ? "  ·  " + active.room    : "")
+                + (active.subject != null && !active.subject.isBlank() ? "  ·  " + active.subject : ""));
 
-        // Minutes remaining
-        try {
             LocalTime end = LocalTime.parse(active.endTime, TIME_FMT);
             long minsLeft = (long) end.getHour() * 60 + end.getMinute()
                           - (long) now.getHour() * 60 - now.getMinute();
-            if (minsLeft <= 0) {
-                lblTimeLeft.setText("< 1 min");
-            } else if (minsLeft >= 60) {
-                long h = minsLeft / 60, m = minsLeft % 60;
-                lblTimeLeft.setText(h + "h " + (m > 0 ? m + "m" : ""));
-            } else {
-                lblTimeLeft.setText(minsLeft + " min");
-            }
-        } catch (Exception ex) { lblTimeLeft.setText(""); }
+            lblTimeLeft.setText(minsLeft <= 0 ? "< 1" : minsLeft >= 60
+                ? (minsLeft / 60) + "h " + (minsLeft % 60 > 0 ? minsLeft % 60 + "m" : "")
+                : minsLeft + " min");
+            lblTimeLeftSub.setText(minsLeft <= 1 ? "left" : "remaining");
+            timeLeftBox.setVisible(true);
+            timeLeftBox.setManaged(true);
+            return;
+        }
 
-        // Banner color
-        String color = (active.color != null && !active.color.isBlank()) ? active.color : "#800000";
-        currentClassBanner.setStyle(
-            "-fx-background-color: " + color + ";" +
-            "-fx-padding: 16 22; -fx-background-radius: 8;"
-        );
-        currentClassBanner.setVisible(true);
-        currentClassBanner.setManaged(true);
+        // ── State 2: next class coming up today ───────────────────────────────
+        RecurringScheduleBlock next = cachedBlocks.stream()
+            .filter(b -> b.days != null && b.days.contains(todayName))
+            .filter(b -> {
+                try { return now.isBefore(LocalTime.parse(b.startTime, TIME_FMT)); }
+                catch (Exception ex) { return false; }
+            })
+            .min(Comparator.comparing(b -> {
+                try { return LocalTime.parse(b.startTime, TIME_FMT); }
+                catch (Exception ex) { return LocalTime.MAX; }
+            }))
+            .orElse(null);
+
+        if (next != null) {
+            currentClassBanner.setStyle("-fx-background-color: #1e3a5f; -fx-padding: 16 22; -fx-background-radius: 8;");
+            lblBannerHeader.setText("Up next today");
+            LocalTime nextStart = LocalTime.parse(next.startTime, TIME_FMT);
+            long minsUntil = (long) nextStart.getHour() * 60 + nextStart.getMinute()
+                           - (long) now.getHour() * 60 - now.getMinute();
+            lblCurrentClassTitle.setText(next.title != null ? next.title : "Class");
+            lblCurrentClassMeta.setText(nextStart.format(DISPLAY_FMT)
+                + (next.room != null && !next.room.isBlank() ? "  ·  " + next.room : "")
+                + (next.subject != null && !next.subject.isBlank() ? "  ·  " + next.subject : ""));
+            lblTimeLeft.setText(minsUntil >= 60
+                ? (minsUntil / 60) + "h " + (minsUntil % 60 > 0 ? minsUntil % 60 + "m" : "")
+                : minsUntil + " min");
+            lblTimeLeftSub.setText("away");
+            timeLeftBox.setVisible(true);
+            timeLeftBox.setManaged(true);
+            return;
+        }
+
+        // ── State 3: school day is over ───────────────────────────────────────
+        currentClassBanner.setStyle("-fx-background-color: #555555; -fx-padding: 16 22; -fx-background-radius: 8;");
+        lblBannerHeader.setText("School day complete");
+        lblCurrentClassTitle.setText("No more classes today");
+
+        // find last class to display end time
+        cachedBlocks.stream()
+            .filter(b -> b.days != null && b.days.contains(todayName))
+            .max(Comparator.comparing(b -> {
+                try { return LocalTime.parse(b.endTime, TIME_FMT); }
+                catch (Exception ex) { return LocalTime.MIN; }
+            }))
+            .ifPresentOrElse(
+                last -> lblCurrentClassMeta.setText("Last class ended at "
+                    + LocalTime.parse(last.endTime, TIME_FMT).format(DISPLAY_FMT)),
+                () -> lblCurrentClassMeta.setText("No classes scheduled today")
+            );
+        lblTimeLeft.setText("");
+        lblTimeLeftSub.setText("");
+        timeLeftBox.setVisible(false);
+        timeLeftBox.setManaged(false);
     }
 
     private List<RecurringScheduleBlock> loadScheduleBlocks() {
