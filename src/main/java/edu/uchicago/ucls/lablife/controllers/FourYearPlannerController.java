@@ -3,6 +3,7 @@ package edu.uchicago.ucls.lablife.controllers;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.model.Course;
 import edu.uchicago.ucls.lablife.model.CourseDataLoader;
+import edu.uchicago.ucls.lablife.model.PlanPersistence;
 import edu.uchicago.ucls.lablife.model.StudentPlan;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -41,7 +42,7 @@ public class FourYearPlannerController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         try {
             courseDatabase = CourseDataLoader.loadCourses();
-            studentPlan = new StudentPlan(courseDatabase);
+            studentPlan = PlanPersistence.loadPlan(courseDatabase);
             lblTitle.setText("Four Year Course Planner");
 
             gradeContainers.put(StudentPlan.Grade.NINTH, container9th);
@@ -228,13 +229,23 @@ public class FourYearPlannerController implements Initializable {
 
     private void addCourseAndRefresh(StudentPlan.Grade grade, String courseCode) {
         if (studentPlan.addCourseToGrade(grade, courseCode)) {
+            savePlan();
             populateGradeTab(grade);
         }
     }
 
     private void removeCourseAndRefresh(StudentPlan.Grade grade, String courseCode) {
         if (studentPlan.removeCourseFromGrade(grade, courseCode)) {
+            savePlan();
             populateGradeTab(grade);
+        }
+    }
+
+    private void savePlan() {
+        try {
+            PlanPersistence.savePlan(studentPlan);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
@@ -252,5 +263,37 @@ public class FourYearPlannerController implements Initializable {
 
     public StudentPlan getStudentPlan() {
         return studentPlan;
+    }
+
+    public void clearPlan() {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Clear Plan");
+        confirm.setHeaderText("Clear all courses?");
+        confirm.setContentText("This will remove all courses from your 4-year plan. This cannot be undone.");
+
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            for (StudentPlan.Grade grade : StudentPlan.Grade.values()) {
+                studentPlan.getYearPlan(grade).clear();
+            }
+            savePlan();
+            populateAllGrades();
+        }
+    }
+
+    public void exportPlan() {
+        String export = PlanPersistence.exportPlanAsText(studentPlan, courseDatabase);
+
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Export Plan");
+        dialog.setHeaderText("Your Course Plan");
+
+        TextArea textArea = new TextArea(export);
+        textArea.setWrapText(true);
+        textArea.setStyle("-fx-font-family: 'Courier New'; -fx-font-size: 11;");
+        textArea.setPrefHeight(400);
+
+        dialog.getDialogPane().setContent(textArea);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK);
+        dialog.showAndWait();
     }
 }
