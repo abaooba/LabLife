@@ -76,15 +76,20 @@ public class FourYearPlanController implements Initializable {
     private static final Map<String, Double> REQUIREMENTS = buildRequirements();
 
     private static Map<String, Double> buildRequirements() {
+        // Lab Schools graduation requirements (credits per department).
+        // "Language" requires 2 consecutive years of the same language.
         Map<String, Double> m = new LinkedHashMap<>();
-        m.put("English",         4.0);
-        m.put("Math",            3.0);
-        m.put("Science",         3.0);
-        m.put("History",         3.0);
-        m.put("Modern Language", 3.0);
-        m.put("Arts",            1.0);
-        m.put("PE / Health",     1.5);
-        m.put("Elective",        0.0);
+        m.put("English",          4.0);
+        m.put("History",          3.0);
+        m.put("Math",             3.0);
+        m.put("Science",          3.0);
+        m.put("Language",         2.0);
+        m.put("Computer Science", 0.5);
+        m.put("Art",              1.0);
+        m.put("Music",            1.0);
+        m.put("Phys Ed",          3.0);
+        m.put("Journalism",       0.0);
+        m.put("Elective",         1.0);
         return m;
     }
 
@@ -116,7 +121,35 @@ public class FourYearPlanController implements Initializable {
         renderYear(col3, 3, lblYear3Credits);
         renderYear(col4, 4, lblYear4Credits);
         renderRequirements();
-        lblTotalCredits.setText(String.format("%.1f total credits planned", totalCredits()));
+        lblTotalCredits.setText(String.format(
+            "%.1f credits planned  ·  %s",
+            totalCredits(), graduationProgressSummary()));
+    }
+
+    /**
+     * Builds a short human-readable summary of progress toward Lab's
+     * graduation requirements, e.g. "graduation: 67% (12.0/18.0 req. credits)".
+     * Subjects with a 0.0 requirement (electives) are excluded from the total.
+     */
+    private String graduationProgressSummary() {
+        double required = totalRequiredCredits();
+        if (required <= 0) return "no requirements configured";
+
+        double earned = 0;
+        for (Map.Entry<String, Double> req : REQUIREMENTS.entrySet()) {
+            if (req.getValue() <= 0) continue;
+            // a subject can't over-count toward its own requirement
+            earned += Math.min(creditsForSubject(req.getKey()), req.getValue());
+        }
+        int percent = (int) Math.round(100.0 * earned / required);
+        return String.format("graduation: %d%% (%.1f/%.1f req. credits)",
+                             percent, earned, required);
+    }
+
+    private double totalRequiredCredits() {
+        return REQUIREMENTS.values().stream()
+            .mapToDouble(Double::doubleValue)
+            .sum();
     }
 
     private void renderYear(VBox col, int year, Label creditsLabel) {
@@ -363,15 +396,18 @@ public class FourYearPlanController implements Initializable {
     private static String subjectColor(String subject) {
         if (subject == null) return DEFAULT_COLOR;
         return switch (subject) {
-            case "English"         -> "#800000";
-            case "Math"            -> "#3a6ea5";
-            case "Science"         -> "#2e8b57";
-            case "History"         -> "#b06030";
-            case "Modern Language" -> "#7b3f9c";
-            case "Arts"            -> "#c97ab2";
-            case "PE / Health"     -> "#d68a30";
-            case "Elective"        -> "#666666";
-            default                -> DEFAULT_COLOR;
+            case "English"          -> "#800000";
+            case "History"          -> "#b06030";
+            case "Math"             -> "#3a6ea5";
+            case "Science"          -> "#2e8b57";
+            case "Language"         -> "#7b3f9c";
+            case "Computer Science" -> "#2f8f8f";
+            case "Art"              -> "#c97ab2";
+            case "Music"            -> "#d65a9a";
+            case "Phys Ed"          -> "#d68a30";
+            case "Journalism"       -> "#5a7a8a";
+            case "Elective"         -> "#666666";
+            default                 -> DEFAULT_COLOR;
         };
     }
 

@@ -142,9 +142,12 @@
 
     <!-- ── Right – form + graduation requirements ─────────────────────────── -->
     <right>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                    style="-fx-background: transparent; -fx-background-color: transparent;
+                           -fx-border-color: #e0e0e0; -fx-border-width: 0 0 0 1;">
+        <content>
         <VBox spacing="10"
-              style="-fx-background-color: white; -fx-padding: 16 16;
-                     -fx-border-color: #e0e0e0; -fx-border-width: 0 0 0 1;"
+              style="-fx-background-color: white; -fx-padding: 16 16;"
               prefWidth="320">
 
             <Label fx:id="lblFormHeading" text="Add a course"
@@ -205,16 +208,12 @@
                    wrapText="true"
                    style="-fx-font-size: 10; -fx-text-fill: #888888;"/>
 
-            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS"
-                        style="-fx-background: transparent; -fx-background-color: transparent;
-                               -fx-border-color: transparent;">
-                <content>
-                    <VBox fx:id="requirementsBox" spacing="2"
-                          style="-fx-padding: 4 4 4 0;"/>
-                </content>
-            </ScrollPane>
+            <VBox fx:id="requirementsBox" spacing="2"
+                  style="-fx-padding: 4 4 4 0;"/>
 
         </VBox>
+        </content>
+        </ScrollPane>
     </right>
 
 </BorderPane>
