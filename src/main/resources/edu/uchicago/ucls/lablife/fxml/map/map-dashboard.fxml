@@ -13,7 +13,7 @@
     <!-- Header -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10"
-              style="-fx-background-color: #800000; -fx-padding: 14 22;">
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
             <Label text="LabLife"
                    style="-fx-text-fill: white; -fx-font-size: 21; -fx-font-weight: bold;"/>
             <Label text="/ School Map"
@@ -149,17 +149,17 @@
     <!-- Bottom bar -->
     <bottom>
         <HBox alignment="CENTER_RIGHT" spacing="10"
-              style="-fx-background-color: white; -fx-padding: 12 20;
+              style="-fx-background-color: white; -fx-padding: 14 20;
                      -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
             <Button text="Report Map Error" onAction="#onReportError"
-                    style="-fx-background-color: white; -fx-text-fill: #c0392b;
+                    style="-fx-background-color: white; -fx-text-fill: #800000;
                            -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;
-                           -fx-border-color: #c0392b; -fx-border-radius: 4; -fx-border-width: 1;"/>
+                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000; -fx-border-radius: 4; -fx-border-width: 1;"/>
             <Button text="← Back" onAction="#onBack"
-                    style="-fx-background-color: #1e1e1e; -fx-text-fill: white;
+                    style="-fx-background-color: #800000; -fx-text-fill: white;
                            -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
         </HBox>
     </bottom>
 
