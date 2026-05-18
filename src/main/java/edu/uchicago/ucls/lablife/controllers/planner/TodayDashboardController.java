@@ -39,6 +39,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -54,6 +55,7 @@ public class TodayDashboardController implements Initializable {
     @FXML private VBox       tomorrowCards;
     @FXML private ImageView  imgPhoenix;
     @FXML private VBox       currentClassBanner;
+    @FXML private VBox       bannerAccent;
     @FXML private Label      lblBannerHeader;
     @FXML private Label      lblCurrentClassTitle;
     @FXML private Label      lblCurrentClassMeta;
@@ -62,6 +64,8 @@ public class TodayDashboardController implements Initializable {
     @FXML private VBox       timeLeftBox;
     @FXML private Label      lblClock;
     @FXML private TextField  tfSearch;
+    @FXML private VBox       upcomingTestsSection;
+    @FXML private VBox       upcomingTestsContainer;
 
     private Popup    searchPopup;
     private VBox     searchResultsBox;
@@ -92,6 +96,7 @@ public class TodayDashboardController implements Initializable {
 
         cachedBlocks = loadScheduleBlocks();
         startLiveClock();
+        loadUpcomingTests();
         initSearch();
         NotificationService.scheduleOnShown(rootPane);
     }
@@ -130,8 +135,8 @@ public class TodayDashboardController implements Initializable {
 
         if (active != null) {
             String color = (active.color != null && !active.color.isBlank()) ? active.color : "#800000";
-            currentClassBanner.setStyle("-fx-background-color: " + color + "; -fx-padding: 16 22; -fx-background-radius: 8;");
-            lblBannerHeader.setText("You're in class right now");
+            bannerAccent.setStyle("-fx-background-color: " + color + "; -fx-background-radius: 10 0 0 10;");
+            lblBannerHeader.setText("NOW");
 
             String range = LocalTime.parse(active.startTime, TIME_FMT).format(DISPLAY_FMT)
                 + " – " + LocalTime.parse(active.endTime, TIME_FMT).format(DISPLAY_FMT);
@@ -166,8 +171,8 @@ public class TodayDashboardController implements Initializable {
             .orElse(null);
 
         if (next != null) {
-            currentClassBanner.setStyle("-fx-background-color: #1e3a5f; -fx-padding: 16 22; -fx-background-radius: 8;");
-            lblBannerHeader.setText("Up next today");
+            bannerAccent.setStyle("-fx-background-color: #1e3a5f; -fx-background-radius: 10 0 0 10;");
+            lblBannerHeader.setText("UP NEXT");
             LocalTime nextStart = LocalTime.parse(next.startTime, TIME_FMT);
             long minsUntil = (long) nextStart.getHour() * 60 + nextStart.getMinute()
                            - (long) now.getHour() * 60 - now.getMinute();
@@ -185,8 +190,8 @@ public class TodayDashboardController implements Initializable {
         }
 
         // ── State 3: school day is over ───────────────────────────────────────
-        currentClassBanner.setStyle("-fx-background-color: #555555; -fx-padding: 16 22; -fx-background-radius: 8;");
-        lblBannerHeader.setText("School day complete");
+        bannerAccent.setStyle("-fx-background-color: #cccccc; -fx-background-radius: 10 0 0 10;");
+        lblBannerHeader.setText("DONE FOR TODAY");
         lblCurrentClassTitle.setText("No more classes today");
 
         // find last class to display end time
@@ -567,6 +572,111 @@ public class TodayDashboardController implements Initializable {
             alert.setTitle("LabLife");
             alert.showAndWait();
         }
+    }
+
+    // ── Upcoming tests / quizzes ──────────────────────────────────────────────
+
+    private void loadUpcomingTests() {
+        LocalDate today = LocalDate.now();
+
+        List<HomeworkRecord> upcoming = loadHomework().stream()
+            .filter(r -> !r.done)
+            .filter(r -> r.type != null &&
+                (r.type.equalsIgnoreCase("Test") || r.type.equalsIgnoreCase("Quiz")))
+            .filter(r -> r.dueDate != null && !r.dueDate.isBlank())
+            .filter(r -> {
+                try { return !LocalDate.parse(r.dueDate).isBefore(today); }
+                catch (Exception e) { return false; }
+            })
+            .sorted(Comparator.comparing(r -> {
+                try { return LocalDate.parse(r.dueDate); }
+                catch (Exception e) { return LocalDate.MAX; }
+            }))
+            .limit(3)
+            .collect(Collectors.toList());
+
+        if (upcoming.isEmpty()) {
+            upcomingTestsSection.setVisible(false);
+            upcomingTestsSection.setManaged(false);
+            return;
+        }
+
+        upcomingTestsContainer.getChildren().clear();
+        for (HomeworkRecord r : upcoming) {
+            upcomingTestsContainer.getChildren().add(buildTestCard(r, today));
+        }
+        upcomingTestsSection.setVisible(true);
+        upcomingTestsSection.setManaged(true);
+    }
+
+    private HBox buildTestCard(HomeworkRecord r, LocalDate today) {
+        LocalDate due = LocalDate.parse(r.dueDate);
+        long daysUntil = ChronoUnit.DAYS.between(today, due);
+
+        boolean isQuiz = r.type != null && r.type.equalsIgnoreCase("Quiz");
+        String accentColor = (r.color != null && !r.color.isBlank()) ? r.color
+            : (isQuiz ? "#F9A825" : "#C62828");
+
+        HBox card = new HBox(0);
+        card.setAlignment(Pos.CENTER_LEFT);
+        card.setMinHeight(64);
+        card.setStyle(
+            "-fx-background-color: white; -fx-background-radius: 8;" +
+            "-fx-border-color: #ebebeb; -fx-border-radius: 8; -fx-border-width: 1;" +
+            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 8, 0, 0, 1);"
+        );
+
+        // Left accent stripe
+        VBox accent = new VBox();
+        accent.setMinWidth(5);
+        accent.setMaxWidth(5);
+        accent.setStyle("-fx-background-color: " + accentColor + "; -fx-background-radius: 8 0 0 8;");
+
+        // Text content
+        VBox content = new VBox(4);
+        HBox.setHgrow(content, Priority.ALWAYS);
+        content.setPadding(new Insets(12, 14, 12, 14));
+
+        Label title = new Label(r.task != null ? r.task : "Untitled");
+        title.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #1a1a1a;");
+        title.setMaxWidth(Double.MAX_VALUE);
+
+        String typeStr = r.type != null ? r.type : "";
+        String meta = (r.subject != null && !r.subject.isBlank() ? r.subject + "  ·  " : "")
+            + typeStr + "  ·  "
+            + due.format(DateTimeFormatter.ofPattern("EEE, MMM d"));
+        Label subLbl = new Label(meta);
+        subLbl.setStyle("-fx-font-size: 11; -fx-text-fill: #999999;");
+
+        content.getChildren().addAll(title, subLbl);
+
+        // Countdown
+        String countText;
+        String countColor;
+        if (daysUntil == 0) {
+            countText = "today";
+            countColor = "#C62828";
+        } else if (daysUntil == 1) {
+            countText = "tmrw";
+            countColor = "#E65100";
+        } else {
+            countText = daysUntil + "d";
+            countColor = daysUntil <= 3 ? "#E65100" : "#999999";
+        }
+
+        VBox countdown = new VBox();
+        countdown.setAlignment(Pos.CENTER);
+        countdown.setPadding(new Insets(0, 20, 0, 0));
+        Label countLbl = new Label(countText);
+        boolean isShortText = countText.length() <= 3;
+        countLbl.setStyle(
+            "-fx-font-size: " + (isShortText ? "20" : "13") + ";" +
+            "-fx-font-weight: bold; -fx-text-fill: " + countColor + ";"
+        );
+        countdown.getChildren().add(countLbl);
+
+        card.getChildren().addAll(accent, content, countdown);
+        return card;
     }
 
     private List<HomeworkRecord> loadHomework() {
