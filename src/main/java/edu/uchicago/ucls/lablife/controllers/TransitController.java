@@ -3,6 +3,7 @@ package edu.uchicago.ucls.lablife.controllers;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -66,5 +67,28 @@ public class TransitController implements Initializable {
     @FXML
     private void onBack() {
         if (onBack != null) onBack.run();
+    }
+
+    @FXML
+    private void onGetTransitInfo() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("LabLife - Transit Info");
+        alert.setHeaderText("Nearby public transit for UChicago / Lab");
+        alert.setContentText("""
+                Metra Electric:
+                - 59th St
+                - 55th-57th St
+                - 51st/53rd St
+                - 63rd St
+
+                CTA Green Line:
+                - Cottage Grove
+
+                CTA Bus Routes:
+                - 55
+                - 6
+                - 2
+                """);
+        alert.showAndWait();
     }
 }

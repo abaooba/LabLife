@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="edu.uchicago.ucls.lablife.controllers.TransitController"
@@ -34,6 +35,58 @@
                            style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
                     <Label text="Options near 1362 E. 59th St., Hyde Park."
                            style="-fx-font-size: 13; -fx-text-fill: #333333;"/>
+                    <Button text="Get Transit Info" onAction="#onGetTransitInfo"
+                            style="-fx-background-color: #800000; -fx-text-fill: white;
+                                   -fx-font-size: 13; -fx-font-weight: bold;
+                                   -fx-padding: 8 18; -fx-background-radius: 4;
+                                   -fx-cursor: hand;"/>
+                </VBox>
+
+                <VBox spacing="10"
+                      style="-fx-background-color: white; -fx-padding: 18 20;
+                             -fx-background-radius: 8; -fx-border-radius: 8;
+                             -fx-border-color: #e1e1e1; -fx-border-width: 1;">
+                    <Label text="Transit Map"
+                           style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                    <Pane prefHeight="270" minHeight="270"
+                          style="-fx-background-color: #fbfbfb; -fx-border-color: #e1e1e1;
+                                 -fx-border-radius: 8; -fx-background-radius: 8;">
+                        <Line startX="125" startY="35" endX="125" endY="235"
+                              stroke="#800000" strokeWidth="4"/>
+                        <Circle centerX="125" centerY="55" radius="7" fill="white" stroke="#800000" strokeWidth="3"/>
+                        <Circle centerX="125" centerY="105" radius="7" fill="white" stroke="#800000" strokeWidth="3"/>
+                        <Circle centerX="125" centerY="155" radius="7" fill="white" stroke="#800000" strokeWidth="3"/>
+                        <Circle centerX="125" centerY="205" radius="7" fill="white" stroke="#800000" strokeWidth="3"/>
+
+                        <Line startX="325" startY="35" endX="325" endY="235"
+                              stroke="#2e7d32" strokeWidth="4"/>
+                        <Circle centerX="325" centerY="120" radius="7" fill="white" stroke="#2e7d32" strokeWidth="3"/>
+
+                        <Line startX="70" startY="168" endX="405" endY="168"
+                              stroke="#555555" strokeWidth="2"/>
+                        <Circle centerX="215" centerY="168" radius="9" fill="#800000"/>
+
+                        <Label text="Metra Electric" layoutX="40" layoutY="12"
+                               style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="51st/53rd St" layoutX="140" layoutY="45"
+                               style="-fx-font-size: 11; -fx-text-fill: #333333;"/>
+                        <Label text="55th-57th St" layoutX="140" layoutY="95"
+                               style="-fx-font-size: 11; -fx-text-fill: #333333;"/>
+                        <Label text="59th St" layoutX="140" layoutY="145"
+                               style="-fx-font-size: 11; -fx-text-fill: #333333;"/>
+                        <Label text="63rd St" layoutX="140" layoutY="195"
+                               style="-fx-font-size: 11; -fx-text-fill: #333333;"/>
+
+                        <Label text="CTA Green Line" layoutX="282" layoutY="12"
+                               style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #2e7d32;"/>
+                        <Label text="Cottage Grove" layoutX="340" layoutY="110"
+                               style="-fx-font-size: 11; -fx-text-fill: #333333;"/>
+
+                        <Label text="Lab Schools" layoutX="228" layoutY="154"
+                               style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="CTA buses 55, 6, 2 nearby" layoutX="70" layoutY="232"
+                               style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+                    </Pane>
                 </VBox>
 
                 <VBox fx:id="transitCards" spacing="10"/>
