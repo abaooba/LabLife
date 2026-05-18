@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.FourYearPlanController"
+            style="-fx-background-color: #f4f4f4;"
+            prefWidth="1100" prefHeight="700">
+
+    <!-- ── Top header bar ─────────────────────────────────────────────────── -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Calendar" onAction="#onBack"
+                    style="-fx-background-color: transparent; -fx-text-fill: white;
+                           -fx-font-weight: bold; -fx-font-size: 13;
+                           -fx-cursor: hand; -fx-padding: 0;"/>
+            <VBox spacing="1">
+                <Label text="LabLife"
+                       style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                <Label text="Four Year Plan — map out high school and decide what's next"
+                       style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblTotalCredits" text="0.0 total credits planned"
+                   style="-fx-text-fill: white; -fx-font-size: 13; -fx-font-weight: bold;
+                          -fx-background-color: rgba(0,0,0,0.18); -fx-padding: 6 12;
+                          -fx-background-radius: 4;"/>
+        </HBox>
+    </top>
+
+    <!-- ── Center – four year columns ─────────────────────────────────────── -->
+    <center>
+        <ScrollPane fitToWidth="true" fitToHeight="true"
+                    style="-fx-background: transparent; -fx-background-color: transparent;
+                           -fx-border-color: transparent;">
+            <content>
+                <HBox spacing="14" style="-fx-padding: 16 16 16 16;">
+
+                    <!-- Year 1 – Freshman -->
+                    <VBox spacing="6" HBox.hgrow="ALWAYS"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1; -fx-border-radius: 8;
+                                 -fx-padding: 14 12;">
+                        <Label text="FRESHMAN"
+                               style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Year 1"
+                               style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                        <Label fx:id="lblYear1Credits" text="0.0 credits"
+                               style="-fx-font-size: 11; -fx-text-fill: #666666;
+                                      -fx-padding: 0 0 6 0;"/>
+                        <Separator/>
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                                    VBox.vgrow="ALWAYS"
+                                    style="-fx-background: transparent; -fx-background-color: transparent;
+                                           -fx-border-color: transparent;">
+                            <content>
+                                <VBox fx:id="col1" spacing="6"
+                                      style="-fx-padding: 6 4 6 0;"/>
+                            </content>
+                        </ScrollPane>
+                    </VBox>
+
+                    <!-- Year 2 – Sophomore -->
+                    <VBox spacing="6" HBox.hgrow="ALWAYS"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1; -fx-border-radius: 8;
+                                 -fx-padding: 14 12;">
+                        <Label text="SOPHOMORE"
+                               style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Year 2"
+                               style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                        <Label fx:id="lblYear2Credits" text="0.0 credits"
+                               style="-fx-font-size: 11; -fx-text-fill: #666666;
+                                      -fx-padding: 0 0 6 0;"/>
+                        <Separator/>
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                                    VBox.vgrow="ALWAYS"
+                                    style="-fx-background: transparent; -fx-background-color: transparent;
+                                           -fx-border-color: transparent;">
+                            <content>
+                                <VBox fx:id="col2" spacing="6"
+                                      style="-fx-padding: 6 4 6 0;"/>
+                            </content>
+                        </ScrollPane>
+                    </VBox>
+
+                    <!-- Year 3 – Junior -->
+                    <VBox spacing="6" HBox.hgrow="ALWAYS"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1; -fx-border-radius: 8;
+                                 -fx-padding: 14 12;">
+                        <Label text="JUNIOR"
+                               style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Year 3"
+                               style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                        <Label fx:id="lblYear3Credits" text="0.0 credits"
+                               style="-fx-font-size: 11; -fx-text-fill: #666666;
+                                      -fx-padding: 0 0 6 0;"/>
+                        <Separator/>
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                                    VBox.vgrow="ALWAYS"
+                                    style="-fx-background: transparent; -fx-background-color: transparent;
+                                           -fx-border-color: transparent;">
+                            <content>
+                                <VBox fx:id="col3" spacing="6"
+                                      style="-fx-padding: 6 4 6 0;"/>
+                            </content>
+                        </ScrollPane>
+                    </VBox>
+
+                    <!-- Year 4 – Senior -->
+                    <VBox spacing="6" HBox.hgrow="ALWAYS"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e1e1e1; -fx-border-radius: 8;
+                                 -fx-padding: 14 12;">
+                        <Label text="SENIOR"
+                               style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Year 4"
+                               style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                        <Label fx:id="lblYear4Credits" text="0.0 credits"
+                               style="-fx-font-size: 11; -fx-text-fill: #666666;
+                                      -fx-padding: 0 0 6 0;"/>
+                        <Separator/>
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                                    VBox.vgrow="ALWAYS"
+                                    style="-fx-background: transparent; -fx-background-color: transparent;
+                                           -fx-border-color: transparent;">
+                            <content>
+                                <VBox fx:id="col4" spacing="6"
+                                      style="-fx-padding: 6 4 6 0;"/>
+                            </content>
+                        </ScrollPane>
+                    </VBox>
+
+                </HBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+    <!-- ── Right – form + graduation requirements ─────────────────────────── -->
+    <right>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                    style="-fx-background: transparent; -fx-background-color: transparent;
+                           -fx-border-color: #e0e0e0; -fx-border-width: 0 0 0 1;">
+        <content>
+        <VBox spacing="10"
+              style="-fx-background-color: white; -fx-padding: 16 16;"
+              prefWidth="320">
+
+            <Label fx:id="lblFormHeading" text="Add a course"
+                   style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+            <Label text="Plan a course, weigh alternatives, and track what you've decided."
+                   wrapText="true"
+                   style="-fx-font-size: 11; -fx-text-fill: #888888;"/>
+
+            <Label text="Year"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #555555;
+                          -fx-padding: 6 0 0 0;"/>
+            <ComboBox fx:id="cbYear" maxWidth="Infinity" promptText="Pick a year"/>
+
+            <Label text="Term"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+            <ComboBox fx:id="cbTerm" maxWidth="Infinity"/>
+
+            <Label text="Subject area"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+            <ComboBox fx:id="cbSubject" maxWidth="Infinity" promptText="Pick a subject"/>
+
+            <Label text="Course name"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+            <TextField fx:id="tfCourseName" promptText="e.g. English 2: Honors"/>
+
+            <Label text="Credits"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+            <TextField fx:id="tfCredits" promptText="e.g. 1 or 0.5"/>
+
+            <Label text="Decision"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+            <ComboBox fx:id="cbStatus" maxWidth="Infinity"/>
+
+            <Label text="Notes (why? alternatives? prereqs?)"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+            <TextArea fx:id="taNotes" prefRowCount="3" wrapText="true"/>
+
+            <HBox spacing="8" style="-fx-padding: 4 0 0 0;">
+                <Button text="Save" onAction="#onSave"
+                        style="-fx-background-color: #800000; -fx-text-fill: white;
+                               -fx-font-weight: bold; -fx-padding: 6 14;
+                               -fx-background-radius: 4; -fx-cursor: hand;"/>
+                <Button text="Delete" onAction="#onDelete"
+                        style="-fx-background-color: white; -fx-text-fill: #800000;
+                               -fx-border-color: #800000; -fx-border-width: 1;
+                               -fx-border-radius: 4; -fx-background-radius: 4;
+                               -fx-padding: 6 14; -fx-cursor: hand;"/>
+                <Button text="Clear" onAction="#onClear"
+                        style="-fx-background-color: transparent; -fx-text-fill: #555555;
+                               -fx-padding: 6 10; -fx-cursor: hand;"/>
+            </HBox>
+
+            <Separator style="-fx-padding: 10 0 4 0;"/>
+
+            <Label text="Graduation Requirements"
+                   style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+            <Label text="Progress toward the credits Lab requires for graduation."
+                   wrapText="true"
+                   style="-fx-font-size: 10; -fx-text-fill: #888888;"/>
+
+            <VBox fx:id="requirementsBox" spacing="2"
+                  style="-fx-padding: 4 4 4 0;"/>
+
+        </VBox>
+        </content>
+        </ScrollPane>
+    </right>
+
+</BorderPane>
