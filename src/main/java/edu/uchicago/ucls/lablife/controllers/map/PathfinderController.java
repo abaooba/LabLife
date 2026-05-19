@@ -12,9 +12,12 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.image.Image;
 import javafx.scene.text.TextAlignment;
 
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 public class PathfinderController implements Initializable {
@@ -40,6 +43,10 @@ public class PathfinderController implements Initializable {
     private       List<PathNode>           corridors = new ArrayList<>();
     private final Map<String,List<Object[]>> graph   = new HashMap<>();
     private final Map<String, double[]>    roomPxMap = new HashMap<>();  // precomputed positions
+
+    // Floor plan images — loaded from ~/.lablife/floorplan/floor{N}.png if present
+    private final Image[] floorImages = new Image[3];
+    private       boolean imageMode   = false;
 
     private Room           selectedFrom;
     private Room           selectedTo;
@@ -115,6 +122,7 @@ public class PathfinderController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         try { allRooms = repo.findAll(); } catch (Exception e) { allRooms = new ArrayList<>(); }
+        loadFloorPlanImages();
         computeRoomPositions();
         buildGraph();
         setupAutocomplete(fromField, fromList, true);
@@ -145,6 +153,9 @@ public class PathfinderController implements Initializable {
 
     private double[] computePx(Room r) {
         double mx = r.mapX, my = r.mapY;
+        // When a real floor plan image is loaded, coordinates map directly to canvas pixels.
+        // Room mapX/mapY values will need to be recalibrated to the actual image once received.
+        if (imageMode) return new double[]{ mx * CW, my * CH };
         String bld = r.building != null ? r.building : "";
         return switch (bld) {
             case "Belfield", "Judd" -> new double[]{
@@ -346,11 +357,16 @@ public class PathfinderController implements Initializable {
         GraphicsContext gc = mapCanvas.getGraphicsContext2D();
         gc.clearRect(0, 0, CW, CH);
 
-        // Canvas background (light warm gray, like Google Maps)
-        gc.setFill(Color.web("#e8e5e0"));
-        gc.fillRect(0, 0, CW, CH);
-
         int fl = currentFloor;
+
+        if (imageMode && floorImages[fl - 1] != null) {
+            // Real floor plan: draw as background, room dots overlay on top
+            gc.drawImage(floorImages[fl - 1], 0, 0, CW, CH);
+        } else {
+            // Schematic fallback while floor plan is pending
+            gc.setFill(Color.web("#e8e5e0"));
+            gc.fillRect(0, 0, CW, CH);
+        }
 
         // Collect path node ids on this floor for highlighting
         Set<String> pathIds  = new HashSet<>();
@@ -367,36 +383,32 @@ public class PathfinderController implements Initializable {
             }
         }
 
-        // ── Draw buildings for this floor ──────────────────────────────────
-        // Judd Hall (all floors)
-        drawBuilding(gc, JD_X1, JD_Y1, JD_X2-JD_X1, JD_Y2-JD_Y1, "#ffffff", "#800000",
-                     "Judd Hall", "Historic Campus · 1362 E 59th St");
-
-        // Belfield connector (all floors — it connects Judd to Gordon Parks)
-        drawBelfield(gc);
-
-        if (fl <= 2) {
-            drawBuilding(gc, GP_X1, GP_Y1, GP_X2-GP_X1, GP_Y2-GP_Y1, "#fffaf0", "#800000",
-                         "Gordon Parks", "Arts Center");
+        if (!imageMode) {
+            // ── Draw buildings (schematic mode only) ──────────────────────────
+            drawBuilding(gc, JD_X1, JD_Y1, JD_X2-JD_X1, JD_Y2-JD_Y1, "#ffffff", "#800000",
+                         "Judd Hall", "Historic Campus · 1362 E 59th St");
+            drawBelfield(gc);
+            if (fl <= 2) {
+                drawBuilding(gc, GP_X1, GP_Y1, GP_X2-GP_X1, GP_Y2-GP_Y1, "#fffaf0", "#800000",
+                             "Gordon Parks", "Arts Center");
+            }
+            if (fl == 1) {
+                gc.setStroke(Color.web("#b0a898")); gc.setLineWidth(2.5);
+                gc.setLineDashes(8, 5);
+                gc.strokeLine(KENWOOD_X, 30, KENWOOD_X, CH - 20);
+                gc.setLineDashes();
+                gc.setFill(Color.web("#888880"));
+                gc.setFont(Font.font("System", 8));
+                gc.save(); gc.translate(KENWOOD_X - 8, CH/2 + 32); gc.rotate(-90);
+                gc.fillText("Kenwood Ave", 0, 0); gc.restore();
+                drawBuilding(gc, KV_X1, KV_Y1, KV_X2-KV_X1, KV_Y2-KV_Y1, "#f0f5ff", "#800000",
+                             "Kovler", "Athletic Center");
+            }
+            drawPendingNote(gc, fl);
         }
 
-        if (fl == 1) {
-            // Kenwood Ave separator
-            gc.setStroke(Color.web("#b0a898")); gc.setLineWidth(2.5);
-            gc.setLineDashes(8, 5);
-            gc.strokeLine(KENWOOD_X, 30, KENWOOD_X, CH - 20);
-            gc.setLineDashes();
-            gc.setFill(Color.web("#888880"));
-            gc.setFont(Font.font("System", 8));
-            gc.save(); gc.translate(KENWOOD_X - 8, CH/2 + 32); gc.rotate(-90);
-            gc.fillText("Kenwood Ave", 0, 0); gc.restore();
-
-            drawBuilding(gc, KV_X1, KV_Y1, KV_X2-KV_X1, KV_Y2-KV_Y1, "#f0f5ff", "#800000",
-                         "Kovler", "Athletic Center");
-        }
-
-        // ── Interior hallway lines (suggest corridors) ─────────────────────
-        drawHallways(gc, fl);
+        // ── Interior hallway lines (schematic only) ───────────────────────
+        if (!imageMode) drawHallways(gc, fl);
 
         // ── Stairwell markers ──────────────────────────────────────────────
         drawStairMarkers(gc, fl, stairIds, nextFloor);
@@ -790,6 +802,51 @@ public class PathfinderController implements Initializable {
         if (id.startsWith("gp")) return "Gordon Parks";
         if (id.startsWith("kv")) return "Kovler";
         return null;
+    }
+
+    // ── Floor plan image loading ──────────────────────────────────────────────
+    // Drop floor1.png / floor2.png / floor3.png into ~/.lablife/floorplan/
+    // and the pathfinder will use them automatically on next launch.
+    private void loadFloorPlanImages() {
+        Path dir = Path.of(System.getProperty("user.home"), ".lablife", "floorplan");
+        boolean anyLoaded = false;
+        for (int i = 1; i <= 3; i++) {
+            Path png = dir.resolve("floor" + i + ".png");
+            Path jpg = dir.resolve("floor" + i + ".jpg");
+            Path src = Files.exists(png) ? png : Files.exists(jpg) ? jpg : null;
+            if (src != null) {
+                try {
+                    floorImages[i - 1] = new Image(src.toUri().toString(), CW, CH, true, true);
+                    anyLoaded = true;
+                } catch (Exception ignored) {}
+            }
+        }
+        imageMode = anyLoaded;
+    }
+
+    // ── Schematic pending note ────────────────────────────────────────────────
+    // Shown in the bottom-left corner while the real floor plan is not yet added.
+    private void drawPendingNote(GraphicsContext gc, int fl) {
+        String line1 = "Schematic view — Floor " + fl;
+        String line2 = "Add floor" + fl + ".png to ~/.lablife/floorplan/";
+        String line3 = "to switch to the real floor plan";
+
+        double bx = 10, by = CH - 56, bw = 310, bh = 50;
+        gc.setFill(Color.web("#ffffffcc"));
+        gc.fillRoundRect(bx, by, bw, bh, 6, 6);
+        gc.setStroke(Color.web("#cccccc")); gc.setLineWidth(0.8);
+        gc.strokeRoundRect(bx, by, bw, bh, 6, 6);
+
+        gc.setFill(Color.web("#800000"));
+        gc.setFont(Font.font("System", FontWeight.BOLD, 10));
+        gc.fillText(line1, bx + 10, by + 16);
+
+        gc.setFill(Color.web("#555555"));
+        gc.setFont(Font.font("System", 9));
+        gc.fillText(line2, bx + 10, by + 30);
+        gc.fillText(line3, bx + 10, by + 42);
+        gc.setLineWidth(1);
+        gc.setFont(Font.font("System", 9));
     }
 
     private double lerp(double a, double b, double t) {
