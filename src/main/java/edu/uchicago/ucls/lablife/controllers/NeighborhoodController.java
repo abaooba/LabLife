@@ -1,16 +1,20 @@
 package edu.uchicago.ucls.lablife.controllers;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.awt.Desktop;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -20,10 +24,16 @@ import java.util.ResourceBundle;
 
 public class NeighborhoodController implements Initializable {
 
+    @FXML private BorderPane rootPane;
+    @FXML private HBox   topHeaderBar;
+    @FXML private Button btnSettings;
     @FXML private VBox  placeBox;
     @FXML private VBox  categoryBox;
 
     private Runnable onBack;
+    private Node mainContent;
+    private int textSize = 12;
+    private String accentColor = "#800000";
     public void setOnBack(Runnable cb) { this.onBack = cb; }
 
     enum Category { ALL, FOOD, STUDY, THINGS_TO_DO, ON_CAMPUS }
@@ -137,6 +147,10 @@ public class NeighborhoodController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        mainContent = rootPane.getCenter();
+        textSize = SharedUiSettings.getFontSize(textSize);
+        accentColor = SharedUiSettings.getAccentColor(accentColor);
+        applyTheme();
         buildCategoryBar();
         renderPlaces();
     }
@@ -170,7 +184,7 @@ public class NeighborhoodController implements Initializable {
     private void refreshButtons() {
         record CatColor(Category cat, String color) {}
         List<CatColor> colors = List.of(
-            new CatColor(Category.ALL,          "#800000"),
+            new CatColor(Category.ALL,          accentColor),
             new CatColor(Category.FOOD,         "#c0392b"),
             new CatColor(Category.STUDY,        "#1565C0"),
             new CatColor(Category.THINGS_TO_DO, "#2e7d32"),
@@ -184,13 +198,28 @@ public class NeighborhoodController implements Initializable {
             if (active) {
                 btn.setStyle(
                     "-fx-background-color: " + accent + "; -fx-text-fill: white;"
-                    + "-fx-font-size: 12; -fx-font-weight: bold;"
+                    + "-fx-font-size: " + textSize + "; -fx-font-weight: bold;"
                     + "-fx-background-radius: 4; -fx-cursor: hand;");
             } else {
                 btn.setStyle(
                     "-fx-background-color: #2a2a2a; -fx-text-fill: #cccccc;"
-                    + "-fx-font-size: 12; -fx-background-radius: 4; -fx-cursor: hand;");
+                    + "-fx-font-size: " + textSize + "; -fx-background-radius: 4; -fx-cursor: hand;");
             }
+        }
+    }
+
+    private void applyTheme() {
+        if (rootPane != null) {
+            rootPane.setStyle("-fx-background-color: #f4f4f4; -fx-font-size: " + textSize + ";");
+        }
+        if (topHeaderBar != null) {
+            topHeaderBar.setStyle("-fx-background-color: " + accentColor + "; -fx-padding: 12 20;");
+        }
+        if (btnSettings != null) {
+            btnSettings.setStyle("-fx-background-color: white; -fx-text-fill: " + accentColor + ";"
+                    + "-fx-padding: 6 14; -fx-background-radius: 4;"
+                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 4;"
+                    + "-fx-cursor: hand; -fx-font-size: " + textSize + "; -fx-font-weight: bold;");
         }
     }
 
@@ -258,4 +287,31 @@ public class NeighborhoodController implements Initializable {
     }
 
     @FXML private void onBack() { if (onBack != null) onBack.run(); }
+
+    @FXML
+    private void onOpenTransit() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/edu/uchicago/ucls/lablife/fxml/transit-view.fxml"));
+            Node view = loader.load();
+            TransitController controller = loader.getController();
+            controller.setOnBack(() -> rootPane.setCenter(mainContent));
+            rootPane.setCenter(view);
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void onSettings() {
+        SharedSettingsDialog.show("Hyde Park Settings - LabLife", "Customize LabLife", textSize, accentColor)
+                .ifPresent(settings -> {
+                    textSize = settings.fontSize();
+                    accentColor = settings.accentColor();
+                    SharedUiSettings.setFontSize(textSize);
+                    SharedUiSettings.setAccentColor(accentColor);
+                    applyTheme();
+                    refreshButtons();
+                    renderPlaces();
+                });
+    }
 }

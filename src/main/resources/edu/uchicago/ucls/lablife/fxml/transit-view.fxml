@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.TransitController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-padding: 6 14; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-font-size: 12;"/>
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+            <Label text="/ Transit Helper"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;
+                           -fx-border-color: transparent;">
+            <VBox spacing="16" style="-fx-padding: 24 32;">
+                <VBox spacing="6"
+                      style="-fx-background-color: white; -fx-padding: 18 20;
+                             -fx-background-radius: 8; -fx-border-radius: 8;
+                             -fx-border-color: #e1e1e1; -fx-border-width: 1;">
+                    <Label text="Nearest Transit to Lab"
+                           style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                    <Label text="Options near 1362 E. 59th St., Hyde Park."
+                           style="-fx-font-size: 13; -fx-text-fill: #333333;"/>
+                </VBox>
+
+                <VBox fx:id="transitCards" spacing="10"/>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

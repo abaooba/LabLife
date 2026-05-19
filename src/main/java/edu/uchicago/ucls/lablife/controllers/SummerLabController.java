@@ -3,7 +3,9 @@ package edu.uchicago.ucls.lablife.controllers;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -13,9 +15,14 @@ import java.util.ResourceBundle;
 
 public class SummerLabController implements Initializable {
 
+    @FXML private BorderPane rootPane;
+    @FXML private HBox topHeaderBar;
+    @FXML private Button btnSettings;
     @FXML private VBox programsBox;
 
     private Runnable onBack;
+    private int textSize = 12;
+    private String accentColor = "#800000";
     public void setOnBack(Runnable cb) { this.onBack = cb; }
 
     record Program(String name, String sessions, String time, boolean isStem) {}
@@ -40,15 +47,33 @@ public class SummerLabController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        textSize = SharedUiSettings.getFontSize(textSize);
+        accentColor = SharedUiSettings.getAccentColor(accentColor);
+        applyTheme();
         for (Program p : PROGRAMS_6_8) {
             programsBox.getChildren().add(buildProgramCard(p));
+        }
+    }
+
+    private void applyTheme() {
+        if (rootPane != null) {
+            rootPane.setStyle("-fx-background-color: #f4f4f4; -fx-font-size: " + textSize + ";");
+        }
+        if (topHeaderBar != null) {
+            topHeaderBar.setStyle("-fx-background-color: " + accentColor + "; -fx-padding: 12 20;");
+        }
+        if (btnSettings != null) {
+            btnSettings.setStyle("-fx-background-color: white; -fx-text-fill: " + accentColor + ";"
+                    + "-fx-padding: 6 14; -fx-background-radius: 4;"
+                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 4;"
+                    + "-fx-cursor: hand; -fx-font-size: " + textSize + "; -fx-font-weight: bold;");
         }
     }
 
     private HBox buildProgramCard(Program p) {
         HBox card = new HBox(12);
         card.setPadding(new Insets(10, 16, 10, 16));
-        String borderColor = p.isStem() ? "#00838f" : "#800000";
+        String borderColor = p.isStem() ? "#00838f" : accentColor;
         card.setStyle("-fx-background-color: white;" +
             "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + borderColor + ";" +
             "-fx-border-width: 1 1 1 4; -fx-background-radius: 3;");
@@ -69,4 +94,20 @@ public class SummerLabController implements Initializable {
     }
 
     @FXML private void onBack() { if (onBack != null) onBack.run(); }
+
+    @FXML
+    private void onSettings() {
+        SharedSettingsDialog.show("Summer Lab Settings - LabLife", "Customize LabLife", textSize, accentColor)
+                .ifPresent(settings -> {
+                    textSize = settings.fontSize();
+                    accentColor = settings.accentColor();
+                    SharedUiSettings.setFontSize(textSize);
+                    SharedUiSettings.setAccentColor(accentColor);
+                    applyTheme();
+                    programsBox.getChildren().clear();
+                    for (Program p : PROGRAMS_6_8) {
+                        programsBox.getChildren().add(buildProgramCard(p));
+                    }
+                });
+    }
 }

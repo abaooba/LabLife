@@ -2,12 +2,16 @@ package edu.uchicago.ucls.lablife.controllers.planner;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import edu.uchicago.ucls.lablife.controllers.SharedSettingsDialog;
+import edu.uchicago.ucls.lablife.controllers.SharedUiSettings;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -28,6 +32,9 @@ import java.util.ResourceBundle;
 
 public class BellScheduleController implements Initializable {
 
+    @FXML private BorderPane rootPane;
+    @FXML private HBox topHeaderBar;
+    @FXML private Button btnSettings;
     @FXML private Label lblClock;
     @FXML private Label lblTodayDate;
     @FXML private VBox  nowCard;
@@ -36,6 +43,8 @@ public class BellScheduleController implements Initializable {
 
     private Timeline ticker;
     private Runnable onBack;
+    private int textSize = 12;
+    private String accentColor = "#800000";
     public void setOnBack(Runnable cb) { this.onBack = cb; }
 
     private static final DateTimeFormatter CLOCK_FMT   = DateTimeFormatter.ofPattern("h:mm a");
@@ -44,6 +53,9 @@ public class BellScheduleController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        textSize = SharedUiSettings.getFontSize(textSize);
+        accentColor = SharedUiSettings.getAccentColor(accentColor);
+        applyTheme();
         refresh();
         ticker = new Timeline(new KeyFrame(Duration.seconds(1), e -> refresh()));
         ticker.setCycleCount(Timeline.INDEFINITE);
@@ -54,6 +66,34 @@ public class BellScheduleController implements Initializable {
     private void onBack() {
         if (ticker != null) ticker.stop();
         if (onBack != null) onBack.run();
+    }
+
+    @FXML
+    private void onSettings() {
+        SharedSettingsDialog.show("Bell Schedule Settings - LabLife", "Customize LabLife", textSize, accentColor)
+                .ifPresent(settings -> {
+                    textSize = settings.fontSize();
+                    accentColor = settings.accentColor();
+                    SharedUiSettings.setFontSize(textSize);
+                    SharedUiSettings.setAccentColor(accentColor);
+                    applyTheme();
+                    refresh();
+                });
+    }
+
+    private void applyTheme() {
+        if (rootPane != null) {
+            rootPane.setStyle("-fx-background-color: #f4f4f4; -fx-font-size: " + textSize + ";");
+        }
+        if (topHeaderBar != null) {
+            topHeaderBar.setStyle("-fx-background-color: " + accentColor + "; -fx-padding: 12 20;");
+        }
+        if (btnSettings != null) {
+            btnSettings.setStyle("-fx-background-color: white; -fx-text-fill: " + accentColor + ";"
+                    + "-fx-padding: 6 14; -fx-background-radius: 4;"
+                    + "-fx-border-color: " + accentColor + "; -fx-border-radius: 4;"
+                    + "-fx-cursor: hand; -fx-font-size: " + textSize + "; -fx-font-weight: bold;");
+        }
     }
 
     // ── Render ────────────────────────────────────────────────────────────────
@@ -114,10 +154,10 @@ public class BellScheduleController implements Initializable {
         nowCard.setStyle(
             "-fx-background-color: white;"
             + "-fx-padding: 22 26; -fx-background-radius: 6;"
-            + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 #800000;"
+            + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + accentColor + ";"
             + "-fx-border-width: 1 1 1 4;");
 
-        Label tag = labelStyled("Right now", "-fx-font-size: 11; -fx-text-fill: #800000; -fx-font-weight: bold;");
+        Label tag = labelStyled("Right now", "-fx-font-size: 11; -fx-text-fill: " + accentColor + "; -fx-font-weight: bold;");
         nowCard.getChildren().add(tag);
 
         if (todayBlocks.isEmpty()) {
