@@ -15,6 +15,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.GradeCalculatorController;
 import edu.uchicago.ucls.lablife.controllers.planner.LABRetreatsController;
 import edu.uchicago.ucls.lablife.controllers.planner.EventRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
+import edu.uchicago.ucls.lablife.controllers.planner.HighSchoolAttendanceController;
 import edu.uchicago.ucls.lablife.controllers.planner.HighSchoolScheduleController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.LaptopRequestController;
@@ -1152,6 +1153,7 @@ public class PlannerController implements Initializable {
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
     @FXML private void onHighSchoolSchedule()   { loadFeatureView("planner/high-school-schedule.fxml"); }
+    @FXML private void onHighSchoolAttendance() { loadFeatureView("planner/high-school-attendance.fxml"); }
     @FXML private void onWriterCenter()         { loadFeatureView("planner/writer-center.fxml"); }
     @FXML private void onLaptopRequest()        { loadFeatureView("planner/laptop-request.fxml"); }
     @FXML private void onCourseCatalog()        { loadFeatureView("planner/course-catalog.fxml"); }
@@ -1270,6 +1272,8 @@ public class PlannerController implements Initializable {
                 });
             } else if (ctrl instanceof HighSchoolScheduleController hsc) {
                 hsc.setOnBack(backAction);
+            } else if (ctrl instanceof HighSchoolAttendanceController hsac) {
+                hsac.setOnBack(backAction);
             } else if (ctrl instanceof WriterCenterController wcc) {
                 wcc.setOnBack(backAction);
             } else if (ctrl instanceof LaptopRequestController lrc) {
