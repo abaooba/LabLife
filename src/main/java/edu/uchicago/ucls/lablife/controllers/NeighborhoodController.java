@@ -5,6 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
@@ -298,6 +299,25 @@ public class NeighborhoodController implements Initializable {
             rootPane.setCenter(view);
         } catch (IOException ex) {
             ex.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Unable to open Transit Helper.");
+            alert.setHeaderText("UGo");
+            alert.showAndWait();
+        }
+    }
+
+    @FXML
+    private void onOpenComplimentaryBus() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/edu/uchicago/ucls/lablife/fxml/complimentary-bus.fxml"));
+            Node view = loader.load();
+            ComplimentaryBusController controller = loader.getController();
+            controller.setOnBack(() -> rootPane.setCenter(mainContent));
+            rootPane.setCenter(view);
+        } catch (IOException ex) {
+            ex.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Unable to open Complimentary Bus routes.");
+            alert.setHeaderText("Complimentary Bus");
+            alert.showAndWait();
         }
     }
 

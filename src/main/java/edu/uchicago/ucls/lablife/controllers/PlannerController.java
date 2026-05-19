@@ -14,12 +14,15 @@ import edu.uchicago.ucls.lablife.controllers.planner.FourYearPlanController;
 import edu.uchicago.ucls.lablife.controllers.planner.LABRetreatsController;
 import edu.uchicago.ucls.lablife.controllers.planner.EventRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
+import edu.uchicago.ucls.lablife.controllers.planner.HighSchoolAttendanceController;
 import edu.uchicago.ucls.lablife.controllers.planner.HighSchoolScheduleController;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleBlock;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleController;
 import edu.uchicago.ucls.lablife.controllers.planner.SchoologySignInController;
+import edu.uchicago.ucls.lablife.controllers.planner.LaptopRequestController;
+import edu.uchicago.ucls.lablife.controllers.planner.WriterCenterController;
 import edu.uchicago.ucls.lablife.model.Assignment;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -1149,6 +1152,9 @@ public class PlannerController implements Initializable {
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
     @FXML private void onHighSchoolSchedule()   { loadFeatureView("planner/high-school-schedule.fxml"); }
+    @FXML private void onHighSchoolAttendance() { loadFeatureView("planner/high-school-attendance.fxml"); }
+    @FXML private void onWriterCenter()         { loadFeatureView("planner/writer-center.fxml"); }
+    @FXML private void onLaptopRequest()        { loadFeatureView("planner/laptop-request.fxml"); }
     @FXML private void onCourseCatalog()        { loadFeatureView("planner/course-catalog.fxml"); }
     @FXML private void onFourYearPlan()         { loadFeatureView("planner/four-year-plan.fxml"); }
 
@@ -1264,6 +1270,12 @@ public class PlannerController implements Initializable {
                 });
             } else if (ctrl instanceof HighSchoolScheduleController hsc) {
                 hsc.setOnBack(backAction);
+            } else if (ctrl instanceof HighSchoolAttendanceController hsac) {
+                hsac.setOnBack(backAction);
+            } else if (ctrl instanceof WriterCenterController wcc) {
+                wcc.setOnBack(backAction);
+            } else if (ctrl instanceof LaptopRequestController lrc) {
+                lrc.setOnBack(backAction);
             } else if (ctrl instanceof CourseCatalogController ccc) {
                 ccc.setOnBack(backAction);
             } else if (ctrl instanceof FourYearPlanController fyp) {
