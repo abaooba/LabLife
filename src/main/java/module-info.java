@@ -15,6 +15,7 @@ module edu.uchicago.ucls.lablife {
     opens edu.uchicago.ucls.lablife.controllers.planner to javafx.fxml, com.google.gson;
     opens edu.uchicago.ucls.lablife.controllers.map to javafx.fxml;
     opens edu.uchicago.ucls.lablife.schoology.dto to com.google.gson;
+    opens edu.uchicago.ucls.lablife.auth to com.google.gson;
 
     exports edu.uchicago.ucls.lablife;
 }
