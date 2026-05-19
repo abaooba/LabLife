@@ -15,6 +15,7 @@ import java.util.Set;
 public class PlanPersistence {
     private static final String PLANS_DIR = System.getProperty("user.home") + "/.lablife/plans";
     private static final String PLAN_FILE = "student_plan.json";
+    private static final String LANGUAGE_FIELD = "middleSchoolLanguage";
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     private PlanPersistence() {
@@ -40,6 +41,7 @@ public class PlanPersistence {
         }
 
         root.add("grades", grades);
+        root.addProperty(LANGUAGE_FIELD, plan.getMiddleSchoolLanguage().name());
         root.addProperty("savedAt", System.currentTimeMillis());
 
         Files.writeString(planPath, gson.toJson(root));
@@ -67,6 +69,15 @@ public class PlanPersistence {
                 for (String courseCode : courseCodes) {
                     plan.addCourseToGrade(grade, courseCode);
                 }
+            }
+        }
+
+        if (root.has(LANGUAGE_FIELD)) {
+            String languageName = root.get(LANGUAGE_FIELD).getAsString();
+            try {
+                plan.setMiddleSchoolLanguage(StudentPlan.LanguageBackground.valueOf(languageName));
+            } catch (IllegalArgumentException e) {
+                plan.setMiddleSchoolLanguage(StudentPlan.LanguageBackground.NONE);
             }
         }
 

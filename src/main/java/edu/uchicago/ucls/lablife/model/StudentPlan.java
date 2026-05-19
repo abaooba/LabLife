@@ -4,9 +4,11 @@ import java.util.*;
 
 public class StudentPlan {
     public enum Grade { NINTH, TENTH, ELEVENTH, TWELFTH }
+    public enum LanguageBackground { NONE, SPANISH, CHINESE, FRENCH, OTHER }
 
     private final Map<Grade, YearPlan> yearPlans;
     private final Map<String, Course> courseDatabase;
+    private LanguageBackground middleSchoolLanguage = LanguageBackground.NONE;
 
     public StudentPlan(Map<String, Course> courseDatabase) {
         this.courseDatabase = courseDatabase;
@@ -29,6 +31,14 @@ public class StudentPlan {
 
     public boolean removeCourseFromGrade(Grade grade, String courseCode) {
         return yearPlans.get(grade).removeCourse(courseCode);
+    }
+
+    public LanguageBackground getMiddleSchoolLanguage() {
+        return middleSchoolLanguage;
+    }
+
+    public void setMiddleSchoolLanguage(LanguageBackground language) {
+        this.middleSchoolLanguage = language;
     }
 
     public Set<String> getAllPlannedCourses() {

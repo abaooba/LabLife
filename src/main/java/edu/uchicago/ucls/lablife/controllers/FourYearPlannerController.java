@@ -52,6 +52,7 @@ public class FourYearPlannerController implements Initializable {
 
             setupBackButton();
             setupSearch();
+            showLanguageBackgroundDialog();
             populateAllGrades();
         } catch (IOException e) {
             lblTitle.setText("Error loading courses: " + e.getMessage());
@@ -67,6 +68,39 @@ public class FourYearPlannerController implements Initializable {
         searchField.textProperty().addListener((obs, oldVal, newVal) -> {
             currentSearchTerm = newVal.toLowerCase().trim();
             populateAllGrades();
+        });
+    }
+
+    private void showLanguageBackgroundDialog() {
+        Dialog<StudentPlan.LanguageBackground> dialog = new Dialog<>();
+        dialog.setTitle("Language Background");
+        dialog.setHeaderText("Did you take a language in middle school?");
+
+        VBox content = new VBox(15);
+        content.setPadding(new Insets(20));
+
+        Label infoLabel = new Label("If you studied a language in middle school, select it below. This helps us show you the right course options.");
+        infoLabel.setWrapText(true);
+
+        ComboBox<StudentPlan.LanguageBackground> languageCombo = new ComboBox<>();
+        languageCombo.getItems().addAll(StudentPlan.LanguageBackground.values());
+        languageCombo.setValue(studentPlan.getMiddleSchoolLanguage());
+        languageCombo.setPrefWidth(300);
+
+        content.getChildren().addAll(infoLabel, new Label("Language:"), languageCombo);
+        dialog.getDialogPane().setContent(content);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType == ButtonType.OK) {
+                return languageCombo.getValue();
+            }
+            return null;
+        });
+
+        dialog.showAndWait().ifPresent(language -> {
+            studentPlan.setMiddleSchoolLanguage(language);
+            savePlan();
         });
     }
 
@@ -94,6 +128,7 @@ public class FourYearPlannerController implements Initializable {
 
         Map<String, List<Course>> coursesByDept = courseDatabase.values().stream()
                 .filter(this::matchesSearch)
+                .filter(course -> isAvailableToCourse(course, grade))
                 .collect(Collectors.groupingBy(c -> c.department, Collectors.toList()));
 
         for (String dept : coursesByDept.keySet()) {
@@ -112,6 +147,51 @@ public class FourYearPlannerController implements Initializable {
         return course.code.toLowerCase().contains(currentSearchTerm) ||
                course.name.toLowerCase().contains(currentSearchTerm) ||
                course.department.toLowerCase().contains(currentSearchTerm);
+    }
+
+    private boolean isAvailableToCourse(Course course, StudentPlan.Grade grade) {
+        if (!course.department.equalsIgnoreCase("World Languages")) {
+            return true;
+        }
+
+        String courseName = course.name.toLowerCase();
+        StudentPlan.LanguageBackground background = studentPlan.getMiddleSchoolLanguage();
+
+        if (background == StudentPlan.LanguageBackground.NONE) {
+            return true;
+        }
+
+        String langPrefix = getLanguagePrefix(background);
+        if (!courseName.contains(langPrefix)) {
+            return true;
+        }
+
+        if (grade == StudentPlan.Grade.NINTH) {
+            return isValidFreshmanLanguageCourse(courseName, background);
+        }
+
+        return isValidAdvancedLanguageCourse(courseName);
+    }
+
+    private String getLanguagePrefix(StudentPlan.LanguageBackground background) {
+        return switch (background) {
+            case SPANISH -> "spanish";
+            case CHINESE -> "chinese";
+            case FRENCH -> "french";
+            default -> "";
+        };
+    }
+
+    private boolean isValidFreshmanLanguageCourse(String courseName, StudentPlan.LanguageBackground background) {
+        if (background == StudentPlan.LanguageBackground.CHINESE) {
+            return !courseName.contains("5") && !courseName.contains("6") && !courseName.contains("ap");
+        }
+        return courseName.contains("3") && !courseName.contains("1") && !courseName.contains("2");
+    }
+
+    private boolean isValidAdvancedLanguageCourse(String courseName) {
+        return courseName.contains("3") || courseName.contains("4") || courseName.contains("5") ||
+               courseName.contains("6") || courseName.contains("ap") || courseName.contains("heritage");
     }
 
     private TitledPane createDepartmentSection(String dept, List<Course> courses, StudentPlan.Grade grade) {
