@@ -26,8 +26,10 @@ public class MapController {
     @FXML private Label lblSubTitle;
     @FXML private Button btnSettings;
 
-    private int textSize = 14;
-    private String accentColor = "#800000";
+    //private int textSize = 14;
+    //private String accentColor = "#800000";
+    private int textSize = SharedUiSettings.getFontSize(14);
+    private String accentColor = SharedUiSettings.getAccentColor("#800000");
 
     @FXML
     private void initialize() {
@@ -79,8 +81,13 @@ public class MapController {
 
         dialog.showAndWait().ifPresent(result -> {
             if (result == ButtonType.OK) {
+                //textSize = fontBox.getValue();
+                //accentColor = colorHexFromName(colorBox.getValue());
+                //applyStyles();
                 textSize = fontBox.getValue();
                 accentColor = colorHexFromName(colorBox.getValue());
+                SharedUiSettings.setFontSize(textSize);
+                SharedUiSettings.setAccentColor(accentColor);
                 applyStyles();
             }
         });

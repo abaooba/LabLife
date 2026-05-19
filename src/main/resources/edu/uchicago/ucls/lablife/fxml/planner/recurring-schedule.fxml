@@ -5,12 +5,13 @@
 <?import javafx.geometry.*?>
 
 <VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:id="rootPane"
       fx:controller="edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleController"
       spacing="16"
       style="-fx-background-color: white; -fx-padding: 24;">
 
     <!-- Header -->
-    <HBox alignment="CENTER_LEFT" spacing="16">
+    <HBox fx:id="topHeaderBar" alignment="CENTER_LEFT" spacing="16">
         <Button text="← Calendar" onAction="#onBack"
                 style="-fx-background-color: transparent; -fx-text-fill: #800000;
                        -fx-font-weight: bold; -fx-font-size: 13; -fx-cursor: hand;
@@ -22,6 +23,11 @@
                 style="-fx-background-color: #f0f0f0; -fx-text-fill: #444444;
                        -fx-padding: 5 14; -fx-background-radius: 4; -fx-cursor: hand;
                        -fx-font-size: 12;"/>
+        <Button fx:id="btnSettings" text="Settings" onAction="#onSettings"
+                style="-fx-background-color: white; -fx-text-fill: #800000;
+                       -fx-padding: 5 14; -fx-background-radius: 4;
+                       -fx-border-color: #800000; -fx-border-radius: 4;
+                       -fx-cursor: hand; -fx-font-size: 12; -fx-font-weight: bold;"/>
         <Label fx:id="lblClock"
                style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #333333;"/>
     </HBox>
@@ -93,6 +99,11 @@
                 <TextField fx:id="tfStart" promptText="e.g. 9:30 AM" prefWidth="100"/>
                 <Label text="to" style="-fx-text-fill: #555555;"/>
                 <TextField fx:id="tfEnd" promptText="e.g. 10:50 AM" prefWidth="100"/>
+            </HBox>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Room:" style="-fx-text-fill: #555555;"/>
+                <TextField fx:id="tfRoom" promptText="e.g. C309" prefWidth="120"/>
             </HBox>
 
             <HBox spacing="8" alignment="CENTER_LEFT">

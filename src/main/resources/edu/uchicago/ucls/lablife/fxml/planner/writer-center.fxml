@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.uchicago.ucls.lablife.controllers.planner.WriterCenterController"
+      spacing="0"
+      style="-fx-background-color: #f4f4f4;">
+
+    <HBox alignment="CENTER_LEFT" spacing="10"
+          style="-fx-background-color: #800000; -fx-padding: 12 20;">
+        <Button text="← Back" onAction="#onBack"
+                style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                       -fx-font-size: 12; -fx-padding: 6 14; -fx-background-radius: 4; -fx-cursor: hand;"/>
+        <Label text="LabLife"
+               style="-fx-text-fill: white; -fx-font-size: 19; -fx-font-weight: bold;"/>
+        <Label text="/ Writer's Center"
+               style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+    </HBox>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4; -fx-border-color: transparent;">
+        <VBox spacing="16"
+              style="-fx-padding: 24 32 30 32;">
+            <VBox spacing="12"
+                  style="-fx-background-color: white; -fx-padding: 20;
+                         -fx-background-radius: 8; -fx-border-radius: 8;
+                         -fx-border-color: #e1e1e1; -fx-border-width: 1;">
+                <Label text="Writer's Center"
+                       style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                <Label text="One-on-one writing support for U-High students."
+                       style="-fx-font-size: 13; -fx-text-fill: #333333;"/>
+                <Button text="Make an Appointment" onAction="#onMakeAppointment"
+                        style="-fx-background-color: #800000; -fx-text-fill: white;
+                               -fx-font-size: 15; -fx-font-weight: bold;
+                               -fx-padding: 11 24; -fx-background-radius: 4; -fx-cursor: hand;"/>
+            </VBox>
+
+            <VBox spacing="10"
+                  style="-fx-background-color: white; -fx-padding: 20;
+                         -fx-background-radius: 8; -fx-border-radius: 8;
+                         -fx-border-color: #e1e1e1; -fx-border-width: 1;">
+                <Label fx:id="lblBody" wrapText="true"
+                       style="-fx-font-size: 13; -fx-text-fill: #333333; -fx-line-spacing: 4;"/>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

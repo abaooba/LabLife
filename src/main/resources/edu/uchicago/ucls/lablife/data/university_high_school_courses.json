@@ -1,0 +1,834 @@
+{
+  "metadata": {
+    "school": "University High School (University of Chicago Laboratory Schools)",
+    "academic_year": "2026-2027",
+    "program_of_studies_pdf": "2026-2027UniversityHighSchoolProgramofStudies.pdf",
+    "extraction_notes": [
+      "Normalized course codes to format: DEPT-### or just ###",
+      "Prerequisites extracted and normalized to course codes where possible",
+      "Flagged prerequisites that could not be resolved to specific course codes",
+      "Semesters standardized: Yearlong, Fall, Spring, Summer, Not offered",
+      "Cross-listed courses indicated where present",
+      "Some courses marked as 'Not offered 2026-27'"
+    ],
+    "total_courses_extracted": 102
+  },
+  "courses": [
+    {
+      "code": "11001",
+      "name": "English 1",
+      "dept": "English",
+      "credits": "1",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "12001",
+      "name": "English 2",
+      "dept": "English",
+      "credits": "1",
+      "prereq": "English 1",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "13006",
+      "name": "A Good Life",
+      "dept": "English",
+      "credits": "1",
+      "prereq": "English 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "13007",
+      "name": "Everybody's the Hero",
+      "dept": "English",
+      "credits": "1",
+      "prereq": "English 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "13001",
+      "name": "Love and War",
+      "dept": "English",
+      "credits": "1",
+      "prereq": "English 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "13002",
+      "name": "Contemporary Latina Literature",
+      "dept": "English",
+      "credits": "1",
+      "prereq": "English 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "13003",
+      "name": "Much Madness: Haunting Stories and Irrationality in the Modern World",
+      "dept": "English",
+      "credits": "1",
+      "prereq": "English 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "14107",
+      "name": "Where Darkness and Splendor Meet: Finding Refuge in the Gothic and Decadence",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Fall"
+    },
+    {
+      "code": "14108",
+      "name": "Comic Relief",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Fall"
+    },
+    {
+      "code": "14106",
+      "name": "Persuasion, Politics, and Power",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Fall"
+    },
+    {
+      "code": "14109",
+      "name": "Identity in Shakespeare and Philip Roth",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Fall"
+    },
+    {
+      "code": "14104",
+      "name": "Why Can't We Be Friends?",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Fall"
+    },
+    {
+      "code": "14207",
+      "name": "Darkly Humorous Literature in Translation and the Art of Translation as a Transgressive Act",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Spring"
+    },
+    {
+      "code": "14204",
+      "name": "Smörgåsbord: Literary Feasts",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Spring"
+    },
+    {
+      "code": "14206",
+      "name": "Making Memories",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Spring"
+    },
+    {
+      "code": "14205",
+      "name": "Stars and Dust: Shaping Personal Experience into Stories",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Spring"
+    },
+    {
+      "code": "14201",
+      "name": "Be the Main Character",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 3",
+      "sem": "Spring"
+    },
+    {
+      "code": "15101",
+      "name": "English Seminar (fall semester)",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 1",
+      "sem": "Fall"
+    },
+    {
+      "code": "15201",
+      "name": "English Seminar (spring semester)",
+      "dept": "English",
+      "credits": "0.5",
+      "prereq": "English 1",
+      "sem": "Spring"
+    },
+    {
+      "code": "1610",
+      "name": "Early World History",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1634",
+      "name": "Modern Global History",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Early World History",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1668",
+      "name": "Modern World Religions",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Early World History",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1626",
+      "name": "AT Modern European History",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "B or better in Early World History",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1638",
+      "name": "AT Modern Global History",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "B or better in Early World History",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1609",
+      "name": "AT Worlds of Asia",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "B or better in Early World History",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1630",
+      "name": "United States History",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Early World History and Tier 2 completion",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1641",
+      "name": "AT African American History",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Early World History and B or better in Tier 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1642",
+      "name": "AT Latinx Histories",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Early World History and B or better in Tier 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1697",
+      "name": "AT Native American Histories",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Early World History and B or better in Tier 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1636",
+      "name": "AT United States History",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Early World History and B or better in all Tier 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1662",
+      "name": "Economics: Theory and Application",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Grade 11 or 12",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1665",
+      "name": "AT Comparative Politics and Global International Relations",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Tier 1 and Tier 2 completion",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1658",
+      "name": "AT War and Violence in World History",
+      "dept": "History",
+      "credits": "1",
+      "prereq": "Grade 11 or 12",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1410",
+      "name": "Algebra I",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Placement by department",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "2450",
+      "name": "Summer School Geometry",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Algebra I with 90%+",
+      "sem": "Summer"
+    },
+    {
+      "code": "1420",
+      "name": "Geometry",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Algebra I",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1430",
+      "name": "Advanced Algebra",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Geometry",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1431",
+      "name": "Accelerated Advanced Algebra/Trigonometry",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Algebra and Geometry with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1450",
+      "name": "Trigonometry, Statistics, and Discrete Math Topics",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Advanced Algebra or AAAT",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1440",
+      "name": "Discrete Mathematics and Statistics",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "AAAT with B- or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1476",
+      "name": "Computational Introduction to Combinatorics and Number Theory",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Discrete Math with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1459",
+      "name": "Precalculus Concepts",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "TSDMT",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1460",
+      "name": "Precalculus/Intro to Calculus",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Advanced Algebra and TSDMT",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1461",
+      "name": "Accelerated Precalculus/Calculus A",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Discrete Math with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1470",
+      "name": "AP Calculus AB",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Accelerated Precalculus/Calculus A or Precalculus/Intro to Calculus",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1472",
+      "name": "AP Calculus BC",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Accelerated Precalculus/Calculus A with B- or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1475",
+      "name": "Linear Algebra and Multivariable Calculus",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "AP Calculus BC",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1477",
+      "name": "AP Statistics",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "Biology, Chemistry or Accelerated Chemistry, Precalculus or higher",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1479",
+      "name": "Data Science and Literacy",
+      "dept": "Mathematics",
+      "credits": "1",
+      "prereq": "TSDMT or Discrete Math",
+      "sem": "Not offered 2026-27"
+    },
+    {
+      "code": "1510",
+      "name": "Biology",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1519",
+      "name": "Foundations of Chemistry",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "Biology",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1521",
+      "name": "Chemistry",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "B- or better in Biology",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1526",
+      "name": "Accelerated Chemistry",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "B or better in Biology",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1579",
+      "name": "Neuroscience and Behavior",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "B- or better in Chemistry",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1580",
+      "name": "Environmental Science",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "Chemistry",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1542",
+      "name": "Science of Sound",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "Chemistry",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1540",
+      "name": "Physics",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "Chemistry and Advanced Algebra",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1532",
+      "name": "AT Biology",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "B+ or better in Chemistry",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1555",
+      "name": "AT Chemistry",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "B+ or better in Chemistry",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1556",
+      "name": "Accelerated AT Chemistry",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "B+ or better in Accelerated Chemistry",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1564",
+      "name": "AT Physics I",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "B+ or better in Chemistry",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1566",
+      "name": "AT Physics II",
+      "dept": "Science",
+      "credits": "1",
+      "prereq": "B+ or better in AT Physics I",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1573",
+      "name": "Cosmology",
+      "dept": "Science",
+      "credits": "0.5",
+      "prereq": "Two years of science",
+      "sem": "Fall"
+    },
+    {
+      "code": "1589",
+      "name": "Plant Ecology",
+      "dept": "Science",
+      "credits": "0.5",
+      "prereq": "Two years of science",
+      "sem": "Fall"
+    },
+    {
+      "code": "1594",
+      "name": "Microbial Pathogenesis",
+      "dept": "Science",
+      "credits": "0.5",
+      "prereq": "Two years of science",
+      "sem": "Fall"
+    },
+    {
+      "code": "1569",
+      "name": "Food Chemistry",
+      "dept": "Science",
+      "credits": "0.5",
+      "prereq": "Two years of science",
+      "sem": "Spring"
+    },
+    {
+      "code": "1582",
+      "name": "Biomedical Ethics",
+      "dept": "Science",
+      "credits": "0.5",
+      "prereq": "Two years of science",
+      "sem": "Spring"
+    },
+    {
+      "code": "1577",
+      "name": "Modern Physics",
+      "dept": "Science",
+      "credits": "0.5",
+      "prereq": "Two years of science",
+      "sem": "Spring"
+    },
+    {
+      "code": "1290",
+      "name": "Chinese 1",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1291",
+      "name": "Chinese 2",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Chinese 1",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1292",
+      "name": "Chinese 3",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Chinese 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1294",
+      "name": "Chinese 3 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Departmental recommendation",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1293",
+      "name": "Chinese 4",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Chinese 3",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1295",
+      "name": "Chinese 4 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Chinese 3 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1296",
+      "name": "Chinese 5",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Chinese 4",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1297",
+      "name": "Chinese 5 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Chinese 4 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1298",
+      "name": "Chinese 6",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Chinese 5",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1299",
+      "name": "AP Chinese",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Chinese 5 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1289",
+      "name": "Chinese for Heritage Speakers I",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Teacher placement interview",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1335",
+      "name": "Spanish 1",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1338",
+      "name": "Spanish 2",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Spanish 1",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1341",
+      "name": "Spanish 3",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Spanish 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1342",
+      "name": "Spanish 3 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Departmental recommendation",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1344",
+      "name": "Spanish 4",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Spanish 3",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1345",
+      "name": "Spanish 4 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Spanish 3 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1347",
+      "name": "Spanish 5",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Spanish 4",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1348",
+      "name": "Spanish 5 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Spanish 4 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1350",
+      "name": "Spanish 6: Explorations In Culture",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Spanish 5",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1353",
+      "name": "AP Spanish",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Spanish 5 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1356",
+      "name": "Spanish for Heritage Speakers 1",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Teacher placement interview",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1357",
+      "name": "Spanish for Heritage Speakers 2",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Spanish for Heritage Speakers 1",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1355",
+      "name": "Intensive Spanish",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Grade 11-12 and language requirement completion",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1481",
+      "name": "Introduction to Computer Science",
+      "dept": "Computer Science",
+      "credits": "0.5",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1494",
+      "name": "Advanced Programming: Python",
+      "dept": "Computer Science",
+      "credits": "0.5",
+      "prereq": "Intro to Computer Science",
+      "sem": "Fall"
+    },
+    {
+      "code": "1495",
+      "name": "Robotics",
+      "dept": "Computer Science",
+      "credits": "0.5",
+      "prereq": "Advanced Programming (Python)",
+      "sem": "Spring"
+    },
+    {
+      "code": "1482",
+      "name": "Artificial Intelligence",
+      "dept": "Computer Science",
+      "credits": "0.5",
+      "prereq": "B+ or better in Intro CS",
+      "sem": "Fall"
+    },
+    {
+      "code": "1483",
+      "name": "Machine Learning",
+      "dept": "Computer Science",
+      "credits": "0.5",
+      "prereq": "B+ or better in Artificial Intelligence",
+      "sem": "Spring"
+    },
+    {
+      "code": "1490",
+      "name": "AP Computer Science",
+      "dept": "Computer Science",
+      "credits": "1",
+      "prereq": "A- or better in Intro CS",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1496",
+      "name": "Web Application Frameworks I",
+      "dept": "Computer Science",
+      "credits": "0.5",
+      "prereq": "AP CS or Advanced Programming: Python",
+      "sem": "Fall"
+    },
+    {
+      "code": "1497",
+      "name": "Web Application Frameworks II",
+      "dept": "Computer Science",
+      "credits": "0.5",
+      "prereq": "Web Application Frameworks I",
+      "sem": "Spring"
+    },
+    {
+      "code": "1491",
+      "name": "Computer Architecture",
+      "dept": "Computer Science",
+      "credits": "1",
+      "prereq": "AP Computer Science",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1484",
+      "name": "Web Application Development",
+      "dept": "Computer Science",
+      "credits": "1",
+      "prereq": "B+ or better in Intro CS",
+      "sem": "Not offered 2026-27"
+    }
+  ]
+}

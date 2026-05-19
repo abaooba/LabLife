@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.OrientationHubController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <!-- Header -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 21; -fx-font-weight: bold;"/>
+            <Label text="/ New Student Hub"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+        </HBox>
+    </top>
+
+    <!-- Tabs -->
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE"
+                 style="-fx-background-color: #f4f4f4; -fx-tab-min-width: 130;">
+
+            <!-- Tab 1: First Week Checklist -->
+            <Tab text="First Week  ✓">
+                <ScrollPane fitToWidth="true"
+                            style="-fx-background-color: transparent; -fx-background: transparent;
+                                   -fx-border-color: transparent;">
+                    <VBox spacing="16" style="-fx-padding: 28 40;">
+                        <Label text="Your First Week Checklist"
+                               style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Check off each task as you complete it. Your progress is saved automatically."
+                               style="-fx-font-size: 13; -fx-text-fill: #666666;"/>
+                        <VBox spacing="4">
+                            <Label fx:id="lblProgress"
+                                   style="-fx-font-size: 13; -fx-text-fill: #666666;"/>
+                            <ProgressBar fx:id="progressBar" maxWidth="Infinity"
+                                         style="-fx-accent: #800000; -fx-pref-height: 8;"/>
+                        </VBox>
+                        <VBox fx:id="checklistBox" spacing="10"/>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- Tab 2: FAQ -->
+            <Tab text="FAQ">
+                <VBox spacing="12" style="-fx-padding: 28 40;">
+                    <TextField fx:id="tfFaqSearch" promptText="Search questions..."
+                               style="-fx-font-size: 13; -fx-padding: 8 12; -fx-background-radius: 4;"/>
+                    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                                style="-fx-background-color: transparent; -fx-background: transparent;
+                                       -fx-border-color: transparent;">
+                        <VBox fx:id="faqBox" spacing="10"/>
+                    </ScrollPane>
+                </VBox>
+            </Tab>
+
+        </TabPane>
+    </center>
+
+    <!-- Bottom bar -->
+    <bottom>
+        <HBox alignment="CENTER_RIGHT" spacing="10"
+              style="-fx-background-color: white; -fx-padding: 14 20;
+                     -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: #800000; -fx-text-fill: white;
+                           -fx-font-size: 14; -fx-font-weight: bold;
+                           -fx-padding: 10 28; -fx-background-radius: 4; -fx-cursor: hand;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

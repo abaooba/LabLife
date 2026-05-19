@@ -139,4 +139,5 @@ public class AssignmentEditController implements Initializable {
         alert.setTitle("LabLife");
         alert.showAndWait();
     }
+
 }

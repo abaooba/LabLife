@@ -11,4 +11,5 @@ public class RecurringScheduleBlock {
     public String endTime;       // "10:50"
     public String color;         // "#800000"
     public String notes;
+    public String room;           // e.g. "C309"
 }
