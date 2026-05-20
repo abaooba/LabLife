@@ -10,6 +10,9 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.net.URL;
+import java.time.Duration;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -19,15 +22,18 @@ public class TransitController implements Initializable {
 
     private Runnable onBack;
 
-    record TransitOption(String route, String stop, String walk) {}
+    record TransitOption(String route, String stop, String walk, String lastDeparture) {}
 
     private static final List<TransitOption> OPTIONS = List.of(
-            new TransitOption("Bus 6, 28, 55", "S Hyde Park & 56th St", "2 min walk"),
-            new TransitOption("Bus 59, 171, 172", "59th & Kimbark", "3 min walk"),
-            new TransitOption("Metra Electric", "59th St University of Chicago station", "Short walk"),
-            new TransitOption("Green Line CTA", "51st/53rd St station", "11 min walk"),
-            new TransitOption("UGo Shuttle", "Free with Lab Schools ID", "Campus shuttle")
+            new TransitOption("Metra Electric", "59th St", "Short walk", "11:42 PM"),
+            new TransitOption("Metra Electric", "55th-57th St", "Short walk", "11:40 PM"),
+            new TransitOption("Metra Electric", "51st/53rd St", "Short walk", "11:38 PM"),
+            new TransitOption("Metra Electric", "63rd St", "Short walk", "11:35 PM"),
+            new TransitOption("CTA Green Line", "Cottage Grove", "11 min walk", "12:58 AM"),
+            new TransitOption("CTA Bus", "55th St", "Nearby", "11:50 PM"),
+            new TransitOption("CTA Bus", "53rd St", "Nearby", "11:45 PM")
     );
+    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("h:mm a");
 
     public void setOnBack(Runnable onBack) {
         this.onBack = onBack;
@@ -58,10 +64,31 @@ public class TransitController implements Initializable {
 
         Label walk = new Label(option.walk());
         walk.setStyle("-fx-font-size: 12; -fx-text-fill: #666666; -fx-font-weight: bold;");
+        Label badge = departureBadge(option.lastDeparture());
 
         text.getChildren().addAll(route, stop);
-        card.getChildren().addAll(text, walk);
+        VBox meta = new VBox(6, walk, badge);
+        card.getChildren().addAll(text, meta);
         return card;
+    }
+
+    private Label departureBadge(String lastDeparture) {
+        LocalTime now = LocalTime.now();
+        LocalTime departure = LocalTime.parse(lastDeparture, TIME_FMT);
+        long minutesUntil = Duration.between(now, departure).toMinutes();
+        if (departure.isBefore(LocalTime.of(3, 0)) && now.isAfter(LocalTime.NOON)) {
+            minutesUntil += 24 * 60;
+        }
+
+        boolean endingSoon = minutesUntil >= 0 && minutesUntil <= 60;
+        Label badge = new Label(minutesUntil < 0 ? "Service ended" : "Last departure at " + lastDeparture);
+        badge.setVisible(minutesUntil < 0 || endingSoon);
+        badge.setManaged(minutesUntil < 0 || endingSoon);
+        badge.setStyle((minutesUntil < 0
+                ? "-fx-background-color: #eeeeee; -fx-text-fill: #666666;"
+                : "-fx-background-color: #b91c1c; -fx-text-fill: white;")
+                + "-fx-font-size: 10; -fx-font-weight: bold; -fx-padding: 3 8; -fx-background-radius: 10;");
+        return badge;
     }
 
     @FXML
