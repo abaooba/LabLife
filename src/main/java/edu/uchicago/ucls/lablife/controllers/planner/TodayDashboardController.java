@@ -5,7 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
-import edu.uchicago.ucls.lablife.controllers.FourYearCatalogController;
+import edu.uchicago.ucls.lablife.controllers.FourYearPlannerController;
 import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
 import edu.uchicago.ucls.lablife.controllers.map.Room;
 import edu.uchicago.ucls.lablife.controllers.map.RoomRepository;
@@ -461,16 +461,16 @@ public class TodayDashboardController implements Initializable {
     @FXML
     private void onOpenCourseFlowchart() {
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/four-year-catalog.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/four-year-planner.fxml"));
             Parent root = loader.load();
-            FourYearCatalogController ctrl = loader.getController();
+            FourYearPlannerController ctrl = loader.getController();
             Stage stage = (Stage) rootPane.getScene().getWindow();
             ctrl.setOnBack(() -> {
                 try {
                     FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
                     Parent homeRoot = homeLoader.load();
-                    stage.setScene(new Scene(homeRoot, 1000, 700));
-                    stage.setTitle("LabLife");
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
                 } catch (IOException ex) { ex.printStackTrace(); }
             });
             stage.setScene(new Scene(root, 1100, 720));

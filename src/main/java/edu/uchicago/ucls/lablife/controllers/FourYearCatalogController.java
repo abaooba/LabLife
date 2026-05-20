@@ -72,14 +72,18 @@ public class FourYearCatalogController implements Initializable {
     }
 
     private void goBack() {
-        try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
-            Parent root = loader.load();
-            Stage stage = (Stage) container9th.getScene().getWindow();
-            stage.setScene(new Scene(root, 1000, 700));
-            stage.setTitle("LabLife");
-        } catch (IOException e) {
-            e.printStackTrace();
+        if (onBack != null) {
+            onBack.run();
+        } else {
+            try {
+                FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                Parent root = loader.load();
+                Stage stage = (Stage) container9th.getScene().getWindow();
+                stage.setScene(new Scene(root, 1000, 700));
+                stage.setTitle("LabLife");
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -296,5 +300,9 @@ public class FourYearCatalogController implements Initializable {
         dialog.getDialogPane().setContent(textArea);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK);
         dialog.showAndWait();
+    }
+
+    public void setOnBack(Runnable callback) {
+        this.onBack = callback;
     }
 }
