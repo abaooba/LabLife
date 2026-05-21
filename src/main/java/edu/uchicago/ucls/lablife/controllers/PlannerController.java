@@ -1157,7 +1157,6 @@ public class PlannerController implements Initializable {
     @FXML private void onLaptopRequest()        { loadFeatureView("planner/laptop-request.fxml"); }
     @FXML private void onCourseCatalog()        { loadFeatureView("planner/course-catalog.fxml"); }
     @FXML private void onFourYearPlan()         { loadFeatureView("planner/four-year-plan.fxml"); }
-    @FXML private void onFourYearCatalog()      { loadFeatureView("four-year-catalog.fxml"); }
 
     // ── Recurring schedule helpers ────────────────────────────────────────────
 
