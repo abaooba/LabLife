@@ -87,7 +87,7 @@ public class TodayDashboardController implements Initializable {
     private Popup searchPopup;
     private VBox  searchResultsBox;
 
-    private static final int MAX_PER_CATEGORY = 4;
+    private static final int MAX_PER_CATEGORY = 8;
 
     private record SR(String category, String title, String subtitle, Runnable action) {}
 
@@ -153,7 +153,7 @@ public class TodayDashboardController implements Initializable {
     }
 
     private void updateSearch(String query) {
-        if (query == null || query.trim().length() < 2) {
+        if (query == null || query.trim().isEmpty()) {
             searchPopup.hide();
             return;
         }
@@ -281,8 +281,16 @@ public class TodayDashboardController implements Initializable {
     }
 
     private boolean matches(String lower, String... fields) {
+        String[] words = lower.trim().split("\\s+");
         for (String f : fields) {
-            if (f != null && f.toLowerCase().contains(lower)) return true;
+            if (f == null) continue;
+            String fl = f.toLowerCase();
+            // full phrase match
+            if (fl.contains(lower)) return true;
+            // any single word match
+            for (String w : words) {
+                if (!w.isEmpty() && fl.contains(w)) return true;
+            }
         }
         return false;
     }
