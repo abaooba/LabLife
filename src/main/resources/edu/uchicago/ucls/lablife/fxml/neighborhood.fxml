@@ -50,6 +50,12 @@
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 16;
                            -fx-background-radius: 4; -fx-cursor: hand;
                            -fx-border-color: transparent; -fx-translate-x: 10;"/>
+            <Button text="Complimentary Bus" maxWidth="Infinity" onAction="#onOpenComplimentaryBus"
+                    style="-fx-background-color: #2a2a2a; -fx-text-fill: #eeeeee;
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-alignment: CENTER_LEFT; -fx-padding: 9 16;
+                           -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: transparent; -fx-translate-x: 10; -fx-translate-y: 6;"/>
         </VBox>
     </left>
 

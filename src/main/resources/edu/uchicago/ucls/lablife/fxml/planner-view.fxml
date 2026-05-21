@@ -49,6 +49,12 @@
                     style="-fx-background-color: #f4f4f4; -fx-text-fill: #222222;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
+            <Button fx:id="btnHighSchoolAttendance" text="High School Attendance"
+                    maxWidth="Infinity" onAction="#onHighSchoolAttendance"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
+                    style="-fx-background-color: #f4f4f4; -fx-text-fill: #222222;
+                           -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
+                           -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnDueDateReminders"     text="Overdue Assignments"
                     maxWidth="Infinity" onAction="#onOverdueWork"
                     onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
@@ -99,6 +105,12 @@
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnFourYearPlan"         text="Four Year Plan"
                     maxWidth="Infinity" onAction="#onFourYearPlan"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
+                    style="-fx-background-color: #f4f4f4; -fx-text-fill: #222222;
+                           -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
+                           -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
+            <Button fx:id="btnFourYearCatalog"      text="Four Year Catalog"
+                    maxWidth="Infinity" onAction="#onFourYearCatalog"
                     onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
                     style="-fx-background-color: #f4f4f4; -fx-text-fill: #222222;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
