@@ -141,5 +141,6 @@ public class HomeworkEntryController implements Initializable {
         alert.setHeaderText(null);
         alert.setTitle("LabLife");
         alert.showAndWait();
+        
     }
 }
