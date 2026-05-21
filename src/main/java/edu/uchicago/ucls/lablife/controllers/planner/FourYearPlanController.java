@@ -3,6 +3,8 @@ package edu.uchicago.ucls.lablife.controllers.planner;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import edu.uchicago.ucls.lablife.model.Course;
+import edu.uchicago.ucls.lablife.model.CourseDataLoader;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
@@ -10,8 +12,10 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
@@ -27,11 +31,13 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class FourYearPlanController implements Initializable {
 
@@ -44,12 +50,14 @@ public class FourYearPlanController implements Initializable {
         public double credits;
         public String status;      // "Considering", "Planned", "In Progress", "Completed"
         public String notes;
+        public String catalogCode; // optional: links to a Course in the catalog
     }
 
     @FXML private VBox       col1, col2, col3, col4;
     @FXML private Label      lblYear1Credits, lblYear2Credits, lblYear3Credits, lblYear4Credits;
     @FXML private Label      lblTotalCredits;
     @FXML private Label      lblFormHeading;
+    @FXML private TabPane    addTabs;
     @FXML private ComboBox<String> cbYear;
     @FXML private ComboBox<String> cbTerm;
     @FXML private ComboBox<String> cbSubject;
@@ -58,10 +66,14 @@ public class FourYearPlanController implements Initializable {
     @FXML private ComboBox<String> cbStatus;
     @FXML private TextArea         taNotes;
     @FXML private VBox             requirementsBox;
+    @FXML private TextField        tfCatalogSearch;
+    @FXML private ComboBox<String> cbCatalogYear;
+    @FXML private VBox             catalogResults;
 
     private final List<PlannedCourse> courses = new ArrayList<>();
     private PlannedCourse selected;
     private Runnable onBack;
+    private Map<String, Course> courseDatabase = new HashMap<>();
 
     private static final String DEFAULT_COLOR = "#800000";
     private static final Gson   GSON          = new GsonBuilder().setPrettyPrinting().create();
@@ -76,8 +88,6 @@ public class FourYearPlanController implements Initializable {
     private static final Map<String, Double> REQUIREMENTS = buildRequirements();
 
     private static Map<String, Double> buildRequirements() {
-        // Lab Schools graduation requirements (credits per department).
-        // "Language" requires 2 consecutive years of the same language.
         Map<String, Double> m = new LinkedHashMap<>();
         m.put("English",          4.0);
         m.put("History",          3.0);
@@ -109,8 +119,20 @@ public class FourYearPlanController implements Initializable {
         cbStatus.setValue("Considering");
         cbTerm.setValue("Full Year");
 
+        cbCatalogYear.getItems().addAll(YEAR_NAMES);
+        cbCatalogYear.setValue(YEAR_NAMES[0]);
+
+        try {
+            courseDatabase = CourseDataLoader.loadCourses();
+        } catch (IOException e) {
+            courseDatabase = new HashMap<>();
+        }
+
+        tfCatalogSearch.textProperty().addListener((obs, oldV, newV) -> renderCatalog());
+
         loadFromDisk();
         renderAll();
+        renderCatalog();
     }
 
     // ── Rendering ─────────────────────────────────────────────────────────────
@@ -126,11 +148,6 @@ public class FourYearPlanController implements Initializable {
             totalCredits(), graduationProgressSummary()));
     }
 
-    /**
-     * Builds a short human-readable summary of progress toward Lab's
-     * graduation requirements, e.g. "graduation: 67% (12.0/18.0 req. credits)".
-     * Subjects with a 0.0 requirement (electives) are excluded from the total.
-     */
     private String graduationProgressSummary() {
         double required = totalRequiredCredits();
         if (required <= 0) return "no requirements configured";
@@ -138,7 +155,6 @@ public class FourYearPlanController implements Initializable {
         double earned = 0;
         for (Map.Entry<String, Double> req : REQUIREMENTS.entrySet()) {
             if (req.getValue() <= 0) continue;
-            // a subject can't over-count toward its own requirement
             earned += Math.min(creditsForSubject(req.getKey()), req.getValue());
         }
         int percent = (int) Math.round(100.0 * earned / required);
@@ -216,7 +232,12 @@ public class FourYearPlanController implements Initializable {
 
         card.getChildren().addAll(name, meta, status);
 
-        card.setOnMouseClicked(e -> { selected = c; populateForm(c); renderAll(); });
+        card.setOnMouseClicked(e -> {
+            selected = c;
+            populateForm(c);
+            if (addTabs != null) addTabs.getSelectionModel().select(1);
+            renderAll();
+        });
         return card;
     }
 
@@ -264,6 +285,135 @@ public class FourYearPlanController implements Initializable {
         }
     }
 
+    // ── Catalog browsing ──────────────────────────────────────────────────────
+
+    private void renderCatalog() {
+        catalogResults.getChildren().clear();
+        if (courseDatabase.isEmpty()) {
+            Label none = new Label("No catalog data available.");
+            none.setStyle("-fx-text-fill: #888888; -fx-font-style: italic; -fx-font-size: 11;");
+            catalogResults.getChildren().add(none);
+            return;
+        }
+
+        String q = tfCatalogSearch.getText() == null ? "" : tfCatalogSearch.getText().toLowerCase().trim();
+
+        List<Course> filtered = courseDatabase.values().stream()
+            .filter(c -> q.isEmpty()
+                      || c.name.toLowerCase().contains(q)
+                      || c.code.toLowerCase().contains(q)
+                      || (c.department != null && c.department.toLowerCase().contains(q)))
+            .sorted(Comparator.comparing((Course c) -> c.department == null ? "" : c.department)
+                              .thenComparing(c -> c.name))
+            .limit(200)
+            .toList();
+
+        if (filtered.isEmpty()) {
+            Label none = new Label("No matching courses.");
+            none.setStyle("-fx-text-fill: #888888; -fx-font-style: italic; -fx-font-size: 11;");
+            catalogResults.getChildren().add(none);
+            return;
+        }
+
+        Map<String, List<Course>> byDept = filtered.stream()
+            .collect(Collectors.groupingBy(
+                c -> c.department == null ? "Other" : c.department,
+                LinkedHashMap::new,
+                Collectors.toList()));
+
+        for (Map.Entry<String, List<Course>> entry : byDept.entrySet()) {
+            Label header = new Label(entry.getKey().toUpperCase());
+            header.setStyle("-fx-font-size: 9; -fx-font-weight: bold; -fx-text-fill: #800000; -fx-padding: 6 0 2 2;");
+            catalogResults.getChildren().add(header);
+            for (Course c : entry.getValue()) {
+                catalogResults.getChildren().add(buildCatalogRow(c));
+            }
+        }
+    }
+
+    private VBox buildCatalogRow(Course c) {
+        VBox row = new VBox(2);
+        row.setPadding(new Insets(6, 8, 6, 8));
+        row.setStyle(
+            "-fx-background-color: #fafafa; -fx-border-color: #e5e5e5;"
+          + "-fx-border-width: 1; -fx-border-radius: 4; -fx-background-radius: 4;"
+          + "-fx-cursor: hand;"
+        );
+
+        Label name = new Label(c.code + " — " + c.name);
+        name.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        name.setWrapText(true);
+        name.setMaxWidth(Double.MAX_VALUE);
+
+        String semStr = (c.offeringSemesters == null || c.offeringSemesters.isEmpty())
+                       ? "" : c.offeringSemesters.get(0);
+        Label meta = new Label(String.format("%.1f cr  ·  %s",
+                                              c.credits,
+                                              semStr));
+        meta.setStyle("-fx-font-size: 9; -fx-text-fill: #666666;");
+
+        row.getChildren().addAll(name, meta);
+
+        row.setOnMouseClicked(e -> addCatalogCourseToPlan(c));
+        row.setOnMouseEntered(e -> row.setStyle(
+            "-fx-background-color: #fff5f5; -fx-border-color: #800000;"
+          + "-fx-border-width: 1; -fx-border-radius: 4; -fx-background-radius: 4;"
+          + "-fx-cursor: hand;"));
+        row.setOnMouseExited(e -> row.setStyle(
+            "-fx-background-color: #fafafa; -fx-border-color: #e5e5e5;"
+          + "-fx-border-width: 1; -fx-border-radius: 4; -fx-background-radius: 4;"
+          + "-fx-cursor: hand;"));
+        return row;
+    }
+
+    private void addCatalogCourseToPlan(Course c) {
+        String yearName = cbCatalogYear.getValue();
+        if (yearName == null) {
+            showAlert("Pick a year first.");
+            return;
+        }
+        PlannedCourse p = new PlannedCourse();
+        p.id          = UUID.randomUUID().toString();
+        p.year        = yearIndexFor(yearName);
+        p.term        = (c.offeringSemesters != null && !c.offeringSemesters.isEmpty())
+                          ? normalizeTerm(c.offeringSemesters.get(0)) : "Full Year";
+        p.subject     = mapDeptToSubject(c.department);
+        p.courseName  = c.name;
+        p.credits     = c.credits;
+        p.status      = "Planned";
+        p.notes       = "";
+        p.catalogCode = c.code;
+        courses.add(p);
+        saveToDisk();
+        renderAll();
+    }
+
+    private static String normalizeTerm(String semester) {
+        if (semester == null) return "Full Year";
+        String s = semester.toLowerCase();
+        if (s.contains("yearlong") || s.contains("full")) return "Full Year";
+        if (s.contains("fall"))   return "Fall";
+        if (s.contains("winter")) return "Winter";
+        if (s.contains("spring")) return "Spring";
+        return "Full Year";
+    }
+
+    private static String mapDeptToSubject(String dept) {
+        if (dept == null) return "Elective";
+        String d = dept.toLowerCase();
+        if (d.contains("english")) return "English";
+        if (d.contains("history") || d.contains("social")) return "History";
+        if (d.contains("math")) return "Math";
+        if (d.contains("science")) return "Science";
+        if (d.contains("language") || d.contains("world")) return "Language";
+        if (d.contains("computer")) return "Computer Science";
+        if (d.contains("art")) return "Art";
+        if (d.contains("music")) return "Music";
+        if (d.contains("phys") || d.contains("pe")) return "Phys Ed";
+        if (d.contains("journal")) return "Journalism";
+        return "Elective";
+    }
+
     // ── Form handlers ─────────────────────────────────────────────────────────
 
     @FXML
@@ -303,6 +453,68 @@ public class FourYearPlanController implements Initializable {
         selected = null;
         clearForm();
         renderAll();
+    }
+
+    @FXML
+    private void onClearPlan() {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+            "Remove every course from your plan? This can't be undone.",
+            ButtonType.OK, ButtonType.CANCEL);
+        confirm.setHeaderText("Clear entire plan?");
+        confirm.setTitle("LabLife");
+        confirm.showAndWait().ifPresent(b -> {
+            if (b == ButtonType.OK) {
+                courses.clear();
+                selected = null;
+                saveToDisk();
+                clearForm();
+                renderAll();
+            }
+        });
+    }
+
+    @FXML
+    private void onExport() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== FOUR YEAR PLAN ===\n\n");
+        for (int y = 1; y <= 4; y++) {
+            final int year = y;
+            List<PlannedCourse> yearCourses = courses.stream()
+                .filter(c -> c.year == year)
+                .sorted(Comparator.comparing((PlannedCourse c) -> termOrder(c.term))
+                                  .thenComparing(c -> c.subject == null ? "" : c.subject))
+                .toList();
+            double yc = yearCourses.stream().mapToDouble(c -> c.credits).sum();
+            sb.append(String.format("%s (Year %d) — %.1f credits%n", yearNameFor(year), year, yc));
+            sb.append("---\n");
+            if (yearCourses.isEmpty()) {
+                sb.append("  (none)\n");
+            } else {
+                for (PlannedCourse c : yearCourses) {
+                    sb.append(String.format("  • %s [%s, %s, %.1f cr, %s]%n",
+                        c.courseName == null ? "Untitled" : c.courseName,
+                        c.subject == null ? "—" : c.subject,
+                        c.term == null ? "Full Year" : c.term,
+                        c.credits,
+                        c.status == null ? "Considering" : c.status));
+                }
+            }
+            sb.append("\n");
+        }
+        sb.append(String.format("TOTAL: %.1f credits%n", totalCredits()));
+        sb.append(graduationProgressSummary()).append("\n");
+
+        Dialog<Void> dlg = new Dialog<>();
+        dlg.setTitle("Export Plan");
+        dlg.setHeaderText("Your Four Year Plan");
+        TextArea ta = new TextArea(sb.toString());
+        ta.setEditable(false);
+        ta.setWrapText(true);
+        ta.setStyle("-fx-font-family: 'Courier New'; -fx-font-size: 11;");
+        ta.setPrefSize(560, 480);
+        dlg.getDialogPane().setContent(ta);
+        dlg.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dlg.showAndWait();
     }
 
     private PlannedCourse buildFromForm() {
