@@ -58,6 +58,22 @@
                         <Spinner fx:id="spinRounds" prefWidth="92"/>
                     </VBox>
                 </HBox>
+
+                <HBox spacing="8" alignment="CENTER">
+                    <Label text="Quick set focus:" style="-fx-font-size: 11; -fx-text-fill: #555555;"/>
+                    <Button text="5 min" onAction="#onQuickSet5"
+                            style="-fx-background-color: #f0f0f0; -fx-text-fill: #800000;
+                                   -fx-font-weight: bold; -fx-background-radius: 4;
+                                   -fx-padding: 4 12; -fx-cursor: hand;"/>
+                    <Button text="10 min" onAction="#onQuickSet10"
+                            style="-fx-background-color: #f0f0f0; -fx-text-fill: #800000;
+                                   -fx-font-weight: bold; -fx-background-radius: 4;
+                                   -fx-padding: 4 12; -fx-cursor: hand;"/>
+                    <Button text="15 min" onAction="#onQuickSet15"
+                            style="-fx-background-color: #f0f0f0; -fx-text-fill: #800000;
+                                   -fx-font-weight: bold; -fx-background-radius: 4;
+                                   -fx-padding: 4 12; -fx-cursor: hand;"/>
+                </HBox>
             </VBox>
 
             <StackPane style="-fx-background-color: white; -fx-background-radius: 8;
@@ -118,8 +134,6 @@
             <VBox fx:id="lapsBox"
                   style="-fx-background-color: white; -fx-background-radius: 8;
                          -fx-border-color: #e1e1e1; -fx-border-radius: 8; -fx-padding: 0;">
-
-                <!-- live current lap row -->
                 <HBox alignment="CENTER_LEFT"
                       style="-fx-padding: 11 14; -fx-border-color: #e8e8e8; -fx-border-width: 0 0 1 0;">
                     <Label fx:id="lblCurrentLapNum" text="Lap 1"
@@ -129,12 +143,29 @@
                            style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #888888;
                                   -fx-font-family: 'Menlo','Consolas','Courier New',monospace;"/>
                 </HBox>
-
-                <!-- completed laps -->
                 <ScrollPane fx:id="lapScrollPane" fitToWidth="true" prefHeight="150"
                             style="-fx-background-color: transparent; -fx-background: transparent;
                                    -fx-border-color: transparent; -fx-padding: 0;">
                     <VBox fx:id="lapRows"/>
+                </ScrollPane>
+            </VBox>
+
+            <!-- Session History (Pomodoro only) -->
+            <VBox fx:id="sessionHistoryBox"
+                  style="-fx-background-color: white; -fx-background-radius: 8;
+                         -fx-border-color: #e1e1e1; -fx-border-radius: 8; -fx-padding: 0;">
+                <HBox alignment="CENTER_LEFT"
+                      style="-fx-padding: 10 14; -fx-border-color: #e8e8e8; -fx-border-width: 0 0 1 0;">
+                    <Label text="Session History"
+                           style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="lblSessionCount" text=""
+                           style="-fx-font-size: 11; -fx-text-fill: #888888;"/>
+                </HBox>
+                <ScrollPane fx:id="sessionHistoryScroll" fitToWidth="true" prefHeight="130"
+                            style="-fx-background-color: transparent; -fx-background: transparent;
+                                   -fx-border-color: transparent; -fx-padding: 0;">
+                    <VBox fx:id="sessionHistoryRows"/>
                 </ScrollPane>
             </VBox>
 

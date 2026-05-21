@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.ComplimentaryBusController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-padding: 6 14; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-font-size: 12;"/>
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+            <Label text="/ Complimentary Bus"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;
+                           -fx-border-color: transparent;">
+            <VBox spacing="16" style="-fx-padding: 24 32;">
+                <VBox spacing="10"
+                      style="-fx-background-color: white; -fx-padding: 18 20;
+                             -fx-background-radius: 8; -fx-border-radius: 8;
+                             -fx-border-color: #e1e1e1; -fx-border-width: 1;">
+                    <Label text="Complimentary Bus Routes"
+                           style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                    <Label text="Select a route to view morning pick-up and afternoon drop-off times."
+                           style="-fx-font-size: 13; -fx-text-fill: #333333;"/>
+                    <ComboBox fx:id="routeBox" maxWidth="Infinity"
+                              style="-fx-font-size: 13; -fx-padding: 4;"/>
+                </VBox>
+
+                <VBox fx:id="routeRows" spacing="8"/>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

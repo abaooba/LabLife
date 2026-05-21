@@ -21,15 +21,17 @@
                        style="-fx-text-fill: rgba(255,255,255,0.6); -fx-font-size: 11;"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
-            <TextField fx:id="tfSearch" promptText="Search anything…"
-                       style="-fx-background-color: rgba(0,0,0,0.18);
-                              -fx-text-fill: white;
-                              -fx-prompt-text-fill: rgba(255,255,255,0.45);
-                              -fx-border-width: 0 0 1 0;
-                              -fx-border-color: rgba(255,255,255,0.25);
-                              -fx-background-radius: 4;
-                              -fx-padding: 6 12; -fx-font-size: 13;"
-                       prefWidth="240"/>
+            <HBox alignment="CENTER_LEFT" spacing="0"
+                  style="-fx-background-color: rgba(255,255,255,0.16); -fx-background-radius: 8;
+                         -fx-border-color: rgba(255,255,255,0.3); -fx-border-radius: 8;
+                         -fx-border-width: 1; -fx-padding: 5 14 5 12;">
+                <Label text="🔍" style="-fx-font-size: 13; -fx-padding: 0 6 0 0;"/>
+                <TextField fx:id="tfSearch" promptText="Search rooms, classes, assignments…"
+                           style="-fx-background-color: transparent; -fx-text-fill: white;
+                                  -fx-prompt-text-fill: rgba(255,255,255,0.55);
+                                  -fx-border-width: 0; -fx-font-size: 13;"
+                           prefWidth="290"/>
+            </HBox>
         </HBox>
     </top>
 
@@ -40,22 +42,28 @@
                            -fx-border-color: transparent;">
             <VBox spacing="28" style="-fx-padding: 36 48;">
 
-                <!-- Date + clock -->
-                <HBox spacing="0" alignment="CENTER_LEFT">
+                <!-- Date + hero image -->
+                <HBox spacing="24" alignment="CENTER_LEFT">
                     <VBox spacing="4" HBox.hgrow="ALWAYS">
                         <Label fx:id="lblDayName"
-                               style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #1a1a1a;"/>
+                               style="-fx-font-size: 32; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
                         <Label fx:id="lblDate"
-                               style="-fx-font-size: 13; -fx-text-fill: #999999;"/>
+                               style="-fx-font-size: 14; -fx-text-fill: #666666;"/>
                     </VBox>
-                    <VBox alignment="TOP_RIGHT" spacing="0">
+                    <VBox spacing="8" alignment="CENTER_RIGHT">
                         <Label fx:id="lblClock"
                                style="-fx-font-size: 46; -fx-font-weight: normal; -fx-text-fill: #800000;"/>
-                        <ImageView fx:id="imgPhoenix" fitWidth="0" fitHeight="0" preserveRatio="true" visible="false" managed="false"/>
+                        <VBox spacing="8" alignment="CENTER"
+                              style="-fx-background-color: white;
+                                     -fx-padding: 12; -fx-background-radius: 8;
+                                     -fx-border-color: #e0e0e0; -fx-border-radius: 8;">
+                            <ImageView fx:id="imgPhoenix" fitWidth="430" fitHeight="330" preserveRatio="true"
+                                       style="-fx-background-radius: 8;"/>
+                        </VBox>
                     </VBox>
                 </HBox>
 
-                <!-- Schedule status card — always visible, updates every second -->
+                <!-- Live class banner — always visible, updated every second by tick() -->
                 <VBox fx:id="currentClassBanner" spacing="0"
                       style="-fx-background-color: white; -fx-background-radius: 10;
                              -fx-border-color: #ebebeb; -fx-border-radius: 10; -fx-border-width: 1;
@@ -121,11 +129,11 @@
                     <VBox fx:id="eventCards" spacing="6"/>
                 </VBox>
 
-                <!-- Upcoming tests & quizzes -->
+                <!-- Upcoming tests & quizzes (hidden when none) -->
                 <VBox fx:id="upcomingTestsSection" spacing="10" visible="false" managed="false">
-                    <Label text="UPCOMING"
-                           style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #bbbbbb;
-                                  -fx-padding: 2 0 0 2;"/>
+                    <Label text="Upcoming Tests &amp; Quizzes"
+                           style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #800000;
+                                  -fx-padding: 0 0 2 0;"/>
                     <VBox fx:id="upcomingTestsContainer" spacing="8"/>
                 </VBox>
 

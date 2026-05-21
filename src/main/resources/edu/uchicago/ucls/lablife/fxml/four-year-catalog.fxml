@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uchicago.ucls.lablife.controllers.FourYearCatalogController">
+    <top>
+        <VBox style="-fx-background-color: #f5f5f5; -fx-border-color: #ddd; -fx-border-width: 0 0 1 0;" spacing="12">
+            <padding>
+                <Insets top="15" right="20" bottom="15" left="20" />
+            </padding>
+            <HBox alignment="CENTER_LEFT" spacing="15">
+                <Button fx:id="btnBack" text="← Back" style="-fx-padding: 8 16; -fx-font-size: 12; -fx-background-color: white; -fx-border-color: #ddd; -fx-cursor: hand;"/>
+                <Label fx:id="lblTitle" text="Four Year Course Planner" HBox.hgrow="ALWAYS">
+                    <font>
+                        <Font name="System Bold" size="24" />
+                    </font>
+                </Label>
+                <Button text="Export" onAction="#exportPlan" style="-fx-padding: 8 16; -fx-font-size: 11; -fx-background-color: #e3f2fd; -fx-text-fill: #1976d2; -fx-cursor: hand;"/>
+                <Button text="Clear Plan" onAction="#clearPlan" style="-fx-padding: 8 16; -fx-font-size: 11; -fx-background-color: #ffebee; -fx-text-fill: #d32f2f; -fx-cursor: hand;"/>
+            </HBox>
+            <TextField fx:id="searchField" promptText="Search courses by name or code..." style="-fx-padding: 10; -fx-font-size: 12; -fx-border-radius: 4;"/>
+        </VBox>
+    </top>
+    <center>
+        <TabPane fx:id="gradeTabPane" tabClosingPolicy="UNAVAILABLE" style="-fx-padding: 0;">
+            <Tab text="9th Grade" fx:id="tab9th">
+                <ScrollPane fitToWidth="true" style="-fx-border-color: none;">
+                    <VBox fx:id="container9th" spacing="15" style="-fx-padding: 20;">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10" />
+                        </padding>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+            <Tab text="10th Grade" fx:id="tab10th">
+                <ScrollPane fitToWidth="true" style="-fx-border-color: none;">
+                    <VBox fx:id="container10th" spacing="15" style="-fx-padding: 20;">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10" />
+                        </padding>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+            <Tab text="11th Grade" fx:id="tab11th">
+                <ScrollPane fitToWidth="true" style="-fx-border-color: none;">
+                    <VBox fx:id="container11th" spacing="15" style="-fx-padding: 20;">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10" />
+                        </padding>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+            <Tab text="12th Grade" fx:id="tab12th">
+                <ScrollPane fitToWidth="true" style="-fx-border-color: none;">
+                    <VBox fx:id="container12th" spacing="15" style="-fx-padding: 20;">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10" />
+                        </padding>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>
