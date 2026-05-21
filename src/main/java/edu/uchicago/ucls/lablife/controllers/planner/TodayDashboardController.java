@@ -7,7 +7,6 @@ import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
 import edu.uchicago.ucls.lablife.controllers.FourYearPlannerController;
 import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
-import edu.uchicago.ucls.lablife.controllers.map.Room;
 import edu.uchicago.ucls.lablife.controllers.map.RoomRepository;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -70,17 +69,15 @@ public class TodayDashboardController implements Initializable {
     @FXML private Label       lblOrientationProgress;
     @FXML private ProgressBar orientationProgressBar;
     @FXML private VBox        currentClassBanner;
-    @FXML private Label       lblCurrentClassTitle;
-    @FXML private Label       lblCurrentClassMeta;
-    @FXML private TextField   tfSearch;
-
-    // ── zei: live clock banner + upcoming tests/quizzes ──────────────────────
     @FXML private VBox        bannerAccent;
     @FXML private Label       lblBannerHeader;
+    @FXML private Label       lblCurrentClassTitle;
+    @FXML private Label       lblCurrentClassMeta;
     @FXML private Label       lblTimeLeft;
     @FXML private Label       lblTimeLeftSub;
     @FXML private VBox        timeLeftBox;
     @FXML private Label       lblClock;
+    @FXML private TextField   tfSearch;
     @FXML private VBox        upcomingTestsSection;
     @FXML private VBox        upcomingTestsContainer;
 
@@ -97,12 +94,13 @@ public class TodayDashboardController implements Initializable {
     static final java.nio.file.Path EVENTS_FILE =
             java.nio.file.Path.of(System.getProperty("user.home"), ".lablife", "events.json");
 
-    private static final DateTimeFormatter FRIENDLY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d");
-    private static final DateTimeFormatter YEAR_FMT     = DateTimeFormatter.ofPattern("yyyy");
+    private static final DateTimeFormatter FRIENDLY_FMT   = DateTimeFormatter.ofPattern("EEEE, MMMM d");
+    private static final DateTimeFormatter YEAR_FMT       = DateTimeFormatter.ofPattern("yyyy");
     private static final DateTimeFormatter EVENT_DATE_FMT = DateTimeFormatter.ofPattern("MMM d");
-    private static final DateTimeFormatter TIME_FMT     = DateTimeFormatter.ofPattern("HH:mm");
-    private static final DateTimeFormatter DISPLAY_FMT  = DateTimeFormatter.ofPattern("h:mm a");
-    private static final String EMPTY_LABEL_STYLE = "-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;";
+    private static final DateTimeFormatter TIME_FMT       = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DISPLAY_FMT    = DateTimeFormatter.ofPattern("h:mm a");
+    private static final String EMPTY_LABEL_STYLE =
+            "-fx-font-size: 13; -fx-text-fill: #999999; -fx-padding: 4 0 4 2;";
 
     static class SchoolEvent {
         String title;
@@ -129,7 +127,6 @@ public class TodayDashboardController implements Initializable {
         populateSection(tomorrowCards, all, tomorrow);
 
         initOrientationCard();
-        // zei: live clock banner supersedes the static showCurrentClassBanner()
         cachedBlocks = loadScheduleBlocks();
         startLiveClock();
         loadUpcomingTests();
@@ -238,7 +235,6 @@ public class TodayDashboardController implements Initializable {
         String lower = query.toLowerCase();
         List<SR> results = new ArrayList<>();
 
-        // Rooms (SQLite)
         try {
             new RoomRepository().filter(query, null, null, null)
                 .stream().limit(MAX_PER_CATEGORY).forEach(r -> {
@@ -251,7 +247,6 @@ public class TodayDashboardController implements Initializable {
                 });
         } catch (Exception ignored) {}
 
-        // Assignments (JSON)
         loadHomework().stream()
             .filter(r -> matches(lower, r.task, r.subject, r.type))
             .limit(MAX_PER_CATEGORY)
@@ -263,7 +258,6 @@ public class TodayDashboardController implements Initializable {
                 results.add(new SR("Assignments", r.task != null ? r.task : "Untitled", sub, this::onOpenPlanner));
             });
 
-        // Schedule blocks (JSON)
         if (Files.exists(RecurringScheduleController.SAVE_FILE)) {
             try {
                 String json = Files.readString(RecurringScheduleController.SAVE_FILE);
@@ -444,6 +438,7 @@ public class TodayDashboardController implements Initializable {
         MenuItem itemNeighbor    = new MenuItem("Hyde Park");
         MenuItem itemOrientation = new MenuItem("New Student Hub");
         MenuItem itemFlowchart   = new MenuItem("Course Flowchart");
+        MenuItem itemCollegePrep = new MenuItem("College Prep");
 
         itemMap.setOnAction(e -> onOpenMap());
         itemSchedule.setOnAction(e -> onOpenSchedule());
@@ -452,10 +447,31 @@ public class TodayDashboardController implements Initializable {
         itemNeighbor.setOnAction(e -> onOpenNeighborhood());
         itemOrientation.setOnAction(e -> onOpenOrientationHub());
         itemFlowchart.setOnAction(e -> onOpenCourseFlowchart());
+        itemCollegePrep.setOnAction(e -> onOpenCollegePrep());
 
         menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs,
-                               itemNeighbor, itemOrientation, itemFlowchart);
+                               itemNeighbor, itemOrientation, itemFlowchart, itemCollegePrep);
         menu.show(btnMore, Side.TOP, 0, 0);
+    }
+
+    @FXML
+    private void onOpenCollegePrep() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/college-prep.fxml"));
+            Parent root = loader.load();
+            CollegePrepController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) { ex.printStackTrace(); }
+            });
+            stage.setScene(new Scene(root, 1000, 700));
+            stage.setTitle("LabLife — College Prep");
+        } catch (IOException e) { e.printStackTrace(); }
     }
 
     @FXML

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.CollegePrepController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <!-- Header -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12"
+              style="-fx-background-color: #800000; -fx-padding: 11 24;">
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: transparent; -fx-text-fill: rgba(255,255,255,0.8);
+                           -fx-font-size: 13; -fx-cursor: hand; -fx-padding: 4 10;
+                           -fx-border-color: rgba(255,255,255,0.3); -fx-border-radius: 4; -fx-border-width: 1;"/>
+            <VBox spacing="1">
+                <Label text="College Prep"
+                       style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
+                <Label text="Applications, tests &amp; deadlines"
+                       style="-fx-text-fill: rgba(255,255,255,0.6); -fx-font-size: 11;"/>
+            </VBox>
+        </HBox>
+    </top>
+
+    <!-- Main content -->
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;
+                           -fx-border-color: transparent;">
+            <VBox spacing="28" style="-fx-padding: 36 48;">
+
+                <!-- Stats row -->
+                <HBox spacing="16">
+                    <VBox HBox.hgrow="ALWAYS" spacing="2"
+                          style="-fx-background-color: white; -fx-padding: 16 20;
+                                 -fx-background-radius: 8; -fx-border-color: #e0e0e0;
+                                 -fx-border-radius: 8; -fx-border-width: 1;">
+                        <Label fx:id="lblStatTotal" text="0"
+                               style="-fx-font-size: 30; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                        <Label text="Colleges on list"
+                               style="-fx-font-size: 12; -fx-text-fill: #888888;"/>
+                    </VBox>
+                    <VBox HBox.hgrow="ALWAYS" spacing="2"
+                          style="-fx-background-color: white; -fx-padding: 16 20;
+                                 -fx-background-radius: 8; -fx-border-color: #e0e0e0;
+                                 -fx-border-radius: 8; -fx-border-width: 1;">
+                        <Label fx:id="lblStatNextDeadline" text="—"
+                               style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #1a1a1a;"/>
+                        <Label text="Next deadline"
+                               style="-fx-font-size: 12; -fx-text-fill: #888888;"/>
+                    </VBox>
+                    <VBox HBox.hgrow="ALWAYS" spacing="2"
+                          style="-fx-background-color: white; -fx-padding: 16 20;
+                                 -fx-background-radius: 8; -fx-border-color: #e0e0e0;
+                                 -fx-border-radius: 8; -fx-border-width: 1;">
+                        <Label fx:id="lblStatAccepted" text="0"
+                               style="-fx-font-size: 30; -fx-font-weight: bold; -fx-text-fill: #2e7d32;"/>
+                        <Label text="Accepted"
+                               style="-fx-font-size: 12; -fx-text-fill: #888888;"/>
+                    </VBox>
+                </HBox>
+
+                <!-- My Colleges -->
+                <VBox spacing="10">
+                    <Label text="MY COLLEGES"
+                           style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #bbbbbb;
+                                  -fx-padding: 2 0 0 2;"/>
+                    <VBox fx:id="collegeList" spacing="8"/>
+
+                    <!-- Add college form -->
+                    <VBox spacing="10"
+                          style="-fx-background-color: white; -fx-padding: 16;
+                                 -fx-background-radius: 8; -fx-border-color: #e0e0e0;
+                                 -fx-border-radius: 8; -fx-border-width: 1;">
+                        <Label text="Add a College"
+                               style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <TextField fx:id="tfCollegeName" promptText="College name (e.g. University of Michigan)"
+                                       HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <ComboBox fx:id="cbAppType" prefWidth="90"/>
+                        </HBox>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <DatePicker fx:id="dpDeadline" promptText="Deadline" prefWidth="170"/>
+                            <ComboBox fx:id="cbStatus" prefWidth="140"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button text="+ Add College" onAction="#onAddCollege"
+                                    style="-fx-background-color: white; -fx-text-fill: #800000;
+                                           -fx-font-weight: bold; -fx-padding: 7 18;
+                                           -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: 12;
+                                           -fx-border-color: #800000; -fx-border-radius: 4; -fx-border-width: 1;"/>
+                        </HBox>
+                        <TextField fx:id="tfCollegeNotes" promptText="Notes (optional — e.g. major, scholarship)"/>
+                    </VBox>
+                </VBox>
+
+                <!-- Test Scores -->
+                <VBox spacing="10">
+                    <Label text="TEST SCORES"
+                           style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #bbbbbb;
+                                  -fx-padding: 2 0 0 2;"/>
+                    <VBox fx:id="testList" spacing="8"/>
+
+                    <!-- Add test form -->
+                    <HBox spacing="10" alignment="CENTER_LEFT"
+                          style="-fx-background-color: white; -fx-padding: 14 16;
+                                 -fx-background-radius: 8; -fx-border-color: #e0e0e0;
+                                 -fx-border-radius: 8; -fx-border-width: 1;">
+                        <ComboBox fx:id="cbTestType" prefWidth="80"/>
+                        <DatePicker fx:id="dpTestDate" promptText="Test date" prefWidth="160"/>
+                        <TextField fx:id="tfScore" promptText="Score" prefWidth="80"/>
+                        <TextField fx:id="tfTargetScore" promptText="Target" prefWidth="80"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="+ Add Score" onAction="#onAddTest"
+                                style="-fx-background-color: white; -fx-text-fill: #800000;
+                                       -fx-font-weight: bold; -fx-padding: 7 18;
+                                       -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: 12;
+                                       -fx-border-color: #800000; -fx-border-radius: 4; -fx-border-width: 1;"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Application Checklist -->
+                <VBox spacing="10">
+                    <Label text="CHECKLIST"
+                           style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #bbbbbb;
+                                  -fx-padding: 2 0 0 2;"/>
+                    <VBox fx:id="checklistContainer"
+                          style="-fx-background-color: white; -fx-background-radius: 8;
+                                 -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-border-width: 1;"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="tfCustomTask" promptText="Add a custom task…"
+                                   HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button text="+ Add Task" onAction="#onAddCustomTask"
+                                style="-fx-background-color: white; -fx-text-fill: #800000;
+                                       -fx-font-weight: bold; -fx-padding: 7 16;
+                                       -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: 12;
+                                       -fx-border-color: #800000; -fx-border-radius: 4; -fx-border-width: 1;"/>
+                    </HBox>
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>
