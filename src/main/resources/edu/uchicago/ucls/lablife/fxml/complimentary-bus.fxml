@@ -4,6 +4,7 @@
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
             fx:controller="edu.uchicago.ucls.lablife.controllers.ComplimentaryBusController"
             style="-fx-background-color: #f4f4f4;">
 
@@ -18,6 +19,13 @@
                    style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
             <Label text="/ Complimentary Bus"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <TextField fx:id="searchBar" promptText="Find on page..."
+                       prefWidth="180"
+                       style="-fx-background-color: white; -fx-background-radius: 6;
+                              -fx-border-color: transparent; -fx-padding: 6 10; -fx-font-size: 12;"/>
+            <Label fx:id="lblSearchCount" text=""
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 11; -fx-min-width: 60;"/>
         </HBox>
     </top>
 

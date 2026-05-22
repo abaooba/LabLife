@@ -25,13 +25,17 @@ public class OrientationHubController implements Initializable {
     @FXML private VBox checklistBox;
     @FXML private VBox faqBox;
     @FXML private TextField tfFaqSearch;
+    @FXML private TextField searchBar;
+    @FXML private Label lblSearchCount;
+
+    private final TextHighlighter highlighter = new TextHighlighter();
 
     private Runnable onBack;
     private Set<Integer> completed = new HashSet<>();
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    private static final String[][] CHECKLIST = {
+    public static final String[][] CHECKLIST = {
         {"Pick up your student ID",              "Visit the Main Office to get your ID card"},
         {"Find your locker",                     "Locate your assigned locker and test the combination"},
         {"Locate the library",                   "Great for studying, printing, and quiet work"},
@@ -48,7 +52,7 @@ public class OrientationHubController implements Initializable {
         {"Try the Focus Timer",                  "Open the Planner → Focus Timer to set up your first study session"},
     };
 
-    private static final String[][] FAQ = {
+    public static final String[][] FAQ = {
         {"Where do I get my student ID?",          "Visit the Main Office — they issue IDs at the start of the year and can replace lost ones."},
         {"What is a Peer Leader?",                 "Peer Leaders are upperclassmen trained to help new students get oriented. Check the Peer Leaders tab to find one."},
         {"What is a Maroon Key?",                  "Maroon Keys are student ambassadors who help with tours and new-student events. Great people to reach out to."},
@@ -77,6 +81,17 @@ public class OrientationHubController implements Initializable {
         buildFaq(null);
         tfFaqSearch.textProperty().addListener((obs, old, val) ->
                 buildFaq(val == null || val.isBlank() ? null : val.toLowerCase()));
+
+        searchBar.textProperty().addListener((obs, oldVal, newVal) -> {
+            String q = newVal.trim();
+            if (q.isEmpty()) {
+                highlighter.clear();
+                lblSearchCount.setText("");
+            } else {
+                int count = highlighter.highlight(rootPane.getCenter(), q);
+                lblSearchCount.setText(count > 0 ? count + " found" : "No results");
+            }
+        });
     }
 
     private void buildChecklist() {

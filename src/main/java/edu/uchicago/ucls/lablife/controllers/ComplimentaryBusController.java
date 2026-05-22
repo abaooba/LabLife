@@ -5,6 +5,8 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -17,14 +19,18 @@ import java.util.ResourceBundle;
 
 public class ComplimentaryBusController implements Initializable {
 
+    @FXML private BorderPane rootPane;
     @FXML private ComboBox<String> routeBox;
     @FXML private VBox routeRows;
+    @FXML private TextField searchBar;
+    @FXML private Label lblSearchCount;
 
+    private final TextHighlighter highlighter = new TextHighlighter();
     private Runnable onBack;
 
-    record Stop(String pickup, String intersection, String dropoff) {}
+    public record Stop(String pickup, String intersection, String dropoff) {}
 
-    private static final Map<String, List<Stop>> ROUTES = new LinkedHashMap<>();
+    public static final Map<String, List<Stop>> ROUTES = new LinkedHashMap<>();
 
     static {
         ROUTES.put("West Loop / South Loop", List.of(
@@ -64,6 +70,17 @@ public class ComplimentaryBusController implements Initializable {
         routeBox.getItems().setAll(ROUTES.keySet());
         routeBox.valueProperty().addListener((obs, oldRoute, newRoute) -> renderRoute(newRoute));
         routeBox.getSelectionModel().selectFirst();
+
+        searchBar.textProperty().addListener((obs, oldVal, newVal) -> {
+            String q = newVal.trim();
+            if (q.isEmpty()) {
+                highlighter.clear();
+                lblSearchCount.setText("");
+            } else {
+                int count = highlighter.highlight(routeRows, q);
+                lblSearchCount.setText(count > 0 ? count + " found" : "No results");
+            }
+        });
     }
 
     private void renderRoute(String routeName) {
@@ -75,6 +92,11 @@ public class ComplimentaryBusController implements Initializable {
         routeRows.getChildren().add(header);
         for (Stop stop : stops) {
             routeRows.getChildren().add(buildRow(stop.pickup(), stop.intersection(), stop.dropoff(), false));
+        }
+        if (searchBar != null && !searchBar.getText().isBlank()) {
+            int count = highlighter.highlight(routeRows, searchBar.getText().trim());
+            if (lblSearchCount != null)
+                lblSearchCount.setText(count > 0 ? count + " found" : "No results");
         }
     }
 

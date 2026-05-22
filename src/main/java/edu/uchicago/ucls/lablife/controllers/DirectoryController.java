@@ -54,11 +54,11 @@ public class DirectoryController implements Initializable {
         "-fx-text-fill: #555555; -fx-font-size: 10; -fx-font-weight: bold;" +
         "-fx-padding: 12 0 4 4;";
 
-    record Teacher(String name, String title, String email, String photoPath) {
+    public record Teacher(String name, String title, String email, String photoPath) {
         Teacher(String name, String title, String email) { this(name, title, email, ""); }
         Teacher(String name, String title)               { this(name, title, "", ""); }
     }
-    record Department(String name, String color, List<Teacher> teachers) {}
+    public record Department(String name, String color, List<Teacher> teachers) {}
 
     // ── Photo path shorthands ────────────────────────────────────────────────
 
@@ -70,7 +70,7 @@ public class DirectoryController implements Initializable {
 
     // ── Department data ──────────────────────────────────────────────────────
 
-    private static final List<Department> DEPARTMENTS = List.of(
+    public static final List<Department> DEPARTMENTS = List.of(
 
         // ── U-HIGH ADMINISTRATION ─────────────────────────────────────────────
 
@@ -414,7 +414,7 @@ public class DirectoryController implements Initializable {
         int count = 0;
         for (Department dept : DEPARTMENTS) {
             for (Teacher t : dept.teachers()) {
-                if (matches(t, query)) {
+                if (matches(t, dept.name(), query)) {
                     teacherBox.getChildren().add(buildCard(t, dept.color(), dept.name()));
                     count++;
                 }
@@ -424,10 +424,11 @@ public class DirectoryController implements Initializable {
         lblDeptCount.setText(count + " result" + (count == 1 ? "" : "s"));
     }
 
-    private boolean matches(Teacher t, String query) {
+    private boolean matches(Teacher t, String deptName, String query) {
         return t.name().toLowerCase().contains(query)
             || t.title().toLowerCase().contains(query)
-            || (t.email() != null && t.email().toLowerCase().contains(query));
+            || (t.email() != null && t.email().toLowerCase().contains(query))
+            || deptName.toLowerCase().contains(query);
     }
 
     // ── Rendering ────────────────────────────────────────────────────────────
