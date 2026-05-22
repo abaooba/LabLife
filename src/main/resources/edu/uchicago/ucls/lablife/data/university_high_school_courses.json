@@ -829,6 +829,198 @@
       "credits": "1",
       "prereq": "B+ or better in Intro CS",
       "sem": "Not offered 2026-27"
+    },
+    {
+      "code": "1310",
+      "name": "French 1",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1311",
+      "name": "French 2",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "French 1",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1312",
+      "name": "French 3",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "French 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1313",
+      "name": "French 3 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Departmental recommendation",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1314",
+      "name": "French 4",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "French 3",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1315",
+      "name": "French 4 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "French 3 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1316",
+      "name": "French 5",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "French 4",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1317",
+      "name": "French 5 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "French 4 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1318",
+      "name": "French 6: Explorations in Culture",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "French 5",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1319",
+      "name": "AP French Language and Culture",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "French 5 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1320",
+      "name": "Intensive French",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Grade 11-12 and language requirement completion",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1360",
+      "name": "German 3",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1361",
+      "name": "German 4",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "German 3",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1362",
+      "name": "German 5",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "German 4",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1363",
+      "name": "AP German Language and Culture",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "German 5 with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1370",
+      "name": "Latin 1",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1371",
+      "name": "Latin 2",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Latin 1",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1372",
+      "name": "Latin 2 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Departmental recommendation",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1373",
+      "name": "Latin 3",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Latin 2",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1374",
+      "name": "Latin 3 Advanced",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Latin 2 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1375",
+      "name": "Latin 4",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Latin 3",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1376",
+      "name": "AT Latin Literature",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Latin 3 Advanced with B or better",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1380",
+      "name": "Classical Greek 1",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "None",
+      "sem": "Yearlong"
+    },
+    {
+      "code": "1381",
+      "name": "Classical Greek 2",
+      "dept": "World Languages",
+      "credits": "1",
+      "prereq": "Classical Greek 1",
+      "sem": "Yearlong"
     }
   ]
 }

@@ -1,3 +1,4 @@
+
 package edu.uchicago.ucls.lablife.controllers.planner;
 
 import com.google.gson.Gson;
@@ -118,6 +119,7 @@ public class TodayDashboardController implements Initializable {
         lblDate.setText(today.format(YEAR_FMT));
         loadPhoenixHeroImage();
         addDailyFunFact(today);
+        addDailyMotivationalQuote(today);
 
         List<HomeworkRecord> all = loadHomework();
         populateSchedule(loadSchedule(), today);
@@ -371,6 +373,38 @@ public class TodayDashboardController implements Initializable {
         body.setStyle("-fx-font-size: 13; -fx-text-fill: #333333; -fx-font-style: italic;");
 
         dateCol.getChildren().addAll(header, body);
+    }
+
+    private void addDailyMotivationalQuote(LocalDate date) {
+        LabMotivationalQuotes.DailyQuote dq = LabMotivationalQuotes.quoteForDate(date);
+        if (dq == null || dq.text() == null || dq.text().isBlank()) return;
+        if (lblDate == null || !(lblDate.getParent() instanceof VBox)) return;
+        VBox dateCol = (VBox) lblDate.getParent();
+
+        LabMotivationalQuotes.Rarity rarity = dq.rarity();
+        boolean hasBanner = rarity.banner != null && !rarity.banner.isBlank();
+
+        Label header = new Label("Motivational quote of the day");
+        header.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #800000;"
+                + "-fx-padding: 12 0 0 0;");
+        dateCol.getChildren().add(header);
+
+        if (hasBanner) {
+            Label banner = new Label(rarity.banner);
+            banner.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: white;"
+                    + "-fx-background-color: " + rarity.color + ";"
+                    + "-fx-background-radius: 4; -fx-padding: 2 8 2 8;");
+            HBox bannerRow = new HBox(banner);
+            bannerRow.setPadding(new Insets(2, 0, 0, 0));
+            dateCol.getChildren().add(bannerRow);
+        }
+
+        Label body = new Label(dq.text());
+        body.setWrapText(true);
+        body.setMaxWidth(440);
+        body.setStyle("-fx-font-size: 13; -fx-text-fill: #333333; -fx-font-style: italic;"
+                + "-fx-padding: 2 0 0 0;");
+        dateCol.getChildren().add(body);
     }
 
     private void populateSection(VBox container, List<HomeworkRecord> all, LocalDate date) {
@@ -1070,3 +1104,6 @@ public class TodayDashboardController implements Initializable {
         return card;
     }
 }
+
+
+
