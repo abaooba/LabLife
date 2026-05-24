@@ -47,7 +47,7 @@ public class CourseDataLoader {
         List<String> offeringSemesters = List.of(sem);
 
         return new Course(code, name, dept, credits, "", prerequisites, new ArrayList<>(),
-                         offeringSemesters, "");
+                         offeringSemesters, "", prereqRaw);
     }
 
     private static List<String> parsePrerequisites(String prereqStr) {
