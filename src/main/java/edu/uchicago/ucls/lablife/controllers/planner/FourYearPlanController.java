@@ -384,7 +384,9 @@ public class FourYearPlanController implements Initializable {
         p.notes       = "";
         p.catalogCode = c.code;
         courses.add(p);
+        selected = null;
         saveToDisk();
+        clearForm();
         renderAll();
     }
 
@@ -433,6 +435,7 @@ public class FourYearPlanController implements Initializable {
             built.id = UUID.randomUUID().toString();
             courses.add(built);
         }
+        selected = null;
         saveToDisk();
         clearForm();
         renderAll();
