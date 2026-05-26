@@ -5,8 +5,9 @@ import java.util.List;
 
 public final class LabFunFacts {
 
-    // Daily commit: append one new fact to the end of this list.
-    // The list rotates by date, so today's fact stays the same all day.
+    // 100 lab facts. The list rotates by date, so today's fact stays the same all day.
+    // A date-seeded shuffle scrambles the visit order so the rotation feels random
+    // rather than walking straight down the list.
     public static final List<String> FACTS = List.of(
             "Lab was founded in 1896 by philosopher and education reformer John Dewey.",
             "The Laboratory Schools span Nursery through Grade 12 — one of the few N–12 schools in the country.",
@@ -14,14 +15,111 @@ public final class LabFunFacts {
             "The Phoenix is Lab's symbol, shared with the University of Chicago.",
             "Maroon (#800000) has been Lab's school color for over a century.",
             "Blaine Hall, one of Lab's original buildings, opened in 1903 and is still in daily use.",
-            "Lab pioneered progressive education in the U.S., emphasizing learning by doing."
+            "Lab pioneered progressive education in the U.S., emphasizing learning by doing.",
+            "John Dewey's wife, Alice Chipman Dewey, was Lab's first principal.",
+            "Lab is one of the oldest continuously operating laboratory schools in the world.",
+            "The campus stretches across multiple connected buildings — you can walk from Earl Shapiro to Gordon Parks Arts Hall almost entirely indoors.",
+            "Earl Shapiro Hall, opened in 2013, houses Nursery through 2nd grade.",
+            "Gordon Parks Arts Hall opened in 2015 and is named after the photographer, filmmaker, and U-High alum.",
+            "Gordon Parks himself attended courses at Lab before becoming a celebrated photographer.",
+            "Sasaki Garden in the middle of campus is a quiet outdoor study spot tucked between buildings.",
+            "Judd Hall (the 'C' wing) is named after Charles Hubbard Judd, an early director of the School of Education.",
+            "U-High refers to University High School — the 9th–12th grade portion of Lab.",
+            "Lab's mascot is the Maroons, matching the University of Chicago.",
+            "The Kovler Gym hosts most of U-High's home basketball and volleyball games.",
+            "Lab's library system holds tens of thousands of books across multiple division libraries.",
+            "U-High students traditionally call the upper school's central hallway 'the C-wing' after Judd Hall's wing letter.",
+            "Many Lab teachers hold advanced degrees — a large share have a master's or doctorate.",
+            "Lab offers languages including Spanish, French, Mandarin, and Latin.",
+            "The U-High Midway is the student-run newspaper, in print since 1903.",
+            "U-High's yearbook, the U-Highlights, has been published yearly for over a century.",
+            "Lab is part of the Independent School League (ISL) for athletics.",
+            "Lab's swim team practices at the Myers-McLoraine Pool in the lower-level athletic complex.",
+            "The school's address on Kenwood Avenue puts it just steps from the University of Chicago Bookstore.",
+            "Lab alumni include Pulitzer Prize winners, Nobel laureates' children, and members of the Daley family.",
+            "Sasha and Malia Obama attended Lab while their father taught at the University of Chicago Law School.",
+            "Lab's connection to the University of Chicago gives high school students occasional access to college lectures and labs.",
+            "U-High's Cultural Union plans many of the school's biggest student events.",
+            "STAC — the Student Theater Advisory Committee — runs much of U-High's drama programming.",
+            "Lab's fall play and spring musical are staged in Gordon Parks' Cathy and Bill Osborn Theater.",
+            "Lab's robotics team, FIRST team 4096, has competed at regional and world events.",
+            "Lab's debate team consistently ranks among the strongest in Illinois.",
+            "U-High Model UN competitions take students to conferences across the country each year.",
+            "Lab's Math Team competes in the Chicago-area math league and the AMC contests every year.",
+            "Many Lab students take the AMC 10 or AMC 12 contest each February.",
+            "Lab's chess team has produced multiple state-ranked players over the years.",
+            "The annual 'Senior Prank' tradition is one of the most-anticipated U-High moments each spring.",
+            "Lab's graduation is held in Rockefeller Memorial Chapel on the University of Chicago campus.",
+            "Rockefeller Chapel's bell tower is one of the tallest structures on the U of C campus.",
+            "U-High seniors traditionally receive a chair-rocking moment at the end of graduation.",
+            "Lab uses a rotating block schedule — your classes meet on different days at different times.",
+            "Lab's day usually starts around 8:00 AM with a short break midmorning.",
+            "Lab's lunch periods are split across grade levels in the cafeteria.",
+            "The Lab cafeteria — run by Quest — rotates a menu that includes vegetarian and vegan options.",
+            "U-High students can leave campus during free periods, a privilege many schools don't offer.",
+            "Hyde Park has dozens of independent coffee shops within a 10-minute walk of campus.",
+            "Plein Air Café next to the Robie House is a popular U-High student hangout during free blocks.",
+            "Medici on 57th is a Hyde Park institution and a longtime favorite for Lab students.",
+            "The Frank Lloyd Wright-designed Robie House sits one block from Lab's campus.",
+            "The 57th Street Books bookstore is a short walk from Lab and stocks many U-High summer reading titles.",
+            "Powell's Books on 57th is one of the largest used bookstores in Chicago and is a Hyde Park staple.",
+            "The Smart Museum, on the University of Chicago campus, is free and open to Lab students.",
+            "The Oriental Institute (now the Institute for the Study of Ancient Cultures) is a free walk-up museum near Lab.",
+            "The Regenstein Library is technically a U of C library, but Lab juniors and seniors sometimes get access.",
+            "Lab's Career Day in the spring brings in alumni and parents who work in dozens of fields.",
+            "Students at U-High can apply for summer research positions at U of C labs through Lab faculty connections.",
+            "Lab's college counseling office begins one-on-one meetings with students in junior year.",
+            "Lab consistently sends graduates to highly selective colleges including Ivies, U of C, Stanford, and MIT.",
+            "About a quarter of each Lab class historically matriculates to the University of Chicago.",
+            "Lab's Honor Code is signed by every U-High student at the start of the year.",
+            "U-High doesn't rank students by GPA — there is no class rank or valedictorian.",
+            "Lab's grading scale uses pluses and minuses, with A+ being possible at the high school.",
+            "U-High requires four years of English to graduate.",
+            "Lab's Schoology platform is where most teachers post assignments and grades.",
+            "Lab issues every U-High student a school laptop — usually a MacBook — at the start of 9th grade.",
+            "Lab's Tech Office in C-wing is where students go for laptop repairs and loaner machines.",
+            "U-High's Writer's Center offers peer tutoring on essays and short writing assignments.",
+            "Lab's library staff host research help sessions for major papers and capstone projects.",
+            "Lab's high school students take a required Senior Project in their final year.",
+            "U-High students complete an Independent Reading List requirement most years.",
+            "Lab's freshman seminar 'Freshman Foundations' helps new students transition into the school.",
+            "Lab's affinity groups include Black Students' Association, Asian Students' Association, and many more.",
+            "Lab's Gender and Sexuality Alliance (GSA) is one of the school's longest-running clubs.",
+            "U-High's annual 'Lab Day of Service' sends students to service sites across Chicago.",
+            "Lab's Maroon Key Society is a peer-mentor group for incoming high school students.",
+            "U-High's Peer Leaders are upperclassmen trained to support freshmen during orientation.",
+            "Lab's Student Council (StuCo) hosts dances, spirit weeks, and class-wide events.",
+            "The annual Lab vs. Latin School rivalry is one of U-High's longest-standing sports traditions.",
+            "Lab and U of C share several facilities — the Henry Crown Field House is sometimes used for Lab events.",
+            "Lab's gym, Sunny Gym, is named after a longtime donor family.",
+            "The Lab pool inside the gym complex is regulation depth for competitive swimming.",
+            "U-High's tennis team practices on courts a short walk from the main campus.",
+            "Lab fields cross country teams that train through Jackson Park and the Midway Plaisance.",
+            "The Midway Plaisance — a long park strip just south of Lab — was originally built for the 1893 World's Fair.",
+            "Many Lab events use the Midway for outdoor activities and class group photos.",
+            "Lab's Lower School recess often happens on the rooftop playground above Earl Shapiro Hall.",
+            "Earl Shapiro Hall's rooftop garden is one of the largest rooftop play spaces in any Chicago school.",
+            "Lab's Middle School musical and U-High musical are separate productions each year.",
+            "Lab's jazz ensemble and orchestra perform multiple concerts a year in Gordon Parks Arts Hall.",
+            "Lab's a cappella groups have included groups like Vox Cantorum over the years.",
+            "U-High students can submit work to the school's literary magazine, Renaissance.",
+            "Lab's art studios in Gordon Parks include darkrooms, ceramics, and digital media spaces.",
+            "Lab's photography program has a dedicated darkroom that students still use for film prints.",
+            "U-High's annual art show fills the Gordon Parks lobby with student work each spring.",
+            "Lab's music program loans instruments to students who don't own their own.",
+            "U-High's college essay workshops run through both English class and the college counseling office.",
+            "Lab's school store sells Maroon merchandise — sweatshirts, hats, mugs, and stickers.",
+            "Lab's alumni network is global, with regional alumni events held in cities across the U.S. and abroad.",
+            "Lab's history archives include student newspapers, yearbooks, and photographs dating back to the 1890s.",
+            "Lab's mission centers on 'teaching by doing' — the same phrase John Dewey championed in 1896."
     );
 
     private LabFunFacts() {}
 
     public static String factForDate(LocalDate date) {
         if (FACTS.isEmpty()) return "";
-        int index = Math.floorMod(date.toEpochDay(), FACTS.size());
+        long seed = date.toEpochDay() * 2654435761L;
+        int index = Math.floorMod(seed, FACTS.size());
         return FACTS.get(index);
     }
 }

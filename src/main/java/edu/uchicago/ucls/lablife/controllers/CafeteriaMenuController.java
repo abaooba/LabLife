@@ -9,6 +9,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -31,6 +32,8 @@ public class CafeteriaMenuController implements Initializable {
     @FXML private Button btnRefresh;
     @FXML private Label lblLoading;
     @FXML private WebView webView;
+    @FXML private TextField searchBar;
+    @FXML private Label lblSearchCount;
 
     private WebEngine webEngine;
     private int textSize = 12;
@@ -49,6 +52,22 @@ public class CafeteriaMenuController implements Initializable {
             lblLoading.setManaged(loading);
         });
         webEngine.load(MENU_URL);
+
+        searchBar.textProperty().addListener((obs, oldVal, newVal) -> {
+            String q = newVal.trim();
+            if (q.isEmpty()) {
+                webEngine.executeScript("window.getSelection().removeAllRanges()");
+                lblSearchCount.setText("");
+            } else {
+                boolean found = (boolean) webEngine.executeScript(
+                    "window.find('" + escapeJs(q) + "', false, false, true)");
+                lblSearchCount.setText(found ? "Found" : "No results");
+            }
+        });
+    }
+
+    private String escapeJs(String s) {
+        return s.replace("\\", "\\\\").replace("'", "\\'");
     }
 
     @FXML

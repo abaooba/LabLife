@@ -15,7 +15,7 @@
               style="-fx-background-color: #800000; -fx-padding: 14 20;">
             <Label text="LabLife"
                    style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
-            <Label text="/ New Assignment"
+            <Label fx:id="lblHeaderMode" text="/ New Assignment"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
         </HBox>
     </top>

@@ -93,6 +93,10 @@ public class CollegePrepController implements Initializable {
         cbAppType.setValue("RD");
         cbStatus.setValue("Considering");
         cbTestType.setValue("SAT");
+        cbTestType.valueProperty().addListener((obs, o, type) -> updateScoreHints(type));
+        updateScoreHints("SAT");
+        restrictToDigits(tfScore);
+        restrictToDigits(tfTargetScore);
         data = loadData();
         Set<String> ids = data.checklist.stream().map(c -> c.id).collect(Collectors.toSet());
         DEFAULTS.stream().filter(d -> !ids.contains(d.id)).forEach(data.checklist::add);
@@ -297,17 +301,29 @@ public class CollegePrepController implements Initializable {
 
     @FXML
     private void onAddTest() {
+        String type = cbTestType.getValue();
+        int[] range = scoreRange(type);
         TestScore t = new TestScore();
         t.id   = UUID.randomUUID().toString();
-        t.type = cbTestType.getValue();
+        t.type = type;
         t.date = dpTestDate.getValue() != null ? dpTestDate.getValue().toString() : null;
         if (!tfScore.getText().trim().isEmpty()) {
-            try { t.score = Integer.parseInt(tfScore.getText().trim()); }
-            catch (NumberFormatException ex) { alert("Score must be a number."); return; }
+            try {
+                int v = Integer.parseInt(tfScore.getText().trim());
+                if (v < range[0] || v > range[1]) {
+                    alert(type + " scores must be between " + range[0] + " and " + range[1] + "."); return;
+                }
+                t.score = v;
+            } catch (NumberFormatException ex) { alert("Score must be a number."); return; }
         }
         if (!tfTargetScore.getText().trim().isEmpty()) {
-            try { t.target = Integer.parseInt(tfTargetScore.getText().trim()); }
-            catch (NumberFormatException ex) { alert("Target must be a number."); return; }
+            try {
+                int v = Integer.parseInt(tfTargetScore.getText().trim());
+                if (v < range[0] || v > range[1]) {
+                    alert(type + " target must be between " + range[0] + " and " + range[1] + "."); return;
+                }
+                t.target = v;
+            } catch (NumberFormatException ex) { alert("Target must be a number."); return; }
         }
         data.tests.add(t);
         saveToDisk(); renderTests();
@@ -368,6 +384,28 @@ public class CollegePrepController implements Initializable {
         b.setOnMouseEntered(e -> b.setStyle(base + "-fx-text-fill: #ff6666;"));
         b.setOnMouseExited(e  -> b.setStyle(base + "-fx-text-fill: #cccccc;"));
         return b;
+    }
+
+    private int[] scoreRange(String type) {
+        return switch (type != null ? type : "") {
+            case "SAT" -> new int[]{400, 1600};
+            case "ACT" -> new int[]{1, 36};
+            case "AP"  -> new int[]{1, 5};
+            default    -> new int[]{0, Integer.MAX_VALUE};
+        };
+    }
+
+    private void updateScoreHints(String type) {
+        int[] r = scoreRange(type);
+        String hint = r[1] == Integer.MAX_VALUE ? "Score" : r[0] + "–" + r[1];
+        tfScore.setPromptText(hint);
+        tfTargetScore.setPromptText(hint);
+    }
+
+    private void restrictToDigits(TextField tf) {
+        tf.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && !newVal.matches("\\d*")) tf.setText(newVal.replaceAll("[^\\d]", ""));
+        });
     }
 
     private void alert(String msg) {

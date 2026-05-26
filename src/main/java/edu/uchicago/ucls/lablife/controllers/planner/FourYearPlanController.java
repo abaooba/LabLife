@@ -32,10 +32,12 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -84,6 +86,45 @@ public class FourYearPlanController implements Initializable {
     private static final String[] TERMS      = { "Full Year", "Fall", "Winter", "Spring" };
     private static final String[] STATUSES   = { "Considering", "Planned", "In Progress", "Completed" };
 
+    private static final List<String> HISTORY_TIER1 = List.of("early world history");
+    private static final List<String> HISTORY_TIER2 = List.of(
+        "modern global history",
+        "modern world religions",
+        "at modern european history",
+        "at modern global history",
+        "at worlds of asia"
+    );
+    private static final List<String> HISTORY_TIER3 = List.of(
+        "united states history",
+        "at united states history",
+        "at african american history",
+        "at latinx histories",
+        "at native american histories"
+    );
+    private static final List<String> HISTORY_ELECTIVES_11_12 = List.of(
+        "economics: theory and application",
+        "at war and violence in world history",
+        "at comparative politics and global international relations"
+    );
+    private static final List<String> ENGLISH_3_OPTIONS = List.of(
+        "a good life",
+        "everybody's the hero",
+        "love and war",
+        "contemporary latina literature",
+        "much madness: haunting stories and irrationality in the modern world"
+    );
+    /**
+     * Math placement entry points — freshmen are placed by the department at one
+     * of these levels (not everyone starts in Algebra I).
+     */
+    private static final List<String> MATH_YEAR_1_PLACEMENTS = List.of(
+        "algebra i",
+        "geometry",
+        "advanced algebra",
+        "accelerated advanced algebra/trigonometry",
+        "discrete mathematics and statistics"
+    );
+
     /** Lab Schools graduation requirements (credits per subject area). */
     private static final Map<String, Double> REQUIREMENTS = buildRequirements();
 
@@ -121,6 +162,7 @@ public class FourYearPlanController implements Initializable {
 
         cbCatalogYear.getItems().addAll(YEAR_NAMES);
         cbCatalogYear.setValue(YEAR_NAMES[0]);
+        cbCatalogYear.valueProperty().addListener((obs, oldV, newV) -> renderCatalog());
 
         try {
             courseDatabase = CourseDataLoader.loadCourses();
@@ -143,6 +185,7 @@ public class FourYearPlanController implements Initializable {
         renderYear(col3, 3, lblYear3Credits);
         renderYear(col4, 4, lblYear4Credits);
         renderRequirements();
+        if (catalogResults != null) renderCatalog();
         lblTotalCredits.setText(String.format(
             "%.1f credits planned  ·  %s",
             totalCredits(), graduationProgressSummary()));
@@ -297,25 +340,52 @@ public class FourYearPlanController implements Initializable {
         }
 
         String q = tfCatalogSearch.getText() == null ? "" : tfCatalogSearch.getText().toLowerCase().trim();
+        String yearName = cbCatalogYear.getValue();
+        int targetYear = yearName == null ? 1 : yearIndexFor(yearName);
 
-        List<Course> filtered = courseDatabase.values().stream()
+        Set<String> alreadyPlannedCodes = courses.stream()
+            .map(c -> c.catalogCode)
+            .filter(s -> s != null && !s.isBlank())
+            .collect(Collectors.toSet());
+
+        List<Course> matchedByQuery = courseDatabase.values().stream()
+            .filter(c -> !alreadyPlannedCodes.contains(c.code))
             .filter(c -> q.isEmpty()
                       || c.name.toLowerCase().contains(q)
                       || c.code.toLowerCase().contains(q)
                       || (c.department != null && c.department.toLowerCase().contains(q)))
+            .toList();
+
+        List<Course> available = matchedByQuery.stream()
+            .filter(c -> isCourseAvailableInYear(c, targetYear))
             .sorted(Comparator.comparing((Course c) -> c.department == null ? "" : c.department)
                               .thenComparing(c -> c.name))
             .limit(200)
             .toList();
 
-        if (filtered.isEmpty()) {
-            Label none = new Label("No matching courses.");
-            none.setStyle("-fx-text-fill: #888888; -fx-font-style: italic; -fx-font-size: 11;");
+        int hiddenCount = matchedByQuery.size() - available.size();
+
+        if (available.isEmpty()) {
+            Label none = new Label(hiddenCount > 0
+                ? "No courses unlocked for " + yearName + " yet.\nPlan prerequisites in earlier years first."
+                : "No matching courses.");
+            none.setStyle("-fx-text-fill: #888888; -fx-font-style: italic; -fx-font-size: 11; -fx-wrap-text: true;");
+            none.setWrapText(true);
             catalogResults.getChildren().add(none);
             return;
         }
 
-        Map<String, List<Course>> byDept = filtered.stream()
+        if (hiddenCount > 0) {
+            Label hint = new Label(hiddenCount + " course"
+                + (hiddenCount == 1 ? "" : "s")
+                + " hidden — prerequisites not met for " + yearName + ".");
+            hint.setStyle("-fx-font-size: 9; -fx-text-fill: #888888; -fx-font-style: italic; "
+                        + "-fx-padding: 0 0 4 2; -fx-wrap-text: true;");
+            hint.setWrapText(true);
+            catalogResults.getChildren().add(hint);
+        }
+
+        Map<String, List<Course>> byDept = available.stream()
             .collect(Collectors.groupingBy(
                 c -> c.department == null ? "Other" : c.department,
                 LinkedHashMap::new,
@@ -329,6 +399,162 @@ public class FourYearPlanController implements Initializable {
                 catalogResults.getChildren().add(buildCatalogRow(c));
             }
         }
+    }
+
+    /**
+     * Returns true if the given catalog course can be taken in the target year
+     * given the user's current plan. Department-specific rules first; everything
+     * else falls back to generic prerequisite-name matching.
+     */
+    private boolean isCourseAvailableInYear(Course course, int targetYear) {
+        if (course == null) return false;
+        String dept = course.department == null ? "" : course.department;
+        String name = course.name == null ? "" : course.name;
+        String nameLow = name.toLowerCase();
+        String code = course.code == null ? "" : course.code;
+        Set<String> earlier = collectEarlierPlannedNames(targetYear);
+
+        if ("English".equalsIgnoreCase(dept))          return englishAvailable(name, nameLow, code, targetYear);
+        if ("History".equalsIgnoreCase(dept))          return historyAvailable(nameLow, targetYear, earlier);
+        if ("Mathematics".equalsIgnoreCase(dept))      return mathAvailable(course, nameLow, targetYear, earlier);
+        if ("Science".equalsIgnoreCase(dept))          return scienceAvailable(course, nameLow, targetYear, earlier);
+        if ("Computer Science".equalsIgnoreCase(dept)) return csAvailable(course, nameLow, targetYear, earlier);
+        return genericPrereqMet(course, targetYear, earlier);
+    }
+
+    private Set<String> collectEarlierPlannedNames(int targetYear) {
+        return courses.stream()
+            .filter(c -> c.year < targetYear && c.courseName != null)
+            .map(c -> c.courseName.toLowerCase().trim())
+            .collect(Collectors.toSet());
+    }
+
+    /**
+     * English: Freshman year is English 1 only. Sophomore year is English 2
+     * plus English Seminar (half-year supplement). Juniors pick from the
+     * 13xxx "English 3" electives. Seniors pick from 14xxx half-year senior
+     * English electives.
+     */
+    private boolean englishAvailable(String name, String nameLow, String code, int year) {
+        if (year == 1) return name.equals("English 1");
+        if (year == 2) return name.equals("English 2") || nameLow.startsWith("english seminar");
+        if (year == 3) return code.startsWith("13");
+        if (year == 4) return code.startsWith("14");
+        return false;
+    }
+
+    /**
+     * History tier gating: must complete each tier before moving to the next.
+     * Tier 1 (Early World History) only freshman year; Tier 2 sophomore+ once
+     * T1 is planned earlier; Tier 3 junior+ once both T1 and T2 are planned
+     * earlier. Grade 11/12 electives open up junior year.
+     */
+    private boolean historyAvailable(String nameLow, int year, Set<String> earlier) {
+        boolean hasT1 = HISTORY_TIER1.stream().anyMatch(earlier::contains);
+        boolean hasT2 = HISTORY_TIER2.stream().anyMatch(earlier::contains);
+
+        if (HISTORY_TIER1.contains(nameLow)) return year == 1;
+        if (HISTORY_TIER2.contains(nameLow)) return year >= 2 && hasT1;
+        if (HISTORY_TIER3.contains(nameLow)) return year >= 3 && hasT1 && hasT2;
+        if (HISTORY_ELECTIVES_11_12.contains(nameLow)) {
+            if (nameLow.contains("comparative politics")) return year >= 3 && hasT1 && hasT2;
+            return year >= 3;
+        }
+        return false;
+    }
+
+    /**
+     * Math: Students are placed by the department at one of several entry
+     * points (Algebra I, Geometry, Advanced Algebra, AAAT, or Discrete).
+     * Until the student has planned a math course, all 5 placement entries
+     * are available regardless of year — a sophomore who skipped freshman
+     * math still gets the full placement choice. Once a math course is in
+     * the plan, subsequent years follow the prerequisite chain.
+     */
+    private boolean mathAvailable(Course course, String nameLow, int year, Set<String> earlier) {
+        boolean alreadyOnMathChain = courses.stream()
+            .filter(c -> c.year < year)
+            .anyMatch(c -> "Math".equals(c.subject));
+        if (!alreadyOnMathChain) return MATH_YEAR_1_PLACEMENTS.contains(nameLow);
+        return genericPrereqMet(course, year, earlier);
+    }
+
+    /**
+     * Science: The first science course must be Biology, so freshman year is
+     * Biology only. After Biology is planned, sophomore year opens Foundations
+     * of Chemistry, Chemistry, and Accelerated Chemistry. Further sciences
+     * unlock via the standard prereq chain.
+     */
+    private boolean scienceAvailable(Course course, String nameLow, int year, Set<String> earlier) {
+        if (year == 1) return nameLow.equals("biology");
+        return genericPrereqMet(course, year, earlier);
+    }
+
+    /**
+     * Computer Science: Intro to Computer Science is required freshman year,
+     * so it's the only freshman CS option. Sophomore+ years open up to any CS
+     * course (subject to prereq chains).
+     */
+    private boolean csAvailable(Course course, String nameLow, int year, Set<String> earlier) {
+        if (year == 1) return nameLow.equals("introduction to computer science");
+        return genericPrereqMet(course, year, earlier);
+    }
+
+    private boolean genericPrereqMet(Course course, int year, Set<String> earlier) {
+        String prereq = course.rawPrereq;
+        if (prereq == null || prereq.isBlank() || prereq.equalsIgnoreCase("None")) return true;
+        String pl = prereq.toLowerCase();
+
+        if (pl.contains("two years of science")) {
+            long ys = courses.stream()
+                .filter(c -> c.year < year && "Science".equals(c.subject))
+                .count();
+            if (ys < 2) return false;
+        }
+        if (pl.contains("placement") || pl.contains("departmental")
+                || pl.contains("interview") || pl.contains("language requirement")) {
+            return true;
+        }
+        if (pl.matches(".*grade\\s*1[12].*")) return year >= 3;
+        if (pl.contains("english 3")) {
+            return ENGLISH_3_OPTIONS.stream().anyMatch(earlier::contains);
+        }
+
+        Set<String> referenced = collectReferencedCourseNames(course, pl);
+        if (referenced.isEmpty()) return true;
+
+        // A planned course satisfies a prereq if its name equals or contains the
+        // referenced name (e.g. "Accelerated Chemistry" satisfies a "Chemistry"
+        // prereq). The reverse is NOT true — a less-advanced course doesn't
+        // satisfy a more-advanced prereq.
+        return referenced.stream().anyMatch(ref ->
+            earlier.stream().anyMatch(en -> en.equals(ref) || en.contains(ref))
+        );
+    }
+
+    private Set<String> collectReferencedCourseNames(Course course, String pl) {
+        Set<String> referenced = new HashSet<>();
+        for (Course other : courseDatabase.values()) {
+            if (other == course || other.name == null) continue;
+            String low = other.name.toLowerCase();
+            if (low.length() < 4) continue;
+            if (pl.contains(low)) referenced.add(low);
+        }
+        if (pl.contains("aaat")) referenced.add("accelerated advanced algebra/trigonometry");
+        if (pl.contains("tsdmt")) referenced.add("trigonometry, statistics, and discrete math topics");
+        if (pl.contains("discrete math")) referenced.add("discrete mathematics and statistics");
+        if (pl.contains("intro to computer science")
+                || pl.contains("intro to cs")
+                || pl.contains("intro cs")) {
+            referenced.add("introduction to computer science");
+        }
+        if (pl.contains("ap cs") || pl.contains("ap computer science")) {
+            referenced.add("ap computer science");
+        }
+        if (pl.contains("advanced programming")) {
+            referenced.add("advanced programming: python");
+        }
+        return referenced;
     }
 
     private VBox buildCatalogRow(Course c) {
@@ -384,8 +610,11 @@ public class FourYearPlanController implements Initializable {
         p.notes       = "";
         p.catalogCode = c.code;
         courses.add(p);
+        selected = null;
         saveToDisk();
+        clearForm();
         renderAll();
+        renderCatalog();
     }
 
     private static String normalizeTerm(String semester) {
@@ -433,6 +662,7 @@ public class FourYearPlanController implements Initializable {
             built.id = UUID.randomUUID().toString();
             courses.add(built);
         }
+        selected = null;
         saveToDisk();
         clearForm();
         renderAll();

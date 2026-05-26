@@ -1,10 +1,15 @@
 package edu.uchicago.ucls.lablife.controllers;
 
+import edu.uchicago.ucls.lablife.App;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.stage.Stage;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
@@ -18,6 +23,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.input.MouseEvent;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -54,11 +60,11 @@ public class DirectoryController implements Initializable {
         "-fx-text-fill: #555555; -fx-font-size: 10; -fx-font-weight: bold;" +
         "-fx-padding: 12 0 4 4;";
 
-    record Teacher(String name, String title, String email, String photoPath) {
+    public record Teacher(String name, String title, String email, String photoPath) {
         Teacher(String name, String title, String email) { this(name, title, email, ""); }
         Teacher(String name, String title)               { this(name, title, "", ""); }
     }
-    record Department(String name, String color, List<Teacher> teachers) {}
+    public record Department(String name, String color, List<Teacher> teachers) {}
 
     // ── Photo path shorthands ────────────────────────────────────────────────
 
@@ -70,7 +76,7 @@ public class DirectoryController implements Initializable {
 
     // ── Department data ──────────────────────────────────────────────────────
 
-    private static final List<Department> DEPARTMENTS = List.of(
+    public static final List<Department> DEPARTMENTS = List.of(
 
         // ── U-HIGH ADMINISTRATION ─────────────────────────────────────────────
 
@@ -414,7 +420,7 @@ public class DirectoryController implements Initializable {
         int count = 0;
         for (Department dept : DEPARTMENTS) {
             for (Teacher t : dept.teachers()) {
-                if (matches(t, query)) {
+                if (matches(t, dept.name(), query)) {
                     teacherBox.getChildren().add(buildCard(t, dept.color(), dept.name()));
                     count++;
                 }
@@ -424,10 +430,11 @@ public class DirectoryController implements Initializable {
         lblDeptCount.setText(count + " result" + (count == 1 ? "" : "s"));
     }
 
-    private boolean matches(Teacher t, String query) {
+    private boolean matches(Teacher t, String deptName, String query) {
         return t.name().toLowerCase().contains(query)
             || t.title().toLowerCase().contains(query)
-            || (t.email() != null && t.email().toLowerCase().contains(query));
+            || (t.email() != null && t.email().toLowerCase().contains(query))
+            || deptName.toLowerCase().contains(query);
     }
 
     // ── Rendering ────────────────────────────────────────────────────────────
@@ -499,7 +506,16 @@ public class DirectoryController implements Initializable {
         return card;
     }
 
-    @FXML private void onBack() { if (onBack != null) onBack.run(); }
+    @FXML private void onBack() {
+        if (onBack != null) { onBack.run(); return; }
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) btnBack.getScene().getWindow();
+            stage.setScene(new Scene(root, 900, 640));
+            stage.setTitle("LabLife — Today's Overview");
+        } catch (IOException e) { e.printStackTrace(); }
+    }
 
     @FXML
     private void onSettings() {

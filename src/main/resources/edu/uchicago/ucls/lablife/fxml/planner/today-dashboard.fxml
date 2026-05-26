@@ -166,6 +166,11 @@
         <HBox alignment="CENTER_RIGHT" spacing="10"
               style="-fx-background-color: white; -fx-padding: 14 20;
                      -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
+            <Button text="Clear All" onAction="#onClearAll"
+                    style="-fx-background-color: white; -fx-text-fill: #cc0000;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #cc0000; -fx-border-width: 1; -fx-border-radius: 4;"/>
             <Button fx:id="btnMore" text="Other ▾" onAction="#onOpenMore"
                     style="-fx-background-color: white; -fx-text-fill: #800000;
                            -fx-font-size: 13; -fx-font-weight: bold;

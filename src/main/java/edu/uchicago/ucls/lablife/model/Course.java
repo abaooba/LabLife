@@ -12,10 +12,11 @@ public class Course {
     public final List<String> corequisites;
     public final List<String> offeringSemesters;
     public final String notes;
+    public final String rawPrereq;
 
     public Course(String code, String name, String department, double credits, String description,
                   List<String> prerequisites, List<String> corequisites, List<String> offeringSemesters,
-                  String notes) {
+                  String notes, String rawPrereq) {
         this.code = code;
         this.name = name;
         this.department = department;
@@ -25,6 +26,7 @@ public class Course {
         this.corequisites = corequisites;
         this.offeringSemesters = offeringSemesters;
         this.notes = notes;
+        this.rawPrereq = rawPrereq;
     }
 
     @Override

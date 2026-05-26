@@ -1,12 +1,16 @@
+
 package edu.uchicago.ucls.lablife.controllers.planner;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
+import edu.uchicago.ucls.lablife.controllers.ComplimentaryBusController;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
-import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
 import edu.uchicago.ucls.lablife.controllers.FourYearPlannerController;
+import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
 import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
+import edu.uchicago.ucls.lablife.controllers.SummerLabController;
+import edu.uchicago.ucls.lablife.controllers.TransitController;
 import edu.uchicago.ucls.lablife.controllers.map.RoomRepository;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -118,6 +122,7 @@ public class TodayDashboardController implements Initializable {
         lblDate.setText(today.format(YEAR_FMT));
         loadPhoenixHeroImage();
         addDailyFunFact(today);
+        addDailyMotivationalQuote(today);
 
         List<HomeworkRecord> all = loadHomework();
         populateSchedule(loadSchedule(), today);
@@ -198,10 +203,17 @@ public class TodayDashboardController implements Initializable {
         row.setStyle(base + " -fx-background-color: white;");
 
         String icon = switch (r.category()) {
-            case "Rooms"       -> "📍";
-            case "Assignments" -> "📋";
-            case "My Schedule" -> "📅";
-            default            -> "•";
+            case "Rooms"              -> "📍";
+            case "Assignments"        -> "📋";
+            case "My Schedule"        -> "📅";
+            case "Faculty & Staff"    -> "👤";
+            case "Hyde Park"          -> "🗺";
+            case "Transit"            -> "🚂";
+            case "Summer Lab"         -> "☀";
+            case "Complimentary Bus"  -> "🚌";
+            case "FAQ"                -> "❓";
+            case "Checklist"          -> "✓";
+            default                   -> "•";
         };
         Label iconLbl = new Label(icon);
         iconLbl.setStyle("-fx-font-size: 15;");
@@ -275,6 +287,68 @@ public class TodayDashboardController implements Initializable {
                         });
                 }
             } catch (Exception ignored) {}
+        }
+
+        // Faculty & Staff
+        for (DirectoryController.Department dept : DirectoryController.DEPARTMENTS) {
+            dept.teachers().stream()
+                .filter(t -> !t.name().startsWith("To be"))
+                .filter(t -> matches(lower, t.name(), t.title(), t.email(), dept.name()))
+                .limit(MAX_PER_CATEGORY)
+                .forEach(t -> {
+                    String sub = t.title() + " · " + dept.name();
+                    results.add(new SR("Faculty & Staff", t.name(), sub, this::onOpenDirectory));
+                });
+        }
+
+        // Hyde Park places
+        NeighborhoodController.PLACES.stream()
+            .filter(p -> matches(lower, p.name(), p.address(), p.description(), p.badge()))
+            .limit(MAX_PER_CATEGORY)
+            .forEach(p -> results.add(new SR("Hyde Park",
+                p.name(), p.distance() + " · " + p.address(), this::onOpenNeighborhood)));
+
+        // Transit options
+        TransitController.OPTIONS.stream()
+            .filter(o -> matches(lower, o.route(), o.stop(), o.walk()))
+            .limit(MAX_PER_CATEGORY)
+            .forEach(o -> results.add(new SR("Transit",
+                o.route() + " — " + o.stop(), o.walk(), this::onOpenTransit)));
+
+        // Summer Lab programs
+        SummerLabController.PROGRAMS_6_8.stream()
+            .filter(p -> matches(lower, p.name(), p.sessions(), p.time()))
+            .limit(MAX_PER_CATEGORY)
+            .forEach(p -> results.add(new SR("Summer Lab",
+                p.name(), p.sessions() + " · " + p.time(), this::onOpenSummerLab)));
+
+        // Complimentary bus routes & stops
+        ComplimentaryBusController.ROUTES.forEach((routeName, stops) -> {
+            if (matches(lower, routeName)) {
+                results.add(new SR("Complimentary Bus", routeName,
+                    stops.size() + " stops", this::onOpenNeighborhood));
+            }
+            stops.stream()
+                .filter(s -> matches(lower, s.intersection(), s.pickup(), s.dropoff(), routeName))
+                .limit(3)
+                .forEach(s -> results.add(new SR("Complimentary Bus",
+                    routeName + " · " + s.intersection(),
+                    s.pickup() + " / " + s.dropoff(), this::onOpenNeighborhood)));
+        });
+
+        // Orientation FAQ
+        for (String[] qa : OrientationHubController.FAQ) {
+            if (matches(lower, qa[0], qa[1])) {
+                String preview = qa[1].length() > 70 ? qa[1].substring(0, 70) + "…" : qa[1];
+                results.add(new SR("FAQ", qa[0], preview, this::onOpenOrientationHub));
+            }
+        }
+
+        // New student checklist
+        for (String[] item : OrientationHubController.CHECKLIST) {
+            if (matches(lower, item[0], item[1])) {
+                results.add(new SR("Checklist", item[0], item[1], this::onOpenOrientationHub));
+            }
         }
 
         return results;
@@ -373,6 +447,38 @@ public class TodayDashboardController implements Initializable {
         dateCol.getChildren().addAll(header, body);
     }
 
+    private void addDailyMotivationalQuote(LocalDate date) {
+        LabMotivationalQuotes.DailyQuote dq = LabMotivationalQuotes.quoteForDate(date);
+        if (dq == null || dq.text() == null || dq.text().isBlank()) return;
+        if (lblDate == null || !(lblDate.getParent() instanceof VBox)) return;
+        VBox dateCol = (VBox) lblDate.getParent();
+
+        LabMotivationalQuotes.Rarity rarity = dq.rarity();
+        boolean hasBanner = rarity.banner != null && !rarity.banner.isBlank();
+
+        Label header = new Label("Motivational quote of the day");
+        header.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #800000;"
+                + "-fx-padding: 12 0 0 0;");
+        dateCol.getChildren().add(header);
+
+        if (hasBanner) {
+            Label banner = new Label(rarity.banner);
+            banner.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: white;"
+                    + "-fx-background-color: " + rarity.color + ";"
+                    + "-fx-background-radius: 4; -fx-padding: 2 8 2 8;");
+            HBox bannerRow = new HBox(banner);
+            bannerRow.setPadding(new Insets(2, 0, 0, 0));
+            dateCol.getChildren().add(bannerRow);
+        }
+
+        Label body = new Label(dq.text());
+        body.setWrapText(true);
+        body.setMaxWidth(440);
+        body.setStyle("-fx-font-size: 13; -fx-text-fill: #333333; -fx-font-style: italic;"
+                + "-fx-padding: 2 0 0 0;");
+        dateCol.getChildren().add(body);
+    }
+
     private void populateSection(VBox container, List<HomeworkRecord> all, LocalDate date) {
         List<HomeworkRecord> items = all.stream()
                 .filter(r -> date.toString().equals(r.dueDate))
@@ -419,6 +525,35 @@ public class TodayDashboardController implements Initializable {
         }
 
         return card;
+    }
+
+    @FXML
+    private void onClearAll() {
+        javafx.scene.control.Alert confirm = new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.CONFIRMATION,
+                "This will permanently delete all assignments, tests, quizzes, schedule blocks, and events. This cannot be undone.",
+                javafx.scene.control.ButtonType.OK,
+                javafx.scene.control.ButtonType.CANCEL);
+        confirm.setHeaderText("Clear all planner data?");
+        confirm.setTitle("LabLife");
+        confirm.showAndWait().ifPresent(btn -> {
+            if (btn != javafx.scene.control.ButtonType.OK) return;
+            java.nio.file.Path[] files = {
+                AssignmentCompletionController.SAVE_FILE,
+                RecurringScheduleController.SAVE_FILE,
+                EVENTS_FILE
+            };
+            for (java.nio.file.Path p : files) {
+                try { java.nio.file.Files.deleteIfExists(p); } catch (java.io.IOException ignored) {}
+            }
+            try {
+                FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                Parent root = loader.load();
+                Stage stage = (Stage) rootPane.getScene().getWindow();
+                stage.setScene(new Scene(root, 900, 640));
+                stage.setTitle("LabLife — Today's Overview");
+            } catch (IOException e) { e.printStackTrace(); }
+        });
     }
 
     @FXML
@@ -1069,4 +1204,43 @@ public class TodayDashboardController implements Initializable {
         card.getChildren().addAll(accent, content, countdown);
         return card;
     }
+
+    private void onOpenTransit() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/transit-view.fxml"));
+            Parent root = loader.load();
+            edu.uchicago.ucls.lablife.controllers.TransitController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader home = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    stage.setScene(new Scene(home.load(), 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) { ex.printStackTrace(); }
+            });
+            stage.setScene(new Scene(root, 900, 640));
+            stage.setTitle("LabLife — Transit Helper");
+        } catch (IOException e) { e.printStackTrace(); }
+    }
+
+    private void onOpenSummerLab() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/summer-lab.fxml"));
+            Parent root = loader.load();
+            edu.uchicago.ucls.lablife.controllers.SummerLabController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader home = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    stage.setScene(new Scene(home.load(), 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) { ex.printStackTrace(); }
+            });
+            stage.setScene(new Scene(root, 1000, 680));
+            stage.setTitle("LabLife — Summer Lab");
+        } catch (IOException e) { e.printStackTrace(); }
+    }
 }
+
+
+

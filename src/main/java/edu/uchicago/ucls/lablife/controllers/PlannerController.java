@@ -11,6 +11,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.ColorCodedPlannerController
 import edu.uchicago.ucls.lablife.controllers.planner.CourseCatalogController;
 import edu.uchicago.ucls.lablife.controllers.planner.FocusTimerController;
 import edu.uchicago.ucls.lablife.controllers.planner.FourYearPlanController;
+import edu.uchicago.ucls.lablife.controllers.planner.GradeCalculatorController;
 import edu.uchicago.ucls.lablife.controllers.planner.LABRetreatsController;
 import edu.uchicago.ucls.lablife.controllers.planner.EventRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.HomeworkEntryController;
@@ -22,6 +23,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleBlock;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleController;
 import edu.uchicago.ucls.lablife.controllers.planner.SchoologySignInController;
 import edu.uchicago.ucls.lablife.controllers.planner.LaptopRequestController;
+import edu.uchicago.ucls.lablife.controllers.planner.NotesController;
 import edu.uchicago.ucls.lablife.controllers.planner.WriterCenterController;
 import edu.uchicago.ucls.lablife.model.Assignment;
 import javafx.fxml.FXML;
@@ -1149,6 +1151,7 @@ public class PlannerController implements Initializable {
     @FXML private void onFocusTimer()           { loadFeatureView("planner/focus-timer.fxml"); }
     @FXML private void onLABRetreats()          { loadFeatureView("planner/lab-retreats.fxml"); }
     @FXML private void onRecurringSchedule()    { loadFeatureView("planner/recurring-schedule.fxml"); }
+    @FXML private void onNotes()                { loadFeatureView("planner/notes.fxml"); }
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
     @FXML private void onHighSchoolSchedule()   { loadFeatureView("planner/high-school-schedule.fxml"); }
@@ -1157,6 +1160,7 @@ public class PlannerController implements Initializable {
     @FXML private void onLaptopRequest()        { loadFeatureView("planner/laptop-request.fxml"); }
     @FXML private void onCourseCatalog()        { loadFeatureView("planner/course-catalog.fxml"); }
     @FXML private void onFourYearPlan()         { loadFeatureView("planner/four-year-plan.fxml"); }
+    @FXML private void onGradeCalculator()      { loadFeatureView("planner/grade-calculator.fxml"); }
 
     // ── Recurring schedule helpers ────────────────────────────────────────────
 
@@ -1259,6 +1263,8 @@ public class PlannerController implements Initializable {
                 ccp.setOnBack(backAction);
             } else if (ctrl instanceof AssignmentNotesController anc) {
                 anc.setOnBack(backAction);
+            } else if (ctrl instanceof NotesController nc) {
+                nc.setOnBack(backAction);
             } else if (ctrl instanceof LABRetreatsController lrc) {
                 lrc.setOnBack(backAction);
             } else if (ctrl instanceof FocusTimerController ftc) {
@@ -1280,6 +1286,8 @@ public class PlannerController implements Initializable {
                 ccc.setOnBack(backAction);
             } else if (ctrl instanceof FourYearPlanController fyp) {
                 fyp.setOnBack(backAction);
+            } else if (ctrl instanceof GradeCalculatorController gc) {
+                gc.setOnBack(backAction);
             }
 
             rootPane.setCenter(view);
