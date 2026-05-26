@@ -5,6 +5,8 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -18,13 +20,17 @@ import java.util.ResourceBundle;
 
 public class TransitController implements Initializable {
 
+    @FXML private BorderPane rootPane;
     @FXML private VBox transitCards;
+    @FXML private TextField searchBar;
+    @FXML private Label lblSearchCount;
 
+    private final TextHighlighter highlighter = new TextHighlighter();
     private Runnable onBack;
 
-    record TransitOption(String route, String stop, String walk, String lastDeparture) {}
+    public record TransitOption(String route, String stop, String walk, String lastDeparture) {}
 
-    private static final List<TransitOption> OPTIONS = List.of(
+    public static final List<TransitOption> OPTIONS = List.of(
             new TransitOption("Metra Electric", "59th St", "Short walk", "11:42 PM"),
             new TransitOption("Metra Electric", "55th-57th St", "Short walk", "11:40 PM"),
             new TransitOption("Metra Electric", "51st/53rd St", "Short walk", "11:38 PM"),
@@ -42,6 +48,17 @@ public class TransitController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         transitCards.getChildren().setAll(OPTIONS.stream().map(this::buildCard).toList());
+
+        searchBar.textProperty().addListener((obs, oldVal, newVal) -> {
+            String q = newVal.trim();
+            if (q.isEmpty()) {
+                highlighter.clear();
+                lblSearchCount.setText("");
+            } else {
+                int count = highlighter.highlight(rootPane.getCenter(), q);
+                lblSearchCount.setText(count > 0 ? count + " found" : "No results");
+            }
+        });
     }
 
     private HBox buildCard(TransitOption option) {

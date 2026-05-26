@@ -5,6 +5,7 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -19,15 +20,19 @@ public class SummerLabController implements Initializable {
     @FXML private HBox topHeaderBar;
     @FXML private Button btnSettings;
     @FXML private VBox programsBox;
+    @FXML private TextField searchBar;
+    @FXML private Label lblSearchCount;
+
+    private final TextHighlighter highlighter = new TextHighlighter();
 
     private Runnable onBack;
     private int textSize = 12;
     private String accentColor = "#800000";
     public void setOnBack(Runnable cb) { this.onBack = cb; }
 
-    record Program(String name, String sessions, String time, boolean isStem) {}
+    public record Program(String name, String sessions, String time, boolean isStem) {}
 
-    private static final List<Program> PROGRAMS_6_8 = List.of(
+    public static final List<Program> PROGRAMS_6_8 = List.of(
         new Program("Acting Lab: Comedy Scenes and Skits",          "Session I",        "Afternoons",       false),
         new Program("Acting Lab: DIY Theatre",                      "Session II",       "Late Mornings",    false),
         new Program("AI Gaming and Machine Learning",               "Session III",      "Early Mornings",   true),
@@ -53,6 +58,17 @@ public class SummerLabController implements Initializable {
         for (Program p : PROGRAMS_6_8) {
             programsBox.getChildren().add(buildProgramCard(p));
         }
+
+        searchBar.textProperty().addListener((obs, oldVal, newVal) -> {
+            String q = newVal.trim();
+            if (q.isEmpty()) {
+                highlighter.clear();
+                lblSearchCount.setText("");
+            } else {
+                int count = highlighter.highlight(rootPane.getCenter(), q);
+                lblSearchCount.setText(count > 0 ? count + " found" : "No results");
+            }
+        });
     }
 
     private void applyTheme() {

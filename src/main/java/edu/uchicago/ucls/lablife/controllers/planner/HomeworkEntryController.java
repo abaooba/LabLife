@@ -22,6 +22,7 @@ public class HomeworkEntryController implements Initializable {
     @FXML private DatePicker       dpDue;
     @FXML private TextArea         txtDescription;
     @FXML private HBox             colorButtonBox;
+    @FXML private Label            lblHeaderMode;
 
     private Consumer<Assignment> onSaveCallback;
     private String selectedColor = "#800000";
@@ -42,12 +43,13 @@ public class HomeworkEntryController implements Initializable {
         txtTitle.setText(a.title != null ? a.title : "");
         cmbType.setValue(a.type != null ? a.type : "Homework");
         txtSubject.setText(a.subject != null ? a.subject : "");
-        dpStart.setValue(a.startDate);
-        dpDue.setValue(a.dueDate);
+        if (a.startDate != null) dpStart.setValue(a.startDate);
+        if (a.dueDate != null)   dpDue.setValue(a.dueDate);
         txtDescription.setText(a.description != null ? a.description : "");
         if (a.color != null && !a.color.isBlank()) {
             selectColor(a.color);
         }
+        if (lblHeaderMode != null) lblHeaderMode.setText("/ Edit Assignment");
     }
 
     private void selectColor(String hex) {
@@ -110,6 +112,11 @@ public class HomeworkEntryController implements Initializable {
         LocalDate dueDate = dpDue.getValue();
         if (dueDate == null) {
             showWarning("Please select a due date.");
+            return;
+        }
+        LocalDate startDate = dpStart.getValue();
+        if (startDate != null && dueDate.isBefore(startDate)) {
+            showWarning("Due date cannot be before the start date.");
             return;
         }
         String id = (editingId != null) ? editingId : UUID.randomUUID().toString();

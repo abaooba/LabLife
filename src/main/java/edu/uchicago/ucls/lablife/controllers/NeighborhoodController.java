@@ -8,6 +8,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -30,16 +31,19 @@ public class NeighborhoodController implements Initializable {
     @FXML private Button btnSettings;
     @FXML private VBox  placeBox;
     @FXML private VBox  categoryBox;
+    @FXML private TextField searchBar;
+    @FXML private Label lblSearchCount;
 
+    private final TextHighlighter highlighter = new TextHighlighter();
     private Runnable onBack;
     private Node mainContent;
     private int textSize = 12;
     private String accentColor = "#800000";
     public void setOnBack(Runnable cb) { this.onBack = cb; }
 
-    enum Category { ALL, FOOD, STUDY, THINGS_TO_DO, ON_CAMPUS }
+    public enum Category { ALL, FOOD, STUDY, THINGS_TO_DO, ON_CAMPUS }
 
-    record Place(
+    public record Place(
         String name,
         Category category,
         String distance,
@@ -49,7 +53,7 @@ public class NeighborhoodController implements Initializable {
         String badgeColor
     ) {}
 
-    private static final List<Place> PLACES = List.of(
+    public static final List<Place> PLACES = List.of(
         new Place("Medici on 57th",
             Category.FOOD, "~6 min walk", "1327 E. 57th St., Chicago",
             "A Hyde Park institution. Pizza, burgers, and milkshakes in a cozy brick setting. Great after school.",
@@ -154,6 +158,17 @@ public class NeighborhoodController implements Initializable {
         applyTheme();
         buildCategoryBar();
         renderPlaces();
+
+        searchBar.textProperty().addListener((obs, oldVal, newVal) -> {
+            String q = newVal.trim();
+            if (q.isEmpty()) {
+                highlighter.clear();
+                lblSearchCount.setText("");
+            } else {
+                int count = highlighter.highlight(placeBox, q);
+                lblSearchCount.setText(count > 0 ? count + " found" : "No results");
+            }
+        });
     }
 
     private void buildCategoryBar() {
@@ -229,6 +244,16 @@ public class NeighborhoodController implements Initializable {
         PLACES.stream()
             .filter(p -> activeCategory == Category.ALL || p.category() == activeCategory)
             .forEach(p -> placeBox.getChildren().add(buildCard(p)));
+        reapplySearch();
+    }
+
+    private void reapplySearch() {
+        if (searchBar == null) return;
+        String q = searchBar.getText().trim();
+        if (q.isEmpty()) { highlighter.clear(); return; }
+        int count = highlighter.highlight(placeBox, q);
+        if (lblSearchCount != null)
+            lblSearchCount.setText(count > 0 ? count + " found" : "No results");
     }
 
     private VBox buildCard(Place p) {

@@ -53,10 +53,22 @@ public class AssignmentCompletionController implements Initializable {
         colTask.setCellValueFactory(c -> c.getValue().taskProperty());
         colDue.setCellValueFactory(c -> c.getValue().dueDateDisplayProperty());
 
-        // Fade out completed rows
+        // Fade out completed rows; right-click to delete
         tableView.setRowFactory(tv -> new TableRow<HomeworkItem>() {
             private HomeworkItem bound;
             private final ChangeListener<Boolean> listener = (obs, o, n) -> applyStyle(n);
+
+            {
+                MenuItem deleteItem = new MenuItem("Delete");
+                deleteItem.setOnAction(e -> {
+                    HomeworkItem rowItem = getItem();
+                    if (rowItem != null) {
+                        items.remove(rowItem);
+                        saveToDisk();
+                    }
+                });
+                setContextMenu(new ContextMenu(deleteItem));
+            }
 
             @Override
             protected void updateItem(HomeworkItem item, boolean empty) {
@@ -106,7 +118,17 @@ public class AssignmentCompletionController implements Initializable {
     private void onAdd() {
         String task = tfTask.getText().trim();
         if (task.isEmpty()) return;
-        HomeworkItem item = new HomeworkItem(tfSubject.getText().trim(), task, dpDueDate.getValue());
+        LocalDate due = dpDueDate.getValue();
+        if (due != null && due.isBefore(LocalDate.now())) {
+            Alert alert = new Alert(Alert.AlertType.WARNING,
+                "That due date is already in the past. The assignment will go straight to the Overdue pane.",
+                ButtonType.OK);
+            alert.setHeaderText(null);
+            alert.setTitle("LabLife");
+            alert.showAndWait();
+            return;
+        }
+        HomeworkItem item = new HomeworkItem(tfSubject.getText().trim(), task, due);
         item.id = UUID.randomUUID().toString();
         attachCompletionHandler(item);
         items.add(item);
@@ -136,19 +158,33 @@ public class AssignmentCompletionController implements Initializable {
             Type type = new TypeToken<List<HomeworkRecord>>(){}.getType();
             List<HomeworkRecord> records = GSON.fromJson(json, type);
             if (records == null) return;
+            LocalDate today = LocalDate.now();
             boolean removedCompleted = false;
             for (HomeworkRecord r : records) {
                 if (r.done) {
                     removedCompleted = true;
                     continue;
                 }
+                if (isOverdue(r, today)) continue;
                 HomeworkItem item = HomeworkItem.fromRecord(r);
                 attachCompletionHandler(item);
                 items.add(item);
             }
             if (removedCompleted) saveToDisk();
+            items.sort(java.util.Comparator.comparing(
+                item -> { String d = item.toRecord().dueDate; return d != null ? d : ""; }
+            ));
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private static boolean isOverdue(HomeworkRecord r, LocalDate today) {
+        if (r.dueDate == null || r.dueDate.isBlank()) return false;
+        try {
+            return LocalDate.parse(r.dueDate).isBefore(today);
+        } catch (Exception e) {
+            return false;
         }
     }
 
