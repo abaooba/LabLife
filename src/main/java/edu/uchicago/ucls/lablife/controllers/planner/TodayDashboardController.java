@@ -456,6 +456,35 @@ public class TodayDashboardController implements Initializable {
     }
 
     @FXML
+    private void onClearAll() {
+        javafx.scene.control.Alert confirm = new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.CONFIRMATION,
+                "This will permanently delete all assignments, tests, quizzes, schedule blocks, and events. This cannot be undone.",
+                javafx.scene.control.ButtonType.OK,
+                javafx.scene.control.ButtonType.CANCEL);
+        confirm.setHeaderText("Clear all planner data?");
+        confirm.setTitle("LabLife");
+        confirm.showAndWait().ifPresent(btn -> {
+            if (btn != javafx.scene.control.ButtonType.OK) return;
+            java.nio.file.Path[] files = {
+                AssignmentCompletionController.SAVE_FILE,
+                RecurringScheduleController.SAVE_FILE,
+                EVENTS_FILE
+            };
+            for (java.nio.file.Path p : files) {
+                try { java.nio.file.Files.deleteIfExists(p); } catch (java.io.IOException ignored) {}
+            }
+            try {
+                FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                Parent root = loader.load();
+                Stage stage = (Stage) rootPane.getScene().getWindow();
+                stage.setScene(new Scene(root, 900, 640));
+                stage.setTitle("LabLife — Today's Overview");
+            } catch (IOException e) { e.printStackTrace(); }
+        });
+    }
+
+    @FXML
     private void onOpenPlanner() {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner-view.fxml"));
