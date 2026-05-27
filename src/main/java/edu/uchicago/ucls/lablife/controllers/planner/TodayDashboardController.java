@@ -432,7 +432,6 @@ public class TodayDashboardController implements Initializable {
         menu.setStyle("-fx-font-size: 13;");
 
         MenuItem itemMap         = new MenuItem("Map");
-        MenuItem itemSchedule    = new MenuItem("My Schedule");
         MenuItem itemDirectory   = new MenuItem("Faculty Directory");
         MenuItem itemClubs       = new MenuItem("Clubs");
         MenuItem itemNeighbor    = new MenuItem("Hyde Park");
@@ -441,7 +440,6 @@ public class TodayDashboardController implements Initializable {
         MenuItem itemCollegePrep = new MenuItem("College Prep");
 
         itemMap.setOnAction(e -> onOpenMap());
-        itemSchedule.setOnAction(e -> onOpenSchedule());
         itemDirectory.setOnAction(e -> onOpenDirectory());
         itemClubs.setOnAction(e -> onOpenClubs());
         itemNeighbor.setOnAction(e -> onOpenNeighborhood());
@@ -449,7 +447,7 @@ public class TodayDashboardController implements Initializable {
         itemFlowchart.setOnAction(e -> onOpenCourseFlowchart());
         itemCollegePrep.setOnAction(e -> onOpenCollegePrep());
 
-        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs,
+        menu.getItems().addAll(itemMap, itemDirectory, itemClubs,
                                itemNeighbor, itemOrientation, itemFlowchart, itemCollegePrep);
         menu.show(btnMore, Side.TOP, 0, 0);
     }

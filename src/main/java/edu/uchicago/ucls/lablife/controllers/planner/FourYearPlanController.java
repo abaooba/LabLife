@@ -18,6 +18,10 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.DataFormat;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -78,6 +82,13 @@ public class FourYearPlanController implements Initializable {
     private Map<String, Course> courseDatabase = new HashMap<>();
 
     private static final String DEFAULT_COLOR = "#800000";
+    private static final String COL_DEFAULT_STYLE = "-fx-padding: 6 4 6 0;";
+    private static final String COL_DROP_STYLE    =
+        "-fx-padding: 6 4 6 0; -fx-background-color: #fff5f5;"
+      + "-fx-border-color: #800000; -fx-border-width: 1.5; -fx-border-style: dashed;"
+      + "-fx-border-radius: 4;";
+    private static final DataFormat COURSE_ID_FORMAT =
+        new DataFormat("application/x-lablife-planned-course-id");
     private static final Gson   GSON          = new GsonBuilder().setPrettyPrinting().create();
     public  static final Path   SAVE_FILE     =
         Paths.get(System.getProperty("user.home"), ".lablife", "four-year-plan.json");
@@ -172,9 +183,55 @@ public class FourYearPlanController implements Initializable {
 
         tfCatalogSearch.textProperty().addListener((obs, oldV, newV) -> renderCatalog());
 
+        setupDropTarget(col1, 1);
+        setupDropTarget(col2, 2);
+        setupDropTarget(col3, 3);
+        setupDropTarget(col4, 4);
+
         loadFromDisk();
         renderAll();
         renderCatalog();
+    }
+
+    private void setupDropTarget(VBox col, int year) {
+        col.setStyle(COL_DEFAULT_STYLE);
+        col.setOnDragOver(e -> {
+            if (e.getGestureSource() != col && e.getDragboard().hasContent(COURSE_ID_FORMAT)) {
+                e.acceptTransferModes(TransferMode.MOVE);
+            }
+            e.consume();
+        });
+        col.setOnDragEntered(e -> {
+            if (e.getDragboard().hasContent(COURSE_ID_FORMAT)) {
+                col.setStyle(COL_DROP_STYLE);
+            }
+            e.consume();
+        });
+        col.setOnDragExited(e -> {
+            col.setStyle(COL_DEFAULT_STYLE);
+            e.consume();
+        });
+        col.setOnDragDropped(e -> {
+            Dragboard db = e.getDragboard();
+            boolean success = false;
+            if (db.hasContent(COURSE_ID_FORMAT)) {
+                String id = (String) db.getContent(COURSE_ID_FORMAT);
+                PlannedCourse moved = courses.stream()
+                    .filter(c -> c.id != null && c.id.equals(id))
+                    .findFirst().orElse(null);
+                if (moved != null) {
+                    if (moved.year != year) {
+                        moved.year = year;
+                        saveToDisk();
+                        renderAll();
+                    }
+                    success = true;
+                }
+            }
+            col.setStyle(COL_DEFAULT_STYLE);
+            e.setDropCompleted(success);
+            e.consume();
+        });
     }
 
     // ── Rendering ─────────────────────────────────────────────────────────────
@@ -280,6 +337,16 @@ public class FourYearPlanController implements Initializable {
             populateForm(c);
             if (addTabs != null) addTabs.getSelectionModel().select(1);
             renderAll();
+        });
+
+        card.setOnDragDetected(e -> {
+            if (c.id == null) return;
+            Dragboard db = card.startDragAndDrop(TransferMode.MOVE);
+            ClipboardContent content = new ClipboardContent();
+            content.put(COURSE_ID_FORMAT, c.id);
+            db.setContent(content);
+            db.setDragView(card.snapshot(null, null));
+            e.consume();
         });
         return card;
     }
