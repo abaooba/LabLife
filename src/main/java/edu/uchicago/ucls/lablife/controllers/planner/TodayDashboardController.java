@@ -4,10 +4,14 @@ package edu.uchicago.ucls.lablife.controllers.planner;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import edu.uchicago.ucls.lablife.App;
+import edu.uchicago.ucls.lablife.controllers.CafeteriaMenuController;
+import edu.uchicago.ucls.lablife.controllers.ComplimentaryBusController;
 import edu.uchicago.ucls.lablife.controllers.DirectoryController;
-import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
 import edu.uchicago.ucls.lablife.controllers.FourYearPlannerController;
+import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
 import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
+import edu.uchicago.ucls.lablife.controllers.SummerLabController;
+import edu.uchicago.ucls.lablife.controllers.TransitController;
 import edu.uchicago.ucls.lablife.controllers.map.RoomRepository;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -15,14 +19,11 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.geometry.Side;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
-import javafx.scene.control.MenuItem;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -34,6 +35,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
+import javafx.animation.FadeTransition;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.util.Duration;
@@ -64,7 +66,10 @@ public class TodayDashboardController implements Initializable {
  @FXML private VBox tomorrowCards;
  @FXML private Label lblOverdue;
  @FXML private ImageView imgPhoenix;
- @FXML private Button btnMore;
+ @FXML private Button btnAcademics;
+ @FXML private Button btnCulture;
+ @FXML private Button btnPlanner;
+ @FXML private Button btnMaps;
  @FXML private VBox eventCards;
  @FXML private VBox orientationCard;
  @FXML private Label lblOrientationProgress;
@@ -87,6 +92,7 @@ public class TodayDashboardController implements Initializable {
 
  private Popup searchPopup;
  private VBox searchResultsBox;
+ private Popup activeNavPopup;
 
  private static final int MAX_PER_CATEGORY = 4;
 
@@ -489,32 +495,246 @@ public class TodayDashboardController implements Initializable {
  }
  }
 
+ // ── Category nav popup infrastructure ────────────────────────────────────
+
+ private record NavEntry(String icon, String label, String sub, Runnable action) {}
+
+ private Popup buildCategoryPopup(String title, String accent, List<NavEntry> entries) {
+     VBox panel = new VBox(0);
+     panel.setStyle(
+         "-fx-background-color: white;" +
+         "-fx-border-color: #dddddd; -fx-border-radius: 8; -fx-background-radius: 8;" +
+         "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 16, 0, 0, 4);"
+     );
+     panel.setMinWidth(280);
+
+     // Colored header
+     VBox header = new VBox(2);
+     header.setPadding(new Insets(12, 16, 12, 16));
+     header.setStyle("-fx-background-color: " + accent + "; -fx-background-radius: 8 8 0 0;");
+     Label titleLbl = new Label(title);
+     titleLbl.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: white;");
+     Label subtitleLbl = new Label("Tap an item to navigate");
+     subtitleLbl.setStyle("-fx-font-size: 10; -fx-text-fill: rgba(255,255,255,0.75);");
+     header.getChildren().addAll(titleLbl, subtitleLbl);
+     panel.getChildren().add(header);
+
+     Popup popup = new Popup();
+     popup.setAutoHide(true);
+
+     for (int i = 0; i < entries.size(); i++) {
+         panel.getChildren().add(buildNavRow(entries.get(i), accent, popup, i == entries.size() - 1));
+     }
+
+     popup.getContent().add(panel);
+
+     // Fade-in animation
+     panel.setOpacity(0);
+     popup.setOnShown(e -> {
+         FadeTransition ft = new FadeTransition(Duration.millis(160), panel);
+         ft.setFromValue(0);
+         ft.setToValue(1);
+         ft.play();
+     });
+
+     return popup;
+ }
+
+ private HBox buildNavRow(NavEntry entry, String accent, Popup popup, boolean isLast) {
+     HBox row = new HBox(12);
+     row.setAlignment(Pos.CENTER_LEFT);
+     row.setPadding(new Insets(11, 16, 11, 16));
+     String borderBottom = isLast ? "transparent" : "#f0f0f0";
+     String baseStyle = "-fx-cursor: hand; -fx-border-color: transparent transparent "
+         + borderBottom + " transparent; -fx-border-width: 0 0 1 0;";
+     row.setStyle(baseStyle + " -fx-background-color: white;");
+
+     Label iconLbl = new Label(entry.icon());
+     iconLbl.setStyle("-fx-font-size: 16; -fx-min-width: 24;");
+
+     VBox text = new VBox(1);
+     HBox.setHgrow(text, Priority.ALWAYS);
+     Label nameLbl = new Label(entry.label());
+     nameLbl.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #1a1a1a;");
+     text.getChildren().add(nameLbl);
+     if (entry.sub() != null && !entry.sub().isBlank()) {
+         Label subLbl = new Label(entry.sub());
+         subLbl.setStyle("-fx-font-size: 10; -fx-text-fill: #999999;");
+         text.getChildren().add(subLbl);
+     }
+
+     Label arrow = new Label("›");
+     arrow.setStyle("-fx-font-size: 18; -fx-text-fill: " + accent + "; -fx-font-weight: bold;");
+
+     row.getChildren().addAll(iconLbl, text, arrow);
+     row.setOnMouseEntered(e -> row.setStyle(baseStyle + " -fx-background-color: #f5f8ff;"));
+     row.setOnMouseExited(e -> row.setStyle(baseStyle + " -fx-background-color: white;"));
+     row.setOnMouseClicked(e -> {
+         popup.hide();
+         activeNavPopup = null;
+         entry.action().run();
+     });
+     return row;
+ }
+
+ private void showPopupAbove(Popup popup, Button anchor) {
+     if (activeNavPopup != null && activeNavPopup.isShowing()) {
+         activeNavPopup.hide();
+         if (activeNavPopup == popup) {
+             activeNavPopup = null;
+             return;
+         }
+     }
+     activeNavPopup = popup;
+     Bounds b = anchor.localToScreen(anchor.getBoundsInLocal());
+     if (b == null) return;
+     popup.show(anchor, b.getMinX(), b.getMinY() - 8);
+     // Adjust Y after layout so popup sits flush above button
+     double popupH = popup.getHeight();
+     if (popupH > 0) popup.setY(b.getMinY() - popupH - 4);
+ }
+
+ // ── Category entries ──────────────────────────────────────────────────────
+
+ private List<NavEntry> academicsEntries() {
+     return List.of(
+         new NavEntry("🎓", "Faculty Directory", "Find teachers and staff", this::onOpenDirectory),
+         new NavEntry("🌟", "New Student Hub", "Orientation checklist and tips", this::onOpenOrientationHub),
+         new NavEntry("📊", "Course Flowchart", "Plan your path through departments", this::onOpenCourseFlowchart),
+         new NavEntry("🏫", "College Prep", "College planning checklist", this::onOpenCollegePrep)
+     );
+ }
+
+ private List<NavEntry> cultureEntries() {
+     return List.of(
+         new NavEntry("🌳", "Hyde Park", "Explore the neighborhood", this::onOpenNeighborhood),
+         new NavEntry("🎭", "Clubs & Activities", "Find a club or interest group", this::onOpenClubs),
+         new NavEntry("☀", "Summer at Lab", "Summer programs and offerings", this::onOpenSummerLab)
+     );
+ }
+
+ private List<NavEntry> plannerEntries() {
+     return List.of(
+         new NavEntry("📅", "My Schedule", "View and edit your class schedule", this::onOpenSchedule),
+         new NavEntry("🔔", "Bell Schedule", "Daily period times", this::onOpenBellSchedule),
+         new NavEntry("📋", "Planner", "Assignments, tests, and projects", this::onOpenPlanner)
+     );
+ }
+
+ private List<NavEntry> mapsEntries() {
+     return List.of(
+         new NavEntry("🗺", "School Map & Pathfinder", "Find rooms and navigate campus", this::onOpenMap),
+         new NavEntry("🚇", "CTA Transit", "Train and bus routes near Lab", this::onOpenTransit),
+         new NavEntry("🚌", "Complimentary Bus", "Lab school bus routes", this::onOpenComplimentaryBus),
+         new NavEntry("🍽", "Cafeteria Menu", "Today's lunch options", this::onOpenCafeteria)
+     );
+ }
+
+ // ── Category handlers ─────────────────────────────────────────────────────
+
  @FXML
- private void onOpenMore() {
- ContextMenu menu = new ContextMenu();
- menu.setStyle("-fx-font-size: 13;");
+ private void onOpenAcademics() {
+     showPopupAbove(
+         buildCategoryPopup("Academics", "#1565C0", academicsEntries()),
+         btnAcademics
+     );
+ }
 
- MenuItem itemMap = new MenuItem("Map");
- MenuItem itemSchedule = new MenuItem("My Schedule");
- MenuItem itemDirectory = new MenuItem("Faculty Directory");
- MenuItem itemClubs = new MenuItem("Clubs");
- MenuItem itemNeighbor = new MenuItem("Hyde Park");
- MenuItem itemOrientation = new MenuItem("New Student Hub");
- MenuItem itemFlowchart = new MenuItem("Course Flowchart");
- MenuItem itemCollegePrep = new MenuItem("College Prep");
+ @FXML
+ private void onOpenSchoolCulture() {
+     showPopupAbove(
+         buildCategoryPopup("School Culture", "#2E7D32", cultureEntries()),
+         btnCulture
+     );
+ }
 
- itemMap.setOnAction(e -> onOpenMap());
- itemSchedule.setOnAction(e -> onOpenSchedule());
- itemDirectory.setOnAction(e -> onOpenDirectory());
- itemClubs.setOnAction(e -> onOpenClubs());
- itemNeighbor.setOnAction(e -> onOpenNeighborhood());
- itemOrientation.setOnAction(e -> onOpenOrientationHub());
- itemFlowchart.setOnAction(e -> onOpenCourseFlowchart());
- itemCollegePrep.setOnAction(e -> onOpenCollegePrep());
+ @FXML
+ private void onOpenPlannerMenu() {
+     showPopupAbove(
+         buildCategoryPopup("Planner", "#800000", plannerEntries()),
+         btnPlanner
+     );
+ }
 
- menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs,
- itemNeighbor, itemOrientation, itemFlowchart, itemCollegePrep);
- menu.show(btnMore, Side.TOP, 0, 0);
+ @FXML
+ private void onOpenMapsMenu() {
+     showPopupAbove(
+         buildCategoryPopup("Maps & Getting Around", "#C45400", mapsEntries()),
+         btnMaps
+     );
+ }
+
+ // ── Transport navigation ──────────────────────────────────────────────────
+
+ @FXML
+ private void onOpenTransit() {
+     try {
+         FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/transit-view.fxml"));
+         Parent root = loader.load();
+         TransitController ctrl = loader.getController();
+         Stage stage = (Stage) rootPane.getScene().getWindow();
+         ctrl.setOnBack(() -> {
+             try {
+                 FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                 Parent homeRoot = homeLoader.load();
+                 stage.setScene(new Scene(homeRoot, 900, 640));
+                 stage.setTitle("LabLife — Today's Overview");
+             } catch (IOException ex) { ex.printStackTrace(); }
+         });
+         stage.setScene(new Scene(root, 1000, 680));
+         stage.setTitle("LabLife — CTA Transit");
+     } catch (IOException e) { e.printStackTrace(); }
+ }
+
+ @FXML
+ private void onOpenComplimentaryBus() {
+     try {
+         FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/complimentary-bus.fxml"));
+         Parent root = loader.load();
+         ComplimentaryBusController ctrl = loader.getController();
+         Stage stage = (Stage) rootPane.getScene().getWindow();
+         ctrl.setOnBack(() -> {
+             try {
+                 FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                 Parent homeRoot = homeLoader.load();
+                 stage.setScene(new Scene(homeRoot, 900, 640));
+                 stage.setTitle("LabLife — Today's Overview");
+             } catch (IOException ex) { ex.printStackTrace(); }
+         });
+         stage.setScene(new Scene(root, 1000, 680));
+         stage.setTitle("LabLife — Complimentary Bus");
+     } catch (IOException e) { e.printStackTrace(); }
+ }
+
+ @FXML
+ private void onOpenCafeteria() {
+     try {
+         FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/cafeteria-menu.fxml"));
+         Parent root = loader.load();
+         Stage stage = (Stage) rootPane.getScene().getWindow();
+         stage.setScene(new Scene(root, 1000, 680));
+         stage.setTitle("LabLife — Cafeteria Menu");
+     } catch (IOException e) { e.printStackTrace(); }
+ }
+
+ @FXML
+ private void onOpenSummerLab() {
+     try {
+         FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/summer-lab.fxml"));
+         Parent root = loader.load();
+         SummerLabController ctrl = loader.getController();
+         Stage stage = (Stage) rootPane.getScene().getWindow();
+         ctrl.setOnBack(() -> {
+             try {
+                 FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                 Parent homeRoot = homeLoader.load();
+                 stage.setScene(new Scene(homeRoot, 900, 640));
+                 stage.setTitle("LabLife — Today's Overview");
+             } catch (IOException ex) { ex.printStackTrace(); }
+         });
+         stage.setScene(new Scene(root, 1000, 680));
+         stage.setTitle("LabLife — Summer at Lab");
+     } catch (IOException e) { e.printStackTrace(); }
  }
 
  @FXML
