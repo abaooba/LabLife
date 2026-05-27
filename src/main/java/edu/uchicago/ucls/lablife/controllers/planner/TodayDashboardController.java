@@ -578,6 +578,7 @@ public class TodayDashboardController implements Initializable {
         MenuItem itemSchedule    = new MenuItem("My Schedule");
         MenuItem itemDirectory   = new MenuItem("Faculty Directory");
         MenuItem itemClubs       = new MenuItem("Clubs");
+        MenuItem itemClubQuiz    = new MenuItem("Club Match Quiz");
         MenuItem itemNeighbor    = new MenuItem("Hyde Park");
         MenuItem itemOrientation = new MenuItem("New Student Hub");
         MenuItem itemFlowchart   = new MenuItem("Course Flowchart");
@@ -587,12 +588,13 @@ public class TodayDashboardController implements Initializable {
         itemSchedule.setOnAction(e -> onOpenSchedule());
         itemDirectory.setOnAction(e -> onOpenDirectory());
         itemClubs.setOnAction(e -> onOpenClubs());
+        itemClubQuiz.setOnAction(e -> onOpenClubQuiz());
         itemNeighbor.setOnAction(e -> onOpenNeighborhood());
         itemOrientation.setOnAction(e -> onOpenOrientationHub());
         itemFlowchart.setOnAction(e -> onOpenCourseFlowchart());
         itemCollegePrep.setOnAction(e -> onOpenCollegePrep());
 
-        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs,
+        menu.getItems().addAll(itemMap, itemSchedule, itemDirectory, itemClubs, itemClubQuiz,
                                itemNeighbor, itemOrientation, itemFlowchart, itemCollegePrep);
         menu.show(btnMore, Side.TOP, 0, 0);
     }
@@ -792,6 +794,34 @@ public class TodayDashboardController implements Initializable {
             Alert alert = new Alert(Alert.AlertType.ERROR,
                     "Unable to open Clubs page.\n\n" + e.getClass().getSimpleName() + ": " + e.getMessage());
             alert.setHeaderText("Clubs page failed to load");
+            alert.setTitle("LabLife");
+            alert.showAndWait();
+        }
+    }
+
+    @FXML
+    private void onOpenClubQuiz() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/club-quiz.fxml"));
+            Parent root = loader.load();
+            ClubQuizController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+            });
+            stage.setScene(new Scene(root, 1000, 700));
+            stage.setTitle("LabLife — Club Match Quiz");
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR,
+                    "Unable to open Club Match Quiz.\n\n" + e.getClass().getSimpleName() + ": " + e.getMessage());
+            alert.setHeaderText("Club quiz failed to load");
             alert.setTitle("LabLife");
             alert.showAndWait();
         }
@@ -1241,6 +1271,5 @@ public class TodayDashboardController implements Initializable {
         } catch (IOException e) { e.printStackTrace(); }
     }
 }
-
 
 
