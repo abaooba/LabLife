@@ -274,8 +274,10 @@ public class FocusTimerController implements Initializable {
         sessionHistoryRows.getChildren().add(0, row);
  
         if (sessionHistoryScroll != null) sessionHistoryScroll.setVvalue(0);
+        int streak = StudyStreakTracker.checkIn();
         if (lblSessionCount != null) {
-            lblSessionCount.setText(completedSessions + " session" + (completedSessions == 1 ? "" : "s") + " completed today");
+            lblSessionCount.setText(completedSessions + " session" + (completedSessions == 1 ? "" : "s") + " completed today"
+                    + "  🔥 " + streak + "-day streak");
         }
  
         updateSessionHistoryVisibility();
