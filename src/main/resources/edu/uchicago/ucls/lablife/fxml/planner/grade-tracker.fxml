@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.GradeTrackerController"
+            style="-fx-background-color: #f4f4f4;"
+            prefWidth="900" prefHeight="650">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Calendar" onAction="#onBack"
+                    style="-fx-background-color: transparent; -fx-text-fill: white;
+                           -fx-font-weight: bold; -fx-font-size: 13;
+                           -fx-cursor: hand; -fx-padding: 0;"/>
+            <VBox spacing="1">
+                <Label text="LabLife"
+                       style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                <Label text="Grade Tracker"
+                       style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
+            </VBox>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="16" style="-fx-padding: 22 24 24 24; -fx-background-color: #f4f4f4;">
+
+            <!-- Summary card -->
+            <HBox alignment="CENTER_LEFT" spacing="20"
+                  style="-fx-background-color: white; -fx-background-radius: 8;
+                         -fx-border-color: #e1e1e1; -fx-border-radius: 8;
+                         -fx-padding: 18 20;">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label fx:id="lblCount" text="0 completed assignments · 0 graded"
+                           style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                    <Label fx:id="lblOverallAvg" text="Overall average: —"
+                           style="-fx-font-size: 13; -fx-text-fill: #666666;"/>
+                    <Label fx:id="lblSubjectAvg" text=""
+                           wrapText="true"
+                           style="-fx-font-size: 12; -fx-text-fill: #888888;"/>
+                </VBox>
+                <ComboBox fx:id="cmbSubject" prefWidth="160" promptText="All Subjects"/>
+            </HBox>
+
+            <!-- Grade table -->
+            <TableView fx:id="tableView" VBox.vgrow="ALWAYS"
+                       style="-fx-border-color: #e0e0e0;"
+                       editable="true">
+                <columns>
+                    <TableColumn fx:id="colTask"    text="Assignment" prefWidth="230"/>
+                    <TableColumn fx:id="colSubject" text="Subject"    prefWidth="120"/>
+                    <TableColumn fx:id="colType"    text="Type"       prefWidth="90"/>
+                    <TableColumn fx:id="colDue"     text="Due"        prefWidth="120"/>
+                    <TableColumn fx:id="colScore"   text="Score (%)"  prefWidth="100" editable="true"/>
+                    <TableColumn fx:id="colLetter"  text="Letter"     prefWidth="90"  editable="true"/>
+                </columns>
+                <placeholder>
+                    <Label text="No graded assignments yet. Mark assignments done in the Completion Tracker, then record scores here."
+                           wrapText="true"
+                           style="-fx-text-fill: #999999; -fx-font-style: italic; -fx-padding: 20;"/>
+                </placeholder>
+            </TableView>
+
+        </VBox>
+    </center>
+
+</BorderPane>

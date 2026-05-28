@@ -199,9 +199,11 @@ public class AssignmentCompletionController implements Initializable {
         private final StringProperty  dueDateDisplay = new SimpleStringProperty("—");
         private String isoDate;
         private String color;
-        private String type;
+        String type;
         private String description;
         String id;
+        Double gradeScore;
+        String gradeLetter;
 
         public HomeworkItem(String subject, String task, LocalDate dueDate) {
             this.subject.set(subject);
@@ -223,6 +225,8 @@ public class AssignmentCompletionController implements Initializable {
             item.color       = r.color;
             item.type        = r.type;
             item.description = r.description;
+            item.gradeScore  = r.gradeScore;
+            item.gradeLetter = r.gradeLetter;
             return item;
         }
 
@@ -237,6 +241,8 @@ public class AssignmentCompletionController implements Initializable {
             r.color          = color;
             r.type           = type;
             r.description    = description;
+            r.gradeScore     = gradeScore;
+            r.gradeLetter    = gradeLetter;
             return r;
         }
 

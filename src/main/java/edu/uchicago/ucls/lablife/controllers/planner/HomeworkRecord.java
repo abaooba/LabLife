@@ -10,4 +10,6 @@ public class HomeworkRecord {
     public String  color;          // hex color e.g. "#800000"
     public String  type;           // Homework, Test, Quiz, Project, Other
     public String  description;    // optional notes
+    public Double  gradeScore;     // 0–100 numeric, null = ungraded
+    public String  gradeLetter;    // e.g. "A-", null = ungraded
 }
