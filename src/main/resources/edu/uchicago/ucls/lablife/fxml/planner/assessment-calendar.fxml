@@ -3,6 +3,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.geometry.*?>
+<?import javafx.scene.web.WebView?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="edu.uchicago.ucls.lablife.controllers.planner.AssessmentCalendarController"
@@ -40,6 +41,10 @@
                                -fx-padding: 7 16; -fx-background-radius: 4;
                                -fx-cursor: hand; -fx-font-size: 12; -fx-font-weight: bold;"/>
             </HBox>
+
+            <!-- Focus history -->
+            <WebView fx:id="focusHeatmapView" prefHeight="330" minHeight="300"
+                     maxHeight="360" VBox.vgrow="NEVER"/>
 
             <!-- Assessment list -->
             <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
