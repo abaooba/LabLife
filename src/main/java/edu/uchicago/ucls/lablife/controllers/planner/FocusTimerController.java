@@ -274,10 +274,13 @@ public class FocusTimerController implements Initializable {
         sessionHistoryRows.getChildren().add(0, row);
  
         if (sessionHistoryScroll != null) sessionHistoryScroll.setVvalue(0);
-        int streak = StudyStreakTracker.checkIn();
+        int streak  = StudyStreakTracker.checkIn();
+        int weekly  = WeeklyStudyGoal.recordSession();
+        int weekGoal = WeeklyStudyGoal.getGoal();
         if (lblSessionCount != null) {
-            lblSessionCount.setText(completedSessions + " session" + (completedSessions == 1 ? "" : "s") + " completed today"
-                    + "  🔥 " + streak + "-day streak");
+            lblSessionCount.setText(completedSessions + " session" + (completedSessions == 1 ? "" : "s") + " today"
+                    + "  🔥 " + streak + "-day streak"
+                    + "  · " + weekly + "/" + weekGoal + " this week");
         }
  
         updateSessionHistoryVisibility();

@@ -92,6 +92,28 @@ public final class FirebaseAuthService {
     }
 
     /**
+     * Pulls a fresh copy of the user's profile from Firebase (display name, photo URL,
+     * email-verified status, account creation time) and updates the persisted session.
+     * Requires a valid id token — call {@link #ensureValidToken} first if unsure.
+     */
+    public static FirebaseUser fetchUserInfo(AuthConfig config, FirebaseUser user) throws Exception {
+        String url  = "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + config.firebaseApiKey();
+        String body = "{\"idToken\":\"" + user.idToken + "\"}";
+        JsonObject resp = postJson(url, body);
+
+        if (resp.has("users") && resp.getAsJsonArray("users").size() > 0) {
+            JsonObject info = resp.getAsJsonArray("users").get(0).getAsJsonObject();
+            if (info.has("displayName"))   user.displayName   = info.get("displayName").getAsString();
+            if (info.has("photoUrl"))      user.photoUrl      = info.get("photoUrl").getAsString();
+            if (info.has("emailVerified")) user.emailVerified = info.get("emailVerified").getAsBoolean();
+            if (info.has("createdAt"))     user.createdAt     = info.get("createdAt").getAsLong();
+        }
+
+        AuthSession.signIn(user);
+        return user;
+    }
+
+    /**
      * Silently refreshes the id token using the stored refresh token.
      */
     public static FirebaseUser refreshToken(AuthConfig config, FirebaseUser user) throws Exception {
