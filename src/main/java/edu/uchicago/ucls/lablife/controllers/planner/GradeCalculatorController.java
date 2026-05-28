@@ -12,11 +12,14 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.ComboBoxTableCell;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -27,6 +30,8 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class GradeCalculatorController implements Initializable {
 
@@ -77,8 +82,18 @@ public class GradeCalculatorController implements Initializable {
         colCourseName.setCellValueFactory(c -> c.getValue().nameProperty());
         colCredits.setCellValueFactory(c -> c.getValue().creditsProperty());
         colGrade.setCellValueFactory(c -> c.getValue().gradeProperty());
+        colGrade.setCellFactory(ComboBoxTableCell.forTableColumn(
+            FXCollections.observableArrayList(GRADES)));
+        colGrade.setOnEditCommit(e -> {
+            e.getRowValue().gradeProperty().set(e.getNewValue());
+            updateGpa();
+            updateWhatIf();
+            saveCourses();
+            courseTable.refresh();
+        });
         colPoints.setCellValueFactory(c ->
             new ReadOnlyStringWrapper(format(gpaPoints(c.getValue().gradeProperty().get()))));
+        courseTable.setEditable(true);
         courseTable.setItems(courses);
 
         colAssignmentName.setCellValueFactory(c -> c.getValue().nameProperty());
@@ -131,6 +146,62 @@ public class GradeCalculatorController implements Initializable {
     private void onRemoveCourse() {
         CourseItem selected = courseTable.getSelectionModel().getSelectedItem();
         if (selected != null) courses.remove(selected);
+    }
+
+    @FXML
+    private void onImportFromPlan() {
+        Path planFile = FourYearPlanController.SAVE_FILE;
+        if (!Files.exists(planFile)) {
+            info("No Four Year Plan found yet. Add courses there first, then import.");
+            return;
+        }
+
+        List<FourYearPlanController.PlannedCourse> planned;
+        try {
+            String json = Files.readString(planFile);
+            Type type = new TypeToken<List<FourYearPlanController.PlannedCourse>>() {}.getType();
+            planned = GSON.fromJson(json, type);
+        } catch (IOException e) {
+            info("Couldn't read your Four Year Plan.");
+            return;
+        }
+        if (planned == null || planned.isEmpty()) {
+            info("Your Four Year Plan is empty.");
+            return;
+        }
+
+        Set<String> existing = courses.stream()
+            .map(c -> c.nameProperty().get().toLowerCase().trim())
+            .collect(Collectors.toSet());
+
+        int added = 0;
+        int completed = 0;
+        for (FourYearPlanController.PlannedCourse p : planned) {
+            if (!"Completed".equalsIgnoreCase(p.status)) continue;
+            completed++;
+            if (p.courseName == null || p.courseName.isBlank() || p.credits <= 0) continue;
+            String key = p.courseName.toLowerCase().trim();
+            if (existing.contains(key)) continue;
+            courses.add(new CourseItem(p.courseName, p.credits, "A"));
+            existing.add(key);
+            added++;
+        }
+
+        if (completed == 0) {
+            info("No courses are marked \"Completed\" in your Four Year Plan yet.");
+        } else if (added == 0) {
+            info("All completed courses are already in your calculator.");
+        } else {
+            info("Imported " + added + " course" + (added == 1 ? "" : "s")
+               + " as grade A. Adjust each grade in the Grade column.");
+        }
+    }
+
+    private void info(String msg) {
+        Alert a = new Alert(Alert.AlertType.INFORMATION, msg, ButtonType.OK);
+        a.setHeaderText(null);
+        a.setTitle("LabLife");
+        a.showAndWait();
     }
 
     @FXML
