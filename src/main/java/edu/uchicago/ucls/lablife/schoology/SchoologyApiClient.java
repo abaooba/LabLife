@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import edu.uchicago.ucls.lablife.schoology.dto.SchoologyAssignment;
 import edu.uchicago.ucls.lablife.schoology.dto.SchoologyCourse;
+import edu.uchicago.ucls.lablife.schoology.dto.SchoologyGrade;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -41,6 +42,19 @@ public class SchoologyApiClient {
         if (el == null || !el.isJsonArray()) return result;
         for (JsonElement item : el.getAsJsonArray()) {
             result.add(gson.fromJson(item, SchoologyCourse.class));
+        }
+        return result;
+    }
+
+    /** Returns each enrolled section's grades, including the final/overall grade. */
+    public List<SchoologyGrade> getUserGrades(String userId) throws Exception {
+        String url = BASE_URL + "/users/" + userId + "/grades";
+        JsonObject body = getJson(url);
+        List<SchoologyGrade> result = new ArrayList<>();
+        JsonElement el = body.get("section");
+        if (el == null || !el.isJsonArray()) return result;
+        for (JsonElement item : el.getAsJsonArray()) {
+            result.add(gson.fromJson(item, SchoologyGrade.class));
         }
         return result;
     }

@@ -70,7 +70,16 @@
                                            style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
                                     <Label fx:id="lblCredits" text="Credits: 0"
                                            style="-fx-font-size: 13; -fx-text-fill: #555555;"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="btnImportSchoology" text="Import from Schoology"
+                                            onAction="#onImportFromSchoology"
+                                            style="-fx-background-color: white; -fx-text-fill: #800000;
+                                                   -fx-font-weight: bold; -fx-padding: 7 14;
+                                                   -fx-border-color: #800000; -fx-border-radius: 4;
+                                                   -fx-background-radius: 4; -fx-cursor: hand;"/>
                                 </HBox>
+                                <Label fx:id="lblSchoologyStatus" wrapText="true"
+                                       style="-fx-font-size: 12; -fx-text-fill: #2E7D32;"/>
                             </VBox>
 
                             <VBox spacing="10"

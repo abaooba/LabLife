@@ -1,5 +1,7 @@
 package edu.uchicago.ucls.lablife;
 
+import edu.uchicago.ucls.lablife.auth.AuthSession;
+import edu.uchicago.ucls.lablife.controllers.LoginController;
 import edu.uchicago.ucls.lablife.controllers.UiMotionEnhancer;
 import edu.uchicago.ucls.lablife.controllers.planner.ScheduleSetupController;
 import javafx.application.Application;
@@ -19,13 +21,40 @@ public class App extends Application {
         stage.setMinWidth(800);
         stage.setMinHeight(600);
 
+        // Gate the app behind Google/Firebase sign-in. A cached session skips
+        // straight through; otherwise show the login screen first.
+        AuthSession.load();
+        if (AuthSession.isSignedIn()) {
+            routeSignedIn(stage);
+        } else {
+            showLogin(stage);
+        }
+
+        stage.show();
+    }
+
+    /** Login screen → on success, continue to setup or the dashboard. */
+    private void showLogin(Stage stage) throws IOException {
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/login.fxml"));
+        Parent root = loader.load();
+        LoginController ctrl = loader.getController();
+        ctrl.setOnSignedIn(() -> {
+            try { routeSignedIn(stage); }
+            catch (IOException ex) { ex.printStackTrace(); }
+        });
+        Scene scene = new Scene(root, 900, 640);
+        UiMotionEnhancer.enhanceScene(scene);
+        stage.setTitle("LabLife — Sign in");
+        stage.setScene(scene);
+    }
+
+    /** Routes a signed-in user to first-run setup or the main dashboard. */
+    private void routeSignedIn(Stage stage) throws IOException {
         if (!Files.exists(ScheduleSetupController.SETUP_MARKER)) {
             showSetup(stage);
         } else {
             showDashboard(stage);
         }
-
-        stage.show();
     }
 
     private void showSetup(Stage stage) throws IOException {

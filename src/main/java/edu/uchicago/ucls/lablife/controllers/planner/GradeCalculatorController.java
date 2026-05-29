@@ -3,6 +3,12 @@ package edu.uchicago.ucls.lablife.controllers.planner;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import edu.uchicago.ucls.lablife.schoology.SchoologyApiClient;
+import edu.uchicago.ucls.lablife.schoology.SchoologyConfig;
+import edu.uchicago.ucls.lablife.schoology.SchoologyMapper;
+import edu.uchicago.ucls.lablife.schoology.dto.SchoologyCourse;
+import edu.uchicago.ucls.lablife.schoology.dto.SchoologyGrade;
+import javafx.application.Platform;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleDoubleProperty;
@@ -10,8 +16,12 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -24,8 +34,12 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class GradeCalculatorController implements Initializable {
@@ -46,6 +60,8 @@ public class GradeCalculatorController implements Initializable {
     @FXML private TableColumn<CourseItem, String> colPoints;
     @FXML private Label lblGpa;
     @FXML private Label lblCredits;
+    @FXML private Button btnImportSchoology;
+    @FXML private Label lblSchoologyStatus;
 
     @FXML private TextField txtWhatIfName;
     @FXML private TextField txtWhatIfCredits;
@@ -131,6 +147,99 @@ public class GradeCalculatorController implements Initializable {
     private void onRemoveCourse() {
         CourseItem selected = courseTable.getSelectionModel().getSelectedItem();
         if (selected != null) courses.remove(selected);
+    }
+
+    /**
+     * Pulls the student's current course grades from Schoology and drops them
+     * into the GPA table, so the GPA and What-If projections run off real
+     * grades instead of hand-entered ones. Each section counts as one credit.
+     */
+    @FXML
+    private void onImportFromSchoology() {
+        SchoologyConfig cfg = SchoologyConfig.load();
+        if (!cfg.isSignedIn()) {
+            alert(Alert.AlertType.WARNING,
+                "Connect to Schoology first (Planner → Schoology Sync) so we can pull your grades.");
+            return;
+        }
+
+        btnImportSchoology.setDisable(true);
+        btnImportSchoology.setText("Importing…");
+        if (lblSchoologyStatus != null) lblSchoologyStatus.setText("Fetching grades from Schoology…");
+
+        final String key    = cfg.consumerKey;
+        final String secret = cfg.consumerSecret;
+        final String userId = cfg.userId;
+
+        Task<List<CourseItem>> task = new Task<>() {
+            @Override
+            protected List<CourseItem> call() throws Exception {
+                SchoologyApiClient api = new SchoologyApiClient(key, secret);
+                Map<String, String> titles = new HashMap<>();
+                for (SchoologyCourse c : api.getUserSections(userId)) {
+                    titles.put(c.id, c.displayTitle());
+                }
+                List<CourseItem> imported = new ArrayList<>();
+                for (SchoologyGrade g : api.getUserGrades(userId)) {
+                    double pct = g.overallPercent();
+                    if (pct < 0) continue; // no final grade posted yet
+                    String name = titles.getOrDefault(g.sectionId, "Course " + g.sectionId);
+                    imported.add(new CourseItem(name, 1.0, SchoologyMapper.percentToLetter(pct)));
+                }
+                return imported;
+            }
+        };
+
+        task.setOnSucceeded(e -> Platform.runLater(() -> finishImport(task.getValue())));
+        task.setOnFailed(e -> Platform.runLater(() -> {
+            resetImportButton();
+            Throwable ex = task.getException();
+            String msg = ex != null && ex.getMessage() != null ? ex.getMessage() : "unknown error";
+            if (lblSchoologyStatus != null) lblSchoologyStatus.setText("");
+            alert(Alert.AlertType.ERROR, "Could not import grades from Schoology: " + msg);
+        }));
+
+        new Thread(task, "schoology-grades").start();
+    }
+
+    /** Merges imported Schoology courses into the table by name and refreshes. */
+    private void finishImport(List<CourseItem> imported) {
+        resetImportButton();
+        if (imported == null || imported.isEmpty()) {
+            if (lblSchoologyStatus != null) lblSchoologyStatus.setText("");
+            alert(Alert.AlertType.INFORMATION, "No posted course grades found on Schoology yet.");
+            return;
+        }
+        for (CourseItem incoming : imported) {
+            Optional<CourseItem> match = courses.stream()
+                .filter(c -> c.nameProperty().get().equalsIgnoreCase(incoming.nameProperty().get()))
+                .findFirst();
+            if (match.isPresent()) {
+                match.get().gradeProperty().set(incoming.gradeProperty().get());
+            } else {
+                courses.add(incoming);
+            }
+        }
+        courseTable.refresh();
+        updateGpa();
+        updateWhatIf();
+        saveCourses();
+        if (lblSchoologyStatus != null) {
+            lblSchoologyStatus.setText("Imported " + imported.size()
+                + " course grade" + (imported.size() == 1 ? "" : "s") + " from Schoology.");
+        }
+    }
+
+    private void resetImportButton() {
+        btnImportSchoology.setDisable(false);
+        btnImportSchoology.setText("Import from Schoology");
+    }
+
+    private void alert(Alert.AlertType type, String message) {
+        Alert a = new Alert(type, message, ButtonType.OK);
+        a.setHeaderText(null);
+        a.setTitle("LabLife");
+        a.showAndWait();
     }
 
     @FXML

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="edu.uchicago.ucls.lablife.controllers.LoginController"
+           style="-fx-background-color: #800000;">
+
+    <VBox alignment="CENTER" spacing="0" maxWidth="420"
+          style="-fx-background-color: white; -fx-background-radius: 12;
+                 -fx-border-radius: 12; -fx-border-color: #e1e1e1;
+                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 24, 0, 0, 6);">
+        <padding>
+            <Insets top="40" right="44" bottom="40" left="44"/>
+        </padding>
+
+        <Label text="LabLife"
+               style="-fx-font-size: 34; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+        <Label text="University of Chicago Laboratory Schools"
+               style="-fx-font-size: 13; -fx-text-fill: #888888;">
+            <VBox.margin><Insets top="4" bottom="26"/></VBox.margin>
+        </Label>
+
+        <Label text="Sign in to keep your planner, grades, and schedule in sync."
+               wrapText="true" textAlignment="CENTER"
+               style="-fx-font-size: 13; -fx-text-fill: #444444;">
+            <VBox.margin><Insets bottom="22"/></VBox.margin>
+        </Label>
+
+        <Button fx:id="btnGoogle" text="Sign in with Google" onAction="#onSignIn"
+                maxWidth="Infinity"
+                style="-fx-background-color: #800000; -fx-text-fill: white;
+                       -fx-font-size: 15; -fx-font-weight: bold; -fx-padding: 12 0;
+                       -fx-background-radius: 6; -fx-cursor: hand;"/>
+
+        <ProgressIndicator fx:id="spinner" visible="false" managed="false"
+                           prefWidth="28" prefHeight="28">
+            <VBox.margin><Insets top="18"/></VBox.margin>
+        </ProgressIndicator>
+
+        <Label fx:id="lblStatus" wrapText="true" textAlignment="CENTER"
+               style="-fx-font-size: 12; -fx-text-fill: #666666;">
+            <VBox.margin><Insets top="16"/></VBox.margin>
+        </Label>
+
+    </VBox>
+</StackPane>

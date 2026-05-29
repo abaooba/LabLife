@@ -66,6 +66,22 @@ public class SchoologyMapper {
         return "Homework";
     }
 
+    /**
+     * Converts a 0–100 Schoology percent into the letter grades the GPA
+     * calculator understands (A, A-, B+, B, B-, C+, C, D, F).
+     */
+    public static String percentToLetter(double pct) {
+        if (pct >= 93) return "A";
+        if (pct >= 90) return "A-";
+        if (pct >= 87) return "B+";
+        if (pct >= 83) return "B";
+        if (pct >= 80) return "B-";
+        if (pct >= 77) return "C+";
+        if (pct >= 70) return "C";
+        if (pct >= 60) return "D";
+        return "F";
+    }
+
     private static String stripHtml(String html) {
         if (html == null) return null;
         return html.replaceAll("<[^>]+>", "").trim();
