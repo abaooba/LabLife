@@ -49,7 +49,10 @@ import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
@@ -59,6 +62,7 @@ public class TodayDashboardController implements Initializable {
     @FXML private Label       lblDayName;
     @FXML private Label       lblDate;
     @FXML private VBox        scheduleCards;
+    @FXML private VBox        myRoomsCards;
     @FXML private VBox        todayCards;
     @FXML private VBox        tomorrowCards;
     @FXML private Label       lblOverdue;
@@ -128,6 +132,7 @@ public class TodayDashboardController implements Initializable {
 
         initOrientationCard();
         cachedBlocks = loadScheduleBlocks();
+        populateMyRooms();
         startLiveClock();
         loadUpcomingTests();
         initSearch();
@@ -716,6 +721,110 @@ public class TodayDashboardController implements Initializable {
 
         pill.getChildren().addAll(spacer, titleLbl, timeLbl);
         return pill;
+    }
+
+    // ── My Rooms ────────────────────────────────────────────────────────────────
+    private void populateMyRooms() {
+        if (myRoomsCards == null) return;
+        myRoomsCards.getChildren().clear();
+
+        // distinct room -> class titles that use it (first-seen order)
+        Map<String, LinkedHashSet<String>> roomToClasses = new LinkedHashMap<>();
+        for (RecurringScheduleBlock b : cachedBlocks) {
+            if (b.room == null || b.room.isBlank()) continue;
+            roomToClasses
+                .computeIfAbsent(b.room.trim(), k -> new LinkedHashSet<>())
+                .add(b.title != null && !b.title.isBlank() ? b.title : "Class");
+        }
+
+        if (roomToClasses.isEmpty()) {
+            Label empty = new Label("No rooms in your schedule yet.");
+            empty.setStyle(EMPTY_LABEL_STYLE);
+            myRoomsCards.getChildren().add(empty);
+            return;
+        }
+
+        RecurringScheduleBlock current = currentClassBlock();
+        RecurringScheduleBlock next    = nextClassBlock();
+        String currentRoom = current != null && current.room != null ? current.room.trim() : null;
+        String nextRoom    = next    != null && next.room    != null ? next.room.trim()    : null;
+
+        for (Map.Entry<String, LinkedHashSet<String>> e : roomToClasses.entrySet()) {
+            String room    = e.getKey();
+            String classes = String.join(", ", e.getValue());
+            boolean isCurrent = room.equalsIgnoreCase(currentRoom);
+            boolean isNext    = !isCurrent && room.equalsIgnoreCase(nextRoom);
+            myRoomsCards.getChildren().add(buildRoomCard(room, classes, isCurrent, isNext));
+        }
+    }
+
+    private HBox buildRoomCard(String room, String classes, boolean isCurrent, boolean isNext) {
+        String accent = isCurrent ? "#800000" : isNext ? "#1e3a5f" : "#cfcfcf";
+
+        HBox card = new HBox(12);
+        card.setAlignment(Pos.CENTER_LEFT);
+        card.setPadding(new Insets(10, 14, 10, 0));
+        card.setStyle("-fx-background-color: white;"
+            + "-fx-border-color: #e0e0e0 #e0e0e0 #e0e0e0 " + accent + ";"
+            + "-fx-border-width: 1 1 1 4;"
+            + "-fx-background-radius: 6; -fx-border-radius: 6;");
+
+        Region spacer = new Region();
+        spacer.setMinWidth(6);
+
+        Label pin = new Label("📍");
+        pin.setStyle("-fx-font-size: 14;");
+
+        VBox text = new VBox(1);
+        Label roomLbl = new Label(room);
+        roomLbl.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        Label classesLbl = new Label(classes);
+        classesLbl.setStyle("-fx-font-size: 11; -fx-text-fill: #888888;");
+        text.getChildren().addAll(roomLbl, classesLbl);
+        HBox.setHgrow(text, Priority.ALWAYS);
+
+        card.getChildren().addAll(spacer, pin, text);
+
+        if (isCurrent || isNext) {
+            Label badge = new Label(isCurrent ? "NOW" : "NEXT");
+            badge.setStyle("-fx-font-size: 9; -fx-font-weight: bold; -fx-text-fill: white;"
+                + "-fx-background-color: " + accent + "; -fx-padding: 2 8; -fx-background-radius: 10;");
+            card.getChildren().add(badge);
+        }
+        return card;
+    }
+
+    /** The class happening right now today, or null. */
+    private RecurringScheduleBlock currentClassBlock() {
+        String todayName = LocalDate.now().getDayOfWeek().name();
+        LocalTime now = LocalTime.now();
+        return cachedBlocks.stream()
+            .filter(b -> b.days != null && b.days.contains(todayName))
+            .filter(b -> {
+                try {
+                    LocalTime s = LocalTime.parse(b.startTime, TIME_FMT);
+                    LocalTime en = LocalTime.parse(b.endTime, TIME_FMT);
+                    return !now.isBefore(s) && now.isBefore(en);
+                } catch (Exception ex) { return false; }
+            })
+            .findFirst().orElse(null);
+    }
+
+    /** The next upcoming class today, or null. */
+    private RecurringScheduleBlock nextClassBlock() {
+        String todayName = LocalDate.now().getDayOfWeek().name();
+        LocalTime now = LocalTime.now();
+        return cachedBlocks.stream()
+            .filter(b -> b.days != null && b.days.contains(todayName))
+            .filter(b -> {
+                try { return now.isBefore(LocalTime.parse(b.startTime, TIME_FMT)); }
+                catch (Exception ex) { return false; }
+            })
+            .min(Comparator.comparing(b -> {
+                try { return LocalTime.parse(b.startTime, TIME_FMT); }
+                catch (Exception ex) { return LocalTime.MAX; }
+            }))
+            .orElse(null);
     }
 
     private void populateOverdue(List<HomeworkRecord> all, LocalDate today) {

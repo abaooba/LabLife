@@ -121,6 +121,14 @@
                     <VBox fx:id="scheduleCards" spacing="6"/>
                 </VBox>
 
+                <!-- My Rooms section -->
+                <VBox spacing="10">
+                    <Label text="My Rooms"
+                           style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #800000;
+                                  -fx-padding: 0 0 2 0;"/>
+                    <VBox fx:id="myRoomsCards" spacing="6"/>
+                </VBox>
+
                 <!-- Upcoming Events section -->
                 <VBox spacing="10">
                     <Label text="Upcoming Events"
