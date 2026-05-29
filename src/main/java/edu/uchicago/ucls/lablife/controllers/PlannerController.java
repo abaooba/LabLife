@@ -22,6 +22,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleBlock;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleController;
 import edu.uchicago.ucls.lablife.controllers.planner.RemindersController;
+import edu.uchicago.ucls.lablife.controllers.planner.ResourceLinksController;
 import edu.uchicago.ucls.lablife.controllers.planner.SchoologySignInController;
 import edu.uchicago.ucls.lablife.controllers.planner.LaptopRequestController;
 import edu.uchicago.ucls.lablife.controllers.planner.NotesController;
@@ -1154,6 +1155,7 @@ public class PlannerController implements Initializable {
     @FXML private void onRecurringSchedule()    { loadFeatureView("planner/recurring-schedule.fxml"); }
     @FXML private void onReminders()            { loadFeatureView("planner/reminders.fxml"); }
     @FXML private void onNotes()                { loadFeatureView("planner/notes.fxml"); }
+    @FXML private void onResourceLinks()        { loadFeatureView("planner/resource-links.fxml"); }
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
     @FXML private void onHighSchoolSchedule()   { loadFeatureView("planner/high-school-schedule.fxml"); }
@@ -1267,6 +1269,8 @@ public class PlannerController implements Initializable {
                 anc.setOnBack(backAction);
             } else if (ctrl instanceof NotesController nc) {
                 nc.setOnBack(backAction);
+            } else if (ctrl instanceof ResourceLinksController rlc) {
+                rlc.setOnBack(backAction);
             } else if (ctrl instanceof RemindersController rc) {
                 rc.setOnBack(backAction);
             } else if (ctrl instanceof LABRetreatsController lrc) {
