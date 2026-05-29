@@ -51,6 +51,28 @@ public class RoomRepository {
         }
     }
 
+    /** Resolves a schedule's free-text room string (e.g. "BE-310", "Chemistry Lab") to a Room. */
+    public Room findByLabel(String label) {
+        String target = normalizeLabel(label);
+        if (target.isEmpty()) return null;
+        List<Room> rooms = findAll();
+        for (Room r : rooms)
+            if (r.roomNumber != null && normalizeLabel(r.roomNumber).equals(target)) return r;
+        for (Room r : rooms)
+            if (r.name != null && normalizeLabel(r.name).equals(target)) return r;
+        for (Room r : rooms) {
+            String num = r.roomNumber != null ? normalizeLabel(r.roomNumber) : "";
+            String nm  = r.name       != null ? normalizeLabel(r.name)       : "";
+            if ((!num.isEmpty() && num.contains(target)) || (!nm.isEmpty() && nm.contains(target)))
+                return r;
+        }
+        return null;
+    }
+
+    private static String normalizeLabel(String s) {
+        return s == null ? "" : s.trim().toLowerCase().replaceAll("[\\s\\-]+", "");
+    }
+
     public List<String> distinctBuildings() {
         return distinctStrings("SELECT DISTINCT building FROM rooms WHERE building IS NOT NULL ORDER BY building");
     }

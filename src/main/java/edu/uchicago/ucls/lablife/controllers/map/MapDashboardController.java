@@ -250,6 +250,14 @@ public class MapDashboardController implements Initializable {
         }
     }
 
+    /** Open the Pathfinder routing from {@code from} (optional) to {@code to}. */
+    public void navigateToRoute(Room from, Room to) {
+        tabPane.getSelectionModel().select(2); // Pathfinder is tab index 2
+        if (pathfinderTabController != null) {
+            pathfinderTabController.navigateRoute(from, to);
+        }
+    }
+
     // ── Room detail dialog ────────────────────────────────────────────────────
     private void showRoomDetails(Room r) {
         Dialog<Void> dialog = new Dialog<>();

@@ -327,6 +327,21 @@ public class PathfinderController implements Initializable {
         fromField.requestFocus(); fromField.selectAll();
     }
 
+    /** Preselect destination and, when a start room is supplied, draw the route immediately. */
+    public void navigateRoute(Room from, Room to) {
+        selectedTo = to;
+        toField.setText(to.name != null ? to.name : "");
+        toList.setVisible(false); toList.setManaged(false);
+        if (from != null) {
+            selectedFrom = from;
+            fromField.setText(from.name != null ? from.name : "");
+            fromList.setVisible(false); fromList.setManaged(false);
+            onFindRoute();
+        } else {
+            fromField.requestFocus(); fromField.selectAll();
+        }
+    }
+
     // ── Find Route ────────────────────────────────────────────────────────────
     @FXML
     private void onFindRoute() {
