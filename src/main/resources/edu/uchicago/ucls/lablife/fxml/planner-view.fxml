@@ -109,6 +109,12 @@
                     style="-fx-background-color: #f4f4f4; -fx-text-fill: #222222;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
+            <Button fx:id="btnFlashcards"          text="Flashcards"
+                    maxWidth="Infinity" onAction="#onFlashcards"
+                    onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
+                    style="-fx-background-color: #f4f4f4; -fx-text-fill: #222222;
+                           -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
+                           -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
             <Button fx:id="btnAssignmentNotes"      text="Assignment Notes"
                     maxWidth="Infinity" onAction="#onAssignmentNotes"
                     onMouseEntered="#onFeatureHoverIn" onMouseExited="#onFeatureHoverOut"
