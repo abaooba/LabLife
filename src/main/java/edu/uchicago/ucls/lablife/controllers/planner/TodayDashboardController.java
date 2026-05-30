@@ -7,6 +7,8 @@ import edu.uchicago.ucls.lablife.controllers.DirectoryController;
 import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
 import edu.uchicago.ucls.lablife.controllers.FourYearPlannerController;
 import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
+import edu.uchicago.ucls.lablife.controllers.map.MapDashboardController;
+import edu.uchicago.ucls.lablife.controllers.map.Room;
 import edu.uchicago.ucls.lablife.controllers.map.RoomRepository;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -791,6 +793,14 @@ public class TodayDashboardController implements Initializable {
                 + "-fx-background-color: " + accent + "; -fx-padding: 2 8; -fx-background-radius: 10;");
             card.getChildren().add(badge);
         }
+
+        Button dirBtn = new Button("Directions →");
+        dirBtn.setStyle("-fx-background-color: #800000; -fx-text-fill: white;"
+            + "-fx-font-size: 11; -fx-font-weight: bold;"
+            + "-fx-padding: 5 12; -fx-background-radius: 4; -fx-cursor: hand;");
+        dirBtn.setOnAction(e -> onDirectionsTo(room));
+        card.getChildren().add(dirBtn);
+
         return card;
     }
 
@@ -825,6 +835,35 @@ public class TodayDashboardController implements Initializable {
                 catch (Exception ex) { return LocalTime.MAX; }
             }))
             .orElse(null);
+    }
+
+    private void onDirectionsTo(String roomText) {
+        RoomRepository repo = new RoomRepository();
+        Room dest = repo.findByLabel(roomText);
+        if (dest == null) {
+            Alert a = new Alert(Alert.AlertType.INFORMATION, "This room isn't on the map yet.");
+            a.setHeaderText(null);
+            a.setTitle("Map");
+            a.showAndWait();
+            return;
+        }
+        Room from = null;
+        RecurringScheduleBlock current = currentClassBlock();
+        if (current != null && current.room != null && !current.room.isBlank()) {
+            Room candidate = repo.findByLabel(current.room);
+            if (candidate != null && candidate.id != dest.id) from = candidate;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/map/map-dashboard.fxml"));
+            Parent root = loader.load();
+            MapDashboardController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            stage.setScene(new Scene(root, 1000, 680));
+            stage.setTitle("LabLife — School Map");
+            if (ctrl != null) ctrl.navigateToRoute(from, dest);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private void populateOverdue(List<HomeworkRecord> all, LocalDate today) {
