@@ -73,6 +73,8 @@ public class WriterCenterController implements Initializable {
             URI uri = new URI(APPOINTMENT_URL);
             if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
                 Desktop.getDesktop().browse(uri);
+            } else {
+                throw new UnsupportedOperationException("Desktop browsing is not supported.");
             }
         } catch (Exception ex) {
             Alert alert = new Alert(Alert.AlertType.ERROR, "Unable to open the appointment calendar.");

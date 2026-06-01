@@ -686,6 +686,7 @@ public class TodayDashboardController implements Initializable {
      return List.of(
          new NavEntry("🌳", "Hyde Park", "Explore the neighborhood", this::onOpenNeighborhood),
          new NavEntry("🎭", "Clubs & Activities", "Find a club or interest group", this::onOpenClubs),
+         new NavEntry("🧭", "Club Match Quiz", "Find clubs that fit you", this::onOpenClubQuiz),
          new NavEntry("☀", "Summer at Lab", "Summer programs and offerings", this::onOpenSummerLab)
      );
  }
@@ -1013,6 +1014,33 @@ public class TodayDashboardController implements Initializable {
  alert.showAndWait();
  }
  }
+
+    private void onOpenClubQuiz() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/club-quiz.fxml"));
+            Parent root = loader.load();
+            ClubQuizController ctrl = loader.getController();
+            Stage stage = (Stage) rootPane.getScene().getWindow();
+            ctrl.setOnBack(() -> {
+                try {
+                    FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+                    Parent homeRoot = homeLoader.load();
+                    stage.setScene(new Scene(homeRoot, 900, 640));
+                    stage.setTitle("LabLife — Today's Overview");
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+            });
+            stage.setScene(new Scene(root, 1000, 700));
+            stage.setTitle("LabLife — Club Match Quiz");
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR,
+                    "Unable to open Club Match Quiz.\n\n" + e.getClass().getSimpleName() + ": " + e.getMessage());
+            alert.setHeaderText("Club quiz failed to load");
+            alert.setTitle("LabLife");
+            alert.showAndWait();
+        }
+    }
 
  private List<RecurringScheduleBlock> loadSchedule() {
  if (!Files.exists(RecurringScheduleController.SAVE_FILE)) return List.of();

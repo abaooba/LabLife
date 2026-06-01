@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.web.WebView?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.planner.FlashcardsController"
+            style="-fx-background-color: #f5f5f5;"
+            prefWidth="900" prefHeight="650">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 14 22;">
+            <Button text="← Calendar" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.18); -fx-text-fill: white;
+                           -fx-font-weight: bold; -fx-font-size: 12;
+                           -fx-cursor: hand; -fx-padding: 6 14;
+                           -fx-background-radius: 4;"/>
+            <VBox spacing="1">
+                <Label text="LabLife"
+                       style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                <Label text="Flashcards"
+                       style="-fx-text-fill: #ffd6d6; -fx-font-size: 12; -fx-font-style: italic;"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </top>
+
+    <center>
+        <WebView fx:id="flashcardView"/>
+    </center>
+</BorderPane>

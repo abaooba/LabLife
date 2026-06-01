@@ -45,6 +45,11 @@ public class ClubsController implements Initializable {
         this.onBack = cb;
     }
 
+    public void setInitialSearch(String query) {
+        if (txtInterestSearch == null) return;
+        txtInterestSearch.setText(query == null ? "" : query);
+    }
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         textSize = SharedUiSettings.getFontSize(textSize);

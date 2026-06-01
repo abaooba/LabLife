@@ -113,6 +113,73 @@
                                    -fx-padding: 6 16; -fx-background-radius: 4; -fx-cursor: hand;"/>
                 </VBox>
 
+                <!-- School Hours & Schedules -->
+                <VBox spacing="12"
+                      style="-fx-background-color: white; -fx-padding: 18;
+                             -fx-background-radius: 8; -fx-border-color: #e0e0e0;
+                             -fx-border-radius: 8; -fx-border-width: 1;">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <VBox spacing="2">
+                            <Label text="School Hours &amp; Schedules"
+                                   style="-fx-font-size: 17; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                            <Label text="School Hours  ·  HS Schedule Grid  ·  MS Schedule Grid"
+                                   style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                    </HBox>
+
+                    <HBox spacing="14" alignment="TOP_LEFT">
+                        <VBox spacing="8" HBox.hgrow="ALWAYS"
+                              style="-fx-background-color: #fbf8f8; -fx-padding: 14;
+                                     -fx-background-radius: 6; -fx-border-color: #eee1e1;
+                                     -fx-border-radius: 6; -fx-border-width: 1;">
+                            <Label text="Early Shapiro Hall, school days"
+                                   style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                            <Label text="Early Day arrival only: 7:30-7:45 a.m."
+                                   wrapText="true"
+                                   style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                            <Label text="Regular school day: 8:10 a.m.-3:05 p.m."
+                                   wrapText="true"
+                                   style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                            <Label text="Extended Day dismissal only: 5:15-5:30 p.m."
+                                   wrapText="true"
+                                   style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                        </VBox>
+
+                        <VBox spacing="8" HBox.hgrow="ALWAYS"
+                              style="-fx-background-color: #fbf8f8; -fx-padding: 14;
+                                     -fx-background-radius: 6; -fx-border-color: #eee1e1;
+                                     -fx-border-radius: 6; -fx-border-width: 1;">
+                            <Label text="Building Hours"
+                                   style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+                            <Label text="Historic Campus, school days*"
+                                   wrapText="true"
+                                   style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+                            <Label text="Early Day arrival: Grades 3-8 only, 7:30 a.m."
+                                   wrapText="true"
+                                   style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                            <Label text="Regular school day: 7:30 a.m. (HS), 8 a.m. (MS)-4:30 p.m."
+                                   wrapText="true"
+                                   style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                            <Label text="Extended Day dismissal: 5:15-5:30 p.m."
+                                   wrapText="true"
+                                   style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                        </VBox>
+                    </HBox>
+
+                    <VBox spacing="4"
+                          style="-fx-background-color: #f7f7f7; -fx-padding: 12;
+                                 -fx-background-radius: 6; -fx-border-color: #ececec;
+                                 -fx-border-radius: 6; -fx-border-width: 1;">
+                        <Label text="If not enrolled in Extended Day, Middle School students may stay in the building up to one hour after dismissal or until 4:30 p.m."
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                        <Label text="High School students may stay in the building until 5:45 p.m."
+                               wrapText="true"
+                               style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
+                    </VBox>
+                </VBox>
+
                 <!-- Today's Schedule section -->
                 <VBox spacing="10">
                     <Label text="Today's Schedule"

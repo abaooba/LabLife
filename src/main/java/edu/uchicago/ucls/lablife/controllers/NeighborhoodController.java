@@ -29,10 +29,19 @@ public class NeighborhoodController implements Initializable {
     @FXML private BorderPane rootPane;
     @FXML private HBox   topHeaderBar;
     @FXML private Button btnSettings;
+    @FXML private Button btnTransit;
+    @FXML private Button btnComplimentaryBus;
     @FXML private VBox  placeBox;
     @FXML private VBox  categoryBox;
     @FXML private TextField searchBar;
     @FXML private Label lblSearchCount;
+    @FXML private Label lblAppTitle;
+    @FXML private Label lblSectionTitle;
+    @FXML private Label lblExplore;
+    @FXML private Label lblTransit;
+    @FXML private Label lblHeroTitle;
+    @FXML private Label lblHeroSubtitle;
+    @FXML private Label lblHeroMeta;
 
     private final TextHighlighter highlighter = new TextHighlighter();
     private Runnable onBack;
@@ -237,6 +246,55 @@ public class NeighborhoodController implements Initializable {
                     + "-fx-border-color: " + accentColor + "; -fx-border-radius: 4;"
                     + "-fx-cursor: hand; -fx-font-size: " + textSize + "; -fx-font-weight: bold;");
         }
+        if (searchBar != null) {
+            searchBar.setStyle("-fx-background-color: white; -fx-background-radius: 6;"
+                    + "-fx-border-color: transparent; -fx-padding: 6 10;"
+                    + "-fx-font-size: " + textSize + ";");
+        }
+        if (lblSearchCount != null) {
+            lblSearchCount.setStyle("-fx-text-fill: #ffcccc; -fx-font-size: " + Math.max(10, textSize - 1)
+                    + "; -fx-min-width: 60;");
+        }
+        if (lblAppTitle != null) {
+            lblAppTitle.setStyle("-fx-text-fill: white; -fx-font-size: " + (textSize + 6)
+                    + "; -fx-font-weight: bold;");
+        }
+        if (lblSectionTitle != null) {
+            lblSectionTitle.setStyle("-fx-text-fill: #ffcccc; -fx-font-size: " + (textSize + 1) + ";");
+        }
+        if (lblExplore != null) {
+            lblExplore.setStyle("-fx-text-fill: #888888; -fx-font-size: " + Math.max(9, textSize - 2)
+                    + "; -fx-font-weight: bold; -fx-padding: 20 16 10 16;");
+        }
+        if (lblTransit != null) {
+            lblTransit.setStyle("-fx-text-fill: #888888; -fx-font-size: " + Math.max(9, textSize - 2)
+                    + "; -fx-font-weight: bold; -fx-padding: 8 16 10 16;");
+        }
+        if (btnTransit != null) {
+            btnTransit.setStyle("-fx-background-color: " + accentColor + "; -fx-text-fill: white;"
+                    + "-fx-font-size: " + textSize + "; -fx-font-weight: bold;"
+                    + "-fx-alignment: CENTER_LEFT; -fx-padding: 9 16;"
+                    + "-fx-background-radius: 4; -fx-cursor: hand;"
+                    + "-fx-border-color: transparent; -fx-translate-x: 10;");
+        }
+        if (btnComplimentaryBus != null) {
+            btnComplimentaryBus.setStyle("-fx-background-color: #2a2a2a; -fx-text-fill: #eeeeee;"
+                    + "-fx-font-size: " + textSize + "; -fx-font-weight: bold;"
+                    + "-fx-alignment: CENTER_LEFT; -fx-padding: 9 16;"
+                    + "-fx-background-radius: 4; -fx-cursor: hand;"
+                    + "-fx-border-color: transparent; -fx-translate-x: 10; -fx-translate-y: 6;");
+        }
+        if (lblHeroTitle != null) {
+            lblHeroTitle.setStyle("-fx-font-size: " + (textSize + 10)
+                    + "; -fx-font-weight: bold; -fx-text-fill: white;");
+        }
+        if (lblHeroSubtitle != null) {
+            lblHeroSubtitle.setStyle("-fx-font-size: " + textSize + "; -fx-text-fill: #aac4e0;");
+        }
+        if (lblHeroMeta != null) {
+            lblHeroMeta.setStyle("-fx-font-size: " + Math.max(10, textSize - 1)
+                    + "; -fx-text-fill: #7a9bbf; -fx-padding: 2 0 0 0;");
+        }
     }
 
     private void renderPlaces() {
@@ -268,7 +326,7 @@ public class NeighborhoodController implements Initializable {
         topRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
 
         Label name = new Label(p.name());
-        name.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #222222;");
+        name.setStyle("-fx-font-size: " + (textSize + 2) + "; -fx-font-weight: bold; -fx-text-fill: #222222;");
         name.setWrapText(true);
         HBox.setHgrow(name, Priority.ALWAYS);
 
@@ -277,22 +335,22 @@ public class NeighborhoodController implements Initializable {
         badge.setStyle(
             "-fx-background-color: " + p.badgeColor() + "22;"
             + "-fx-text-fill: " + p.badgeColor() + ";"
-            + "-fx-font-size: 10; -fx-font-weight: bold;"
+            + "-fx-font-size: " + Math.max(9, textSize - 2) + "; -fx-font-weight: bold;"
             + "-fx-background-radius: 10;");
 
         topRow.getChildren().addAll(name, badge);
 
         Label dist = new Label(p.distance() + "  ·  " + p.address());
-        dist.setStyle("-fx-font-size: 11; -fx-text-fill: #888888;");
+        dist.setStyle("-fx-font-size: " + Math.max(10, textSize - 1) + "; -fx-text-fill: #888888;");
 
         Label desc = new Label(p.description());
         desc.setWrapText(true);
-        desc.setStyle("-fx-font-size: 12; -fx-text-fill: #444444; -fx-padding: 2 0 0 0;");
+        desc.setStyle("-fx-font-size: " + textSize + "; -fx-text-fill: #444444; -fx-padding: 2 0 0 0;");
 
         Button mapsBtn = new Button("Open in Google Maps →");
         mapsBtn.setStyle(
             "-fx-background-color: transparent; -fx-text-fill: " + p.badgeColor() + ";"
-            + "-fx-font-size: 11; -fx-font-weight: bold; -fx-cursor: hand;"
+            + "-fx-font-size: " + Math.max(10, textSize - 1) + "; -fx-font-weight: bold; -fx-cursor: hand;"
             + "-fx-padding: 4 0 0 0; -fx-border-color: transparent;");
         mapsBtn.setOnAction(e -> openMaps(p.address()));
 

@@ -9,6 +9,7 @@ import edu.uchicago.ucls.lablife.controllers.planner.AssignmentNotesController;
 import edu.uchicago.ucls.lablife.controllers.planner.CalendarSyncController;
 import edu.uchicago.ucls.lablife.controllers.planner.ColorCodedPlannerController;
 import edu.uchicago.ucls.lablife.controllers.planner.CourseCatalogController;
+import edu.uchicago.ucls.lablife.controllers.planner.FlashcardsController;
 import edu.uchicago.ucls.lablife.controllers.planner.FocusTimerController;
 import edu.uchicago.ucls.lablife.controllers.planner.FourYearPlanController;
 import edu.uchicago.ucls.lablife.controllers.planner.GradeCalculatorController;
@@ -22,6 +23,8 @@ import edu.uchicago.ucls.lablife.controllers.planner.HomeworkRecord;
 import edu.uchicago.ucls.lablife.controllers.planner.OverdueWorkController;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleBlock;
 import edu.uchicago.ucls.lablife.controllers.planner.RecurringScheduleController;
+import edu.uchicago.ucls.lablife.controllers.planner.RemindersController;
+import edu.uchicago.ucls.lablife.controllers.planner.ResourceLinksController;
 import edu.uchicago.ucls.lablife.controllers.planner.SchoologySignInController;
 import edu.uchicago.ucls.lablife.controllers.planner.LaptopRequestController;
 import edu.uchicago.ucls.lablife.controllers.planner.NotesController;
@@ -1150,8 +1153,12 @@ public class PlannerController implements Initializable {
     @FXML private void onColorPlanner()         { loadFeatureView("planner/color-coded-planner.fxml"); }
     @FXML private void onFocusTimer()           { loadFeatureView("planner/focus-timer.fxml"); }
     @FXML private void onLABRetreats()          { loadFeatureView("planner/lab-retreats.fxml"); }
+    @FXML private void onWriterCenter()         { loadFeatureView("planner/writer-center.fxml"); }
     @FXML private void onRecurringSchedule()    { loadFeatureView("planner/recurring-schedule.fxml"); }
+    @FXML private void onReminders()            { loadFeatureView("planner/reminders.fxml"); }
     @FXML private void onNotes()                { loadFeatureView("planner/notes.fxml"); }
+    @FXML private void onResourceLinks()        { loadFeatureView("planner/resource-links.fxml"); }
+    @FXML private void onFlashcards()           { loadFeatureView("planner/flashcards.fxml"); }
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
     @FXML private void onHighSchoolAttendance() { loadFeatureView("planner/high-school-attendance.fxml"); }
@@ -1263,6 +1270,12 @@ public class PlannerController implements Initializable {
                 anc.setOnBack(backAction);
             } else if (ctrl instanceof NotesController nc) {
                 nc.setOnBack(backAction);
+            } else if (ctrl instanceof ResourceLinksController rlc) {
+                rlc.setOnBack(backAction);
+            } else if (ctrl instanceof FlashcardsController fc) {
+                fc.setOnBack(backAction);
+            } else if (ctrl instanceof RemindersController rc) {
+                rc.setOnBack(backAction);
             } else if (ctrl instanceof LABRetreatsController lrc) {
                 lrc.setOnBack(backAction);
             } else if (ctrl instanceof FocusTimerController ftc) {

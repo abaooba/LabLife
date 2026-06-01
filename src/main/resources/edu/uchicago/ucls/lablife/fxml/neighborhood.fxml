@@ -13,9 +13,9 @@
     <top>
         <HBox fx:id="topHeaderBar" alignment="CENTER_LEFT" spacing="10"
               style="-fx-background-color: #800000; -fx-padding: 12 20;">
-            <Label text="LabLife"
+            <Label fx:id="lblAppTitle" text="LabLife"
                    style="-fx-text-fill: white; -fx-font-size: 18; -fx-font-weight: bold;"/>
-            <Label text="/ Hyde Park"
+            <Label fx:id="lblSectionTitle" text="/ Hyde Park"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 13;"/>
             <Region HBox.hgrow="ALWAYS"/>
             <TextField fx:id="searchBar" promptText="Find on page..."
@@ -41,22 +41,22 @@
               style="-fx-background-color: #1e1e1e; -fx-pref-width: 180; -fx-padding: 0;">
 
             <!-- Sidebar header -->
-            <Label text="EXPLORE"
+            <Label fx:id="lblExplore" text="EXPLORE"
                    style="-fx-text-fill: #888888; -fx-font-size: 10; -fx-font-weight: bold;
                           -fx-padding: 20 16 10 16; -fx-letter-spacing: 1;"/>
 
             <VBox fx:id="categoryBox" spacing="4" style="-fx-padding: 0 10 16 10;"/>
 
-            <Label text="TRANSIT"
+            <Label fx:id="lblTransit" text="TRANSIT"
                    style="-fx-text-fill: #888888; -fx-font-size: 10; -fx-font-weight: bold;
                           -fx-padding: 8 16 10 16; -fx-letter-spacing: 1;"/>
-            <Button text="UGo" maxWidth="Infinity" onAction="#onOpenTransit"
+            <Button fx:id="btnTransit" text="UGo" maxWidth="Infinity" onAction="#onOpenTransit"
                     style="-fx-background-color: #800000; -fx-text-fill: white;
                            -fx-font-size: 12; -fx-font-weight: bold;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 16;
                            -fx-background-radius: 4; -fx-cursor: hand;
                            -fx-border-color: transparent; -fx-translate-x: 10;"/>
-            <Button text="Complimentary Bus" maxWidth="Infinity" onAction="#onOpenComplimentaryBus"
+            <Button fx:id="btnComplimentaryBus" text="Complimentary Bus" maxWidth="Infinity" onAction="#onOpenComplimentaryBus"
                     style="-fx-background-color: #2a2a2a; -fx-text-fill: #eeeeee;
                            -fx-font-size: 12; -fx-font-weight: bold;
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 16;
@@ -71,11 +71,11 @@
             <!-- Hero banner -->
             <VBox spacing="4"
                   style="-fx-background-color: #1e3a5f; -fx-padding: 20 28;">
-                <Label text="Hyde Park"
+                <Label fx:id="lblHeroTitle" text="Hyde Park"
                        style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: white;"/>
-                <Label text="Food · Study Spots · Things To Do · On Campus"
+                <Label fx:id="lblHeroSubtitle" text="Food · Study Spots · Things To Do · On Campus"
                        style="-fx-font-size: 12; -fx-text-fill: #aac4e0;"/>
-                <Label text="All distances estimated from 1362 E. 59th St. (Lab School)"
+                <Label fx:id="lblHeroMeta" text="All distances estimated from 1362 E. 59th St. (Lab School)"
                        style="-fx-font-size: 11; -fx-text-fill: #7a9bbf; -fx-padding: 2 0 0 0;"/>
             </VBox>
 
