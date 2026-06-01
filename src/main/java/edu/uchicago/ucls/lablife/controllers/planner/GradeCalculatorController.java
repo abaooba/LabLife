@@ -8,6 +8,7 @@ import edu.uchicago.ucls.lablife.schoology.SchoologyConfig;
 import edu.uchicago.ucls.lablife.schoology.SchoologyMapper;
 import edu.uchicago.ucls.lablife.schoology.dto.SchoologyCourse;
 import edu.uchicago.ucls.lablife.schoology.dto.SchoologyGrade;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -27,6 +28,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.ComboBoxTableCell;
+import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.util.Duration;
+import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -49,6 +54,8 @@ public class GradeCalculatorController implements Initializable {
         Paths.get(System.getProperty("user.home"), ".lablife", "grade-courses.json");
     private static final List<String> GRADES =
         List.of("A", "A-", "B+", "B", "B-", "C+", "C", "D", "F");
+    private static final String GPA_STYLE =
+        "-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #800000;";
 
     @FXML private TextField txtCourseName;
     @FXML private TextField txtCredits;
@@ -96,6 +103,7 @@ public class GradeCalculatorController implements Initializable {
         colPoints.setCellValueFactory(c ->
             new ReadOnlyStringWrapper(format(gpaPoints(c.getValue().gradeProperty().get()))));
         courseTable.setItems(courses);
+        makeCoursesEditable();
 
         colAssignmentName.setCellValueFactory(c -> c.getValue().nameProperty());
         colAssignmentScore.setCellValueFactory(c -> c.getValue().scoreProperty());
@@ -265,7 +273,70 @@ public class GradeCalculatorController implements Initializable {
         double credits = totalCredits(courses);
         double gpa = gpaFor(courses);
         lblGpa.setText("GPA: " + format(gpa));
+        lblGpa.setStyle(GPA_STYLE);
         lblCredits.setText("Credits: " + trim(credits));
+    }
+
+    /**
+     * Turns the course table into a live "what-if" sandbox: double-click any
+     * grade or credit cell to try a different value and the GPA recalculates
+     * instantly, flashing how far the change nudged your average up or down.
+     */
+    private void makeCoursesEditable() {
+        courseTable.setEditable(true);
+
+        colGrade.setCellFactory(ComboBoxTableCell.forTableColumn(
+            FXCollections.observableArrayList(GRADES)));
+        colGrade.setOnEditCommit(e -> {
+            if (e.getNewValue() == null) return;
+            double before = gpaFor(courses);
+            e.getRowValue().gradeProperty().set(e.getNewValue());
+            afterCourseEdit(before);
+        });
+
+        colCredits.setCellFactory(TextFieldTableCell.forTableColumn(new StringConverter<>() {
+            @Override public String toString(Number value) {
+                return value == null ? "" : trim(value.doubleValue());
+            }
+            @Override public Number fromString(String text) {
+                double value = parsePositive(text);
+                return value > 0 ? value : null;
+            }
+        }));
+        colCredits.setOnEditCommit(e -> {
+            Number value = e.getNewValue();
+            if (value == null || value.doubleValue() <= 0) {
+                courseTable.refresh(); // reject blanks/zero, keep the old credits
+                return;
+            }
+            double before = gpaFor(courses);
+            e.getRowValue().creditsProperty().set(value.doubleValue());
+            afterCourseEdit(before);
+        });
+    }
+
+    /** Recomputes everything after an inline edit and flashes the GPA change. */
+    private void afterCourseEdit(double previousGpa) {
+        double current = gpaFor(courses);
+        updateGpa();
+        updateWhatIf();
+        saveCourses();
+        courseTable.refresh(); // keep the Points column in sync with the new grade
+        flashGpaDelta(current - previousGpa);
+    }
+
+    /** Briefly recolors the GPA label green/red with the +/- change, then resets. */
+    private void flashGpaDelta(double delta) {
+        if (Math.abs(delta) < 0.005) return;
+        boolean up = delta > 0;
+        lblGpa.setText("GPA: " + format(gpaFor(courses))
+            + (up ? "   ▲ +" : "   ▼ −") + format(Math.abs(delta)));
+        lblGpa.setStyle("-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: "
+            + (up ? "#2E7D32" : "#b00020") + ";");
+
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(e -> updateGpa());
+        pause.play();
     }
 
     private void updateWhatIf() {

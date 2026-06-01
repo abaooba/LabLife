@@ -36,6 +36,9 @@
                                          -fx-border-color: #e1e1e1;">
                                 <Label text="Courses"
                                        style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                                <Label text="Tip: double-click a grade or credits in the table to try a what-if value — your GPA updates instantly."
+                                       wrapText="true"
+                                       style="-fx-font-size: 12; -fx-text-fill: #777777; -fx-font-style: italic;"/>
                                 <HBox spacing="8" alignment="CENTER_LEFT">
                                     <TextField fx:id="txtCourseName" promptText="Course name" HBox.hgrow="ALWAYS"/>
                                     <TextField fx:id="txtCredits" promptText="Credits" prefWidth="90"/>
