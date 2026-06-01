@@ -67,7 +67,10 @@
                               style="-fx-background-color: #fafafa; -fx-border-color: #dccaca;
                                      -fx-border-radius: 6; -fx-background-radius: 6;
                                      -fx-padding: 8 10; -fx-font-size: 13;"/>
-                    <HBox alignment="CENTER_RIGHT">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <CheckBox fx:id="cbAppleReminders"
+                                  text="Also add to Apple Reminders"
+                                  style="-fx-font-size: 12; -fx-text-fill: #555555;"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Button text="Create Reminder" onAction="#onCreateReminder"
                                 style="-fx-background-color: #800000; -fx-text-fill: white;

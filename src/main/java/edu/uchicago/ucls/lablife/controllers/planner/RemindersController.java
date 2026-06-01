@@ -1,6 +1,7 @@
 package edu.uchicago.ucls.lablife.controllers.planner;
 
 import com.google.gson.reflect.TypeToken;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
@@ -8,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -45,6 +47,7 @@ public class RemindersController implements Initializable {
     @FXML private DatePicker dpDate;
     @FXML private TextField tfTime;
     @FXML private TextArea taNotes;
+    @FXML private CheckBox cbAppleReminders;
     @FXML private VBox reminderList;
     @FXML private Label lblCount;
 
@@ -59,6 +62,10 @@ public class RemindersController implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         dpDate.setValue(LocalDate.now());
         tfTime.setText(LocalTime.now().plusHours(1).withMinute(0).format(TIME_FMT));
+        // Apple Reminders is macOS-only; hide the option entirely elsewhere.
+        boolean appleAvailable = AppleRemindersService.isAvailable();
+        cbAppleReminders.setVisible(appleAvailable);
+        cbAppleReminders.setManaged(appleAvailable);
         loadReminders();
         refresh();
     }
@@ -96,11 +103,29 @@ public class RemindersController implements Initializable {
 
         reminders.add(reminder);
         saveReminders();
+        boolean sendToApple = cbAppleReminders.isVisible() && cbAppleReminders.isSelected();
         clearForm();
         refresh();
         if (reminderList.getScene() != null) {
             ReminderToast.show(reminderList.getScene().getWindow(), reminder);
         }
+        if (sendToApple) {
+            pushToAppleReminders(reminder);
+        }
+    }
+
+    /** Sends the reminder to the macOS Reminders app off the UI thread. */
+    private void pushToAppleReminders(ReminderRecord reminder) {
+        Thread worker = new Thread(() -> {
+            try {
+                AppleRemindersService.addReminder(reminder);
+            } catch (Exception ex) {
+                Platform.runLater(() -> showError(
+                        "Couldn't add this to Apple Reminders.\n\n" + ex.getMessage()));
+            }
+        }, "apple-reminders-export");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private void clearForm() {
