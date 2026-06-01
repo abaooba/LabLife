@@ -80,6 +80,67 @@ public final class FirebaseAuthService {
     }
 
     /**
+     * Signs in an existing user with email + password via the Firebase Auth
+     * REST API ({@code accounts:signInWithPassword}). Unlike the Google flow
+     * this only needs the Firebase Web API key — no OAuth client, no browser —
+     * so it works even where a managed Google Workspace blocks the app.
+     *
+     * @return the signed-in user, already persisted to AuthSession
+     */
+    public static FirebaseUser signInWithEmail(AuthConfig config, String email, String password) throws Exception {
+        return emailPasswordAuth(config, "signInWithPassword", email, password);
+    }
+
+    /**
+     * Creates a brand-new email + password account ({@code accounts:signUp})
+     * and signs in. Requires the Email/Password provider to be enabled in the
+     * Firebase console.
+     *
+     * @return the newly created, signed-in user, already persisted to AuthSession
+     */
+    public static FirebaseUser signUpWithEmail(AuthConfig config, String email, String password) throws Exception {
+        return emailPasswordAuth(config, "signUp", email, password);
+    }
+
+    private static FirebaseUser emailPasswordAuth(AuthConfig config, String endpoint,
+                                                  String email, String password) throws Exception {
+        if (!config.hasApiKey()) {
+            throw new IllegalStateException(
+                "Firebase API key is not configured. Add firebase.apiKey to "
+                + "~/.lablife/firebase.properties (see FIREBASE_SETUP.md).");
+        }
+
+        String url = "https://identitytoolkit.googleapis.com/v1/accounts:" + endpoint
+            + "?key=" + encode(config.firebaseApiKey());
+
+        JsonObject payload = new JsonObject();
+        payload.addProperty("email", email);
+        payload.addProperty("password", password);
+        payload.addProperty("returnSecureToken", true);
+
+        JsonObject resp = postJson(url, payload.toString());
+
+        // Build the user explicitly: the REST response names the lifetime
+        // "expiresIn" (a string), which doesn't auto-map to expiresInSec.
+        FirebaseUser user  = new FirebaseUser();
+        user.localId       = optString(resp, "localId");
+        user.email         = optString(resp, "email");
+        user.displayName   = optString(resp, "displayName");
+        user.idToken       = optString(resp, "idToken");
+        user.refreshToken  = optString(resp, "refreshToken");
+        if (resp.has("expiresIn") && !resp.get("expiresIn").isJsonNull()) {
+            user.expiresInSec = Long.parseLong(resp.get("expiresIn").getAsString());
+        }
+        user.markObtainedNow();
+        AuthSession.signIn(user);
+        return user;
+    }
+
+    private static String optString(JsonObject o, String key) {
+        return (o.has(key) && !o.get(key).isJsonNull()) ? o.get(key).getAsString() : null;
+    }
+
+    /**
      * Returns the current user with a valid id token, refreshing silently if
      * the token has expired. Returns null if nobody is signed in.
      */

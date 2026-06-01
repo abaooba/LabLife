@@ -7,28 +7,39 @@ import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import edu.uchicago.ucls.lablife.auth.AuthSession;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.TextField;
 
 import java.net.URL;
 import java.util.ResourceBundle;
+import java.util.concurrent.Callable;
 
 /**
- * The "Sign in with Google" screen shown at launch when nobody is signed in.
+ * The sign-in screen shown at launch when nobody is signed in.
  *
- * <p>Delegates the actual OAuth + Firebase token exchange to
- * {@link FirebaseAuthService}, which runs on a background thread so the browser
+ * <p>Offers two paths, both backed by {@link FirebaseAuthService}: email +
+ * password (only needs the Firebase Web API key, works behind a managed Google
+ * Workspace) and "Sign in with Google" (the OAuth browser flow, which needs the
+ * full OAuth client config). Auth runs on a background thread so the network
  * round-trip never freezes the UI. On success it invokes {@link #onSignedIn},
  * letting {@code App} route on to the schedule setup or dashboard.
  */
 public class LoginController implements Initializable {
 
+    @FXML private TextField         txtEmail;
+    @FXML private PasswordField     txtPassword;
+    @FXML private Button            btnSignIn;
+    @FXML private Button            btnCreate;
     @FXML private Button            btnGoogle;
     @FXML private ProgressIndicator spinner;
     @FXML private Label             lblStatus;
 
     private Runnable onSignedIn;
+    private boolean  googleAvailable;
 
     /** Called once the user is signed in and persisted to the session. */
     public void setOnSignedIn(Runnable callback) { this.onSignedIn = callback; }
@@ -36,34 +47,73 @@ public class LoginController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         AuthConfig config = AuthConfig.load();
-        if (!config.isConfigured()) {
+        if (!config.hasApiKey()) {
+            // Nothing works without the Firebase API key — disable everything.
+            txtEmail.setDisable(true);
+            txtPassword.setDisable(true);
+            btnSignIn.setDisable(true);
+            btnCreate.setDisable(true);
             btnGoogle.setDisable(true);
-            lblStatus.setText("Google sign-in isn't configured on this machine yet. "
-                + "Add your Firebase credentials to ~/.lablife/firebase.properties "
+            lblStatus.setText("Sign-in isn't configured on this machine yet. Add "
+                + "firebase.apiKey to ~/.lablife/firebase.properties "
                 + "(see FIREBASE_SETUP.md) and relaunch.");
+        } else {
+            // Email/password is fine; Google needs the full OAuth client config.
+            googleAvailable = config.isConfigured();
+            btnGoogle.setDisable(!googleAvailable);
         }
+    }
+
+    @FXML
+    private void onPasswordSignIn() {
+        String email = txtEmail.getText() == null ? "" : txtEmail.getText().trim();
+        String pass  = txtPassword.getText() == null ? "" : txtPassword.getText();
+        if (email.isEmpty() || pass.isEmpty()) {
+            lblStatus.setText("Enter your email and password.");
+            return;
+        }
+        AuthConfig config = AuthConfig.load();
+        runAuth("Signing in…", () -> FirebaseAuthService.signInWithEmail(config, email, pass));
+    }
+
+    @FXML
+    private void onCreateAccount() {
+        String email = txtEmail.getText() == null ? "" : txtEmail.getText().trim();
+        String pass  = txtPassword.getText() == null ? "" : txtPassword.getText();
+        if (email.isEmpty() || pass.isEmpty()) {
+            lblStatus.setText("Enter the email and password you'd like to use.");
+            return;
+        }
+        if (pass.length() < 6) {
+            lblStatus.setText("Password must be at least 6 characters.");
+            return;
+        }
+        AuthConfig config = AuthConfig.load();
+        runAuth("Creating your account…", () -> FirebaseAuthService.signUpWithEmail(config, email, pass));
     }
 
     @FXML
     private void onSignIn() {
         AuthConfig config = AuthConfig.load();
+        runAuth("Opening your browser to sign in…", () -> FirebaseAuthService.signInWithGoogle(config));
+    }
+
+    /** Shared driver: run an auth call on a worker thread and route the result. */
+    private void runAuth(String statusMessage, Callable<FirebaseUser> authCall) {
         setBusy(true);
-        lblStatus.setText("Opening your browser to sign in…");
+        lblStatus.setText(statusMessage);
 
         Task<FirebaseUser> task = new Task<>() {
-            @Override
-            protected FirebaseUser call() throws Exception {
-                return FirebaseAuthService.signInWithGoogle(config);
-            }
+            @Override protected FirebaseUser call() throws Exception { return authCall.call(); }
         };
 
         task.setOnSucceeded(e -> Platform.runLater(() -> {
             FirebaseUser user = task.getValue();
             if (!user.isLabEmail()) {
                 // Not a Lab account — refuse and clear the just-created session.
-                edu.uchicago.ucls.lablife.auth.AuthSession.signOut();
+                AuthSession.signOut();
                 setBusy(false);
-                lblStatus.setText("Please sign in with your @ucls.uchicago.edu Lab account.");
+                lblStatus.setText("Please use your @ucls.uchicago.edu Lab account.");
                 return;
             }
             lblStatus.setText("Welcome, " + user.shortName() + "!");
@@ -71,18 +121,44 @@ public class LoginController implements Initializable {
         }));
 
         task.setOnFailed(e -> Platform.runLater(() -> {
-            Throwable ex = task.getException();
             setBusy(false);
-            lblStatus.setText("Sign-in failed: "
-                + (ex != null && ex.getMessage() != null ? ex.getMessage() : "unknown error")
-                + ". Please try again.");
+            lblStatus.setText(friendlyError(task.getException()));
         }));
 
         new Thread(task, "firebase-sign-in").start();
     }
 
+    /** Turns raw Firebase error codes into something a student can act on. */
+    private String friendlyError(Throwable ex) {
+        String msg = (ex != null && ex.getMessage() != null) ? ex.getMessage() : "unknown error";
+        if (msg.contains("EMAIL_NOT_FOUND") || msg.contains("INVALID_LOGIN_CREDENTIALS")
+                || msg.contains("INVALID_PASSWORD")) {
+            return "Email or password is incorrect. If you're new, tap Create account.";
+        }
+        if (msg.contains("EMAIL_EXISTS")) {
+            return "That email already has an account — try Sign in instead.";
+        }
+        if (msg.contains("WEAK_PASSWORD")) {
+            return "Password is too weak — use at least 6 characters.";
+        }
+        if (msg.contains("INVALID_EMAIL")) {
+            return "That doesn't look like a valid email address.";
+        }
+        if (msg.contains("OPERATION_NOT_ALLOWED")) {
+            return "Email/password sign-in isn't enabled on this Firebase project yet.";
+        }
+        if (msg.contains("TOO_MANY_ATTEMPTS")) {
+            return "Too many attempts. Wait a moment and try again.";
+        }
+        return "Sign-in failed: " + msg + ". Please try again.";
+    }
+
     private void setBusy(boolean busy) {
-        btnGoogle.setDisable(busy);
+        btnSignIn.setDisable(busy);
+        btnCreate.setDisable(busy);
+        btnGoogle.setDisable(busy || !googleAvailable);
+        txtEmail.setDisable(busy);
+        txtPassword.setDisable(busy);
         spinner.setVisible(busy);
         spinner.setManaged(busy);
     }

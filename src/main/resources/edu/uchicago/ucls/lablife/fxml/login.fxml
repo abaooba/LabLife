@@ -29,11 +29,44 @@
             <VBox.margin><Insets bottom="22"/></VBox.margin>
         </Label>
 
-        <Button fx:id="btnGoogle" text="Sign in with Google" onAction="#onSignIn"
+        <TextField fx:id="txtEmail" promptText="you@ucls.uchicago.edu"
+                   maxWidth="Infinity"
+                   style="-fx-font-size: 14; -fx-padding: 10; -fx-background-radius: 6;
+                          -fx-border-color: #d0d0d0; -fx-border-radius: 6;">
+            <VBox.margin><Insets bottom="10"/></VBox.margin>
+        </TextField>
+
+        <PasswordField fx:id="txtPassword" promptText="Password"
+                       maxWidth="Infinity" onAction="#onPasswordSignIn"
+                       style="-fx-font-size: 14; -fx-padding: 10; -fx-background-radius: 6;
+                              -fx-border-color: #d0d0d0; -fx-border-radius: 6;">
+            <VBox.margin><Insets bottom="16"/></VBox.margin>
+        </PasswordField>
+
+        <Button fx:id="btnSignIn" text="Sign in" onAction="#onPasswordSignIn"
                 maxWidth="Infinity"
                 style="-fx-background-color: #800000; -fx-text-fill: white;
                        -fx-font-size: 15; -fx-font-weight: bold; -fx-padding: 12 0;
                        -fx-background-radius: 6; -fx-cursor: hand;"/>
+
+        <Button fx:id="btnCreate" text="Create account" onAction="#onCreateAccount"
+                maxWidth="Infinity"
+                style="-fx-background-color: white; -fx-text-fill: #800000;
+                       -fx-font-size: 14; -fx-font-weight: bold; -fx-padding: 10 0;
+                       -fx-background-radius: 6; -fx-border-color: #800000;
+                       -fx-border-radius: 6; -fx-cursor: hand;">
+            <VBox.margin><Insets top="10"/></VBox.margin>
+        </Button>
+
+        <Label text="or" style="-fx-font-size: 12; -fx-text-fill: #aaaaaa;">
+            <VBox.margin><Insets top="14" bottom="14"/></VBox.margin>
+        </Label>
+
+        <Button fx:id="btnGoogle" text="Sign in with Google" onAction="#onSignIn"
+                maxWidth="Infinity"
+                style="-fx-background-color: white; -fx-text-fill: #444444;
+                       -fx-font-size: 14; -fx-padding: 11 0; -fx-background-radius: 6;
+                       -fx-border-color: #d0d0d0; -fx-border-radius: 6; -fx-cursor: hand;"/>
 
         <ProgressIndicator fx:id="spinner" visible="false" managed="false"
                            prefWidth="28" prefHeight="28">

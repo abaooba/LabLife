@@ -60,6 +60,14 @@ public final class AuthConfig {
             && looksReal(googleClientSecret);
     }
 
+    /**
+     * True when just the Firebase Web API key is present. Email/password sign-in
+     * only needs this — it does not use the Google OAuth client id/secret.
+     */
+    public boolean hasApiKey() {
+        return looksReal(firebaseApiKey);
+    }
+
     private static boolean looksReal(String v) {
         return v != null && !v.isBlank() && !v.startsWith("YOUR_");
     }
