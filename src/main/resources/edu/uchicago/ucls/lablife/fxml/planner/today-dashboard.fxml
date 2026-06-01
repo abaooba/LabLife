@@ -163,33 +163,39 @@
 
     <!-- Bottom bar -->
     <bottom>
-        <HBox alignment="CENTER_RIGHT" spacing="10"
-              style="-fx-background-color: white; -fx-padding: 14 20;
+        <HBox alignment="CENTER_LEFT" spacing="8"
+              style="-fx-background-color: white; -fx-padding: 10 20;
                      -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
             <Button text="Clear All" onAction="#onClearAll"
                     style="-fx-background-color: white; -fx-text-fill: #cc0000;
-                           -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-padding: 8 16; -fx-background-radius: 4; -fx-cursor: hand;
                            -fx-border-color: #cc0000; -fx-border-width: 1; -fx-border-radius: 4;"/>
-            <Button fx:id="btnMore" text="Other ▾" onAction="#onOpenMore"
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnAcademics" text="Academics  ▴" onAction="#onOpenAcademics"
+                    style="-fx-background-color: white; -fx-text-fill: #1565C0;
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-padding: 8 16; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #1565C0 #dddddd #dddddd #dddddd;
+                           -fx-border-width: 3 1 1 1; -fx-border-radius: 4;"/>
+            <Button fx:id="btnCulture" text="School Culture  ▴" onAction="#onOpenSchoolCulture"
+                    style="-fx-background-color: white; -fx-text-fill: #2E7D32;
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-padding: 8 16; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #2E7D32 #dddddd #dddddd #dddddd;
+                           -fx-border-width: 3 1 1 1; -fx-border-radius: 4;"/>
+            <Button fx:id="btnPlanner" text="Planner  ▴" onAction="#onOpenPlannerMenu"
                     style="-fx-background-color: white; -fx-text-fill: #800000;
-                           -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
-                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
-            <Button text="Bell Schedule" onAction="#onOpenBellSchedule"
-                    style="-fx-background-color: white; -fx-text-fill: #800000;
-                           -fx-font-size: 13; -fx-font-weight: bold;
-                           -fx-padding: 9 20; -fx-background-radius: 4; -fx-cursor: hand;
-                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
-            <Button text="Map →" onAction="#onOpenMap"
-                    style="-fx-background-color: white; -fx-text-fill: #800000;
-                           -fx-font-size: 14; -fx-font-weight: bold;
-                           -fx-padding: 10 24; -fx-background-radius: 4; -fx-cursor: hand;
-                           -fx-border-color: #800000; -fx-border-width: 1; -fx-border-radius: 4;"/>
-            <Button text="Planner →" onAction="#onOpenPlanner"
-                    style="-fx-background-color: #800000; -fx-text-fill: white;
-                           -fx-font-size: 14; -fx-font-weight: bold;
-                           -fx-padding: 10 28; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-padding: 8 16; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #800000 #dddddd #dddddd #dddddd;
+                           -fx-border-width: 3 1 1 1; -fx-border-radius: 4;"/>
+            <Button fx:id="btnMaps" text="Maps  ▴" onAction="#onOpenMapsMenu"
+                    style="-fx-background-color: white; -fx-text-fill: #C45400;
+                           -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-padding: 8 16; -fx-background-radius: 4; -fx-cursor: hand;
+                           -fx-border-color: #C45400 #dddddd #dddddd #dddddd;
+                           -fx-border-width: 3 1 1 1; -fx-border-radius: 4;"/>
         </HBox>
     </bottom>
 

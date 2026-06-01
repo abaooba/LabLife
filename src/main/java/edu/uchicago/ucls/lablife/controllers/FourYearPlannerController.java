@@ -8,6 +8,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -21,7 +22,9 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.CubicCurve;
+import javafx.scene.shape.Line;
 import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -29,6 +32,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -71,6 +75,61 @@ public class FourYearPlannerController implements Initializable {
         DEPT_COLOR.put("Computer Science","#00695C");
     }
 
+    // Graduation requirement summary displayed at the top of each department view
+    private static final Map<String, String> DEPT_REQUIREMENTS = new HashMap<>();
+    static {
+        DEPT_REQUIREMENTS.put("English",         "4 credits required  ·  Complete the English 1–4 sequence");
+        DEPT_REQUIREMENTS.put("History",         "3 credits required  ·  Tier 1 + Tier 2 + one Tier 3 course");
+        DEPT_REQUIREMENTS.put("Mathematics",     "3 credits required  ·  Must reach Pre-Calculus or higher");
+        DEPT_REQUIREMENTS.put("Science",         "3 credits required  ·  Biology + Chemistry + one additional year");
+        DEPT_REQUIREMENTS.put("World Languages", "3 credits required  ·  Through Level 3 in a single language");
+        DEPT_REQUIREMENTS.put("Computer Science","Elective — no graduation requirement");
+    }
+
+    // Department-specific labels for each prerequisite depth layer
+    private static final Map<String, List<String>> LAYER_LABELS = new HashMap<>();
+    static {
+        LAYER_LABELS.put("History", Arrays.asList(
+            "Tier 1 · Foundation",
+            "Tier 2 · Core",
+            "Tier 3 · Advanced",
+            "Tier 3 Electives"
+        ));
+        LAYER_LABELS.put("Mathematics", Arrays.asList(
+            "Foundation",
+            "Core Algebra",
+            "Upper Algebra",
+            "Pre-Calculus",
+            "Calculus",
+            "AP / University Level"
+        ));
+        LAYER_LABELS.put("Science", Arrays.asList(
+            "Introductory",
+            "Chemistry Track",
+            "Advanced Sciences",
+            "AT / Physics Track"
+        ));
+        LAYER_LABELS.put("English", Arrays.asList(
+            "English 1 Level",
+            "English 2 Level",
+            "English 3–4 Level",
+            "Elective / Seminar"
+        ));
+        LAYER_LABELS.put("World Languages", Arrays.asList(
+            "Level 1",
+            "Level 2",
+            "Level 3",
+            "Level 4",
+            "Level 5",
+            "AP Level"
+        ));
+        LAYER_LABELS.put("Computer Science", Arrays.asList(
+            "Introductory",
+            "Core",
+            "Advanced"
+        ));
+    }
+
     // Common abbreviations found in prerequisite strings
     private static final Map<String, String> ABBREV = new HashMap<>();
     static {
@@ -82,13 +141,13 @@ public class FourYearPlannerController implements Initializable {
         ABBREV.put("pre-calc",     "precalculus/intro to calculus");
     }
 
-    // Card + layout dimensions
+    // Card + layout dimensions — Y_PAD is larger to make room for tier labels and req text
     private static final double CARD_W  = 195;
-    private static final double CARD_H  = 118;   // taller to fit "More About This Class" button
+    private static final double CARD_H  = 118;
     private static final double H_GAP   = 22;
-    private static final double V_GAP   = 88;    // extra vertical room for arrows
+    private static final double V_GAP   = 88;
     private static final double X_PAD   = 44;
-    private static final double Y_PAD   = 40;
+    private static final double Y_PAD   = 62;   // extra top space for req text and tier labels
 
     private Map<String, Course> courseDb;
     private Map<String, Course> nameToCourse;
@@ -125,8 +184,18 @@ public class FourYearPlannerController implements Initializable {
     private void buildDeptTabs() {
         ToggleGroup grp = new ToggleGroup();
         deptTabs.getChildren().clear();
+
+        // Show course count next to each department name
+        Map<String, Long> deptCounts = courseDb.values().stream()
+            .collect(Collectors.groupingBy(
+                c -> c.department.toLowerCase(Locale.ROOT),
+                Collectors.counting()
+            ));
+
         for (String dept : DEPARTMENTS) {
-            ToggleButton tb = new ToggleButton(dept);
+            long count = deptCounts.getOrDefault(dept.toLowerCase(Locale.ROOT), 0L);
+            String tabLabel = count > 0 ? dept + "  " + count : dept;
+            ToggleButton tb = new ToggleButton(tabLabel);
             tb.setToggleGroup(grp);
             tb.setUserData(dept);
             applyTabStyle(tb, false);
@@ -205,7 +274,7 @@ public class FourYearPlannerController implements Initializable {
             computeLayer(c, prereqMap, layer, new HashSet<>());
         }
 
-        // Apply minimum depth hints for grade-level prereqs ("Grade 11", "Tier 2 completion", etc.)
+        // Apply minimum depth hints for grade-level / tier-based prereqs
         for (Course c : deptCourses) {
             int hint = gradeHintDepth(c);
             if (hint > layer.getOrDefault(c.code, 0)) {
@@ -220,7 +289,7 @@ public class FourYearPlannerController implements Initializable {
             byLayer.computeIfAbsent(L, k -> new ArrayList<>()).add(c);
         }
 
-        // Canvas width based on the widest row
+        // Canvas width based on widest row
         int maxPerRow = 1;
         for (List<Course> row : byLayer.values()) {
             if (row.size() > maxPerRow) maxPerRow = row.size();
@@ -228,7 +297,7 @@ public class FourYearPlannerController implements Initializable {
         double canvasWidth = Math.max(500,
             maxPerRow * (CARD_W + H_GAP) - H_GAP + 2.0 * X_PAD);
 
-        // Assign (x, y) — each row centered horizontally on the canvas
+        // Assign (x, y) — each row centered horizontally
         Map<String, double[]> positions = new HashMap<>();
         double maxY = 0;
         for (Map.Entry<Integer, List<Course>> entry : byLayer.entrySet()) {
@@ -247,7 +316,29 @@ public class FourYearPlannerController implements Initializable {
             }
         }
 
-        // Draw curved arrows first so cards render on top
+        int maxLayerIdx = byLayer.isEmpty() ? 0 : byLayer.keySet().stream().mapToInt(i -> i).max().orElse(0);
+
+        // 1. Draw alternating depth-band shading (even layers get subtle tint)
+        for (Map.Entry<Integer, List<Course>> entry : byLayer.entrySet()) {
+            int rowIdx = entry.getKey();
+            double rowY = Y_PAD + rowIdx * (CARD_H + V_GAP);
+            drawLayerBand(canvasWidth, rowY, accent, rowIdx % 2 == 0);
+        }
+
+        // 2. Draw graduation requirement text at the very top of the pane
+        String req = DEPT_REQUIREMENTS.getOrDefault(dept, "");
+        if (!req.isEmpty()) {
+            Label reqLbl = new Label("Graduation Requirement  ·  " + req);
+            reqLbl.setLayoutX(X_PAD);
+            reqLbl.setLayoutY(9);
+            reqLbl.setStyle(
+                "-fx-font-size: 10; -fx-font-weight: bold;" +
+                "-fx-text-fill: " + accent + "; -fx-opacity: 0.72;"
+            );
+            flowchartPane.getChildren().add(reqLbl);
+        }
+
+        // 3. Draw curved arrows so cards render on top of them
         for (Course c : deptCourses) {
             double[] dst = positions.get(c.code);
             if (dst == null) continue;
@@ -262,15 +353,67 @@ public class FourYearPlannerController implements Initializable {
             }
         }
 
-        // Draw cards on top of arrows
+        // 4. Draw course cards
         for (Course c : deptCourses) {
             double[] pos = positions.get(c.code);
             if (pos == null) continue;
             flowchartPane.getChildren().add(makeCard(c, pos[0], pos[1], dept, accent));
         }
 
+        // 5. Draw tier/layer labels last so they appear above bands (but behind cards is fine)
+        for (Map.Entry<Integer, List<Course>> entry : byLayer.entrySet()) {
+            int rowIdx = entry.getKey();
+            double rowY = Y_PAD + rowIdx * (CARD_H + V_GAP);
+            drawRowLabel(getLayerName(dept, rowIdx, maxLayerIdx), canvasWidth, rowY, accent);
+        }
+
         flowchartPane.setPrefSize(canvasWidth, maxY + Y_PAD);
         updateProgressLabel(deptCourses);
+    }
+
+    // ── Layer decoration helpers ─────────────────────────────────────────────
+
+    /** Draws a subtle shaded band behind a depth layer row. */
+    private void drawLayerBand(double canvasWidth, double rowY, String accent, boolean shaded) {
+        if (!shaded) return;
+        Rectangle band = new Rectangle(
+            0, rowY - V_GAP * 0.44,
+            canvasWidth, CARD_H + V_GAP * 0.88
+        );
+        band.setFill(Color.web(accent, 0.05));
+        band.setStroke(Color.TRANSPARENT);
+        flowchartPane.getChildren().add(band);
+    }
+
+    /** Draws a row-tier label and a subtle horizontal rule above the row. */
+    private void drawRowLabel(String text, double canvasWidth, double rowY, String accent) {
+        Label lbl = new Label(text.toUpperCase(Locale.ROOT));
+        lbl.setLayoutX(X_PAD);
+        lbl.setLayoutY(rowY - 21);
+        lbl.setStyle(
+            "-fx-font-size: 9; -fx-font-weight: bold;" +
+            "-fx-text-fill: " + accent + "; -fx-opacity: 0.65;"
+        );
+        flowchartPane.getChildren().add(lbl);
+
+        Line rule = new Line(X_PAD + 144, rowY - 13, canvasWidth - X_PAD, rowY - 13);
+        rule.setStroke(Color.web(accent, 0.14));
+        rule.setStrokeWidth(1);
+        flowchartPane.getChildren().add(rule);
+    }
+
+    /**
+     * Returns a human-readable tier name for a given depth layer,
+     * using department-specific labels when available.
+     */
+    private String getLayerName(String dept, int layerIdx, int maxLayer) {
+        List<String> labels = LAYER_LABELS.get(dept);
+        if (labels != null && layerIdx < labels.size()) {
+            return labels.get(layerIdx);
+        }
+        if (layerIdx == 0) return "Foundation";
+        if (maxLayer > 0 && layerIdx == maxLayer) return "Advanced / AP";
+        return "Level " + (layerIdx + 1);
     }
 
     // ── Prerequisite resolution with fuzzy matching ───────────────────────────
@@ -278,17 +421,15 @@ public class FourYearPlannerController implements Initializable {
     /**
      * Resolves a raw prerequisite token to a Course in the given department.
      * Handles grade conditions ("B or better in X"), abbreviations (AAAT, TSDMT),
-     * and flexible partial matching so the flowchart edges are accurate.
+     * and flexible partial matching so arrows connect correctly.
      */
     private Course resolvePrereqMatch(String raw, String dept) {
         if (raw == null || raw.isBlank()) return null;
         String norm = normalize(raw);
 
-        // Check abbreviation map first
         String expanded = ABBREV.get(norm);
         if (expanded != null) norm = expanded;
 
-        // Try exact match on full token
         Course exact = nameToCourse.get(norm);
         if (exact != null && dept.equalsIgnoreCase(exact.department)) return exact;
 
@@ -296,21 +437,19 @@ public class FourYearPlannerController implements Initializable {
         String cleaned = cleanPrereqToken(norm);
         if (cleaned.isEmpty()) return null;
 
-        // Check abbreviations again on the cleaned form
         String expanded2 = ABBREV.get(cleaned);
         if (expanded2 != null) cleaned = expanded2;
 
-        // Try exact match on cleaned form
         exact = nameToCourse.get(cleaned);
         if (exact != null && dept.equalsIgnoreCase(exact.department)) return exact;
 
-        // Fuzzy: pick the longest course name that starts-with, is-prefix-of, or is-contained-in cleaned token
+        // Fuzzy: pick longest course name that starts-with, is-prefix-of, or contains cleaned token
         Course best = null;
         int bestLen = 0;
         for (Map.Entry<String, Course> entry : nameToCourse.entrySet()) {
             if (!dept.equalsIgnoreCase(entry.getValue().department)) continue;
             String cName = entry.getKey();
-            if (cName.length() < 4) continue; // skip trivially short names
+            if (cName.length() < 4) continue;
             boolean match = cName.startsWith(cleaned)
                          || cleaned.startsWith(cName)
                          || cleaned.contains(cName);
@@ -325,20 +464,20 @@ public class FourYearPlannerController implements Initializable {
     /** Strips grade conditions and qualifiers, leaving just the course name fragment. */
     private static String cleanPrereqToken(String norm) {
         String s = norm.trim();
-        s = s.replaceAll("^better\\s+in\\s+", "");                   // "better in X" → "X"
-        s = s.replaceAll("^all\\s+", "");                             // "all Tier 2" → "Tier 2"
-        s = s.replaceAll("^[abc][+\\-]?\\s*$", "");                  // lone grade "B+" → ""
-        s = s.replaceAll("\\s+with\\s+[abc][+\\-]?.*$", "");         // "X with B or better" → "X"
-        s = s.replaceAll("\\s+with\\s+\\d+%.*$", "");                 // "X with 90%+" → "X"
-        s = s.replaceAll("\\s+(or\\s+better|or\\s+higher)\\s*$", "");// trailing "or better"
-        s = s.replaceAll("\\s+\\d+%\\s*[+]?\\s*$", "");              // trailing "90%+"
+        s = s.replaceAll("^better\\s+in\\s+", "");
+        s = s.replaceAll("^all\\s+", "");
+        s = s.replaceAll("^[abc][+\\-]?\\s*$", "");
+        s = s.replaceAll("\\s+with\\s+[abc][+\\-]?.*$", "");
+        s = s.replaceAll("\\s+with\\s+\\d+%.*$", "");
+        s = s.replaceAll("\\s+(or\\s+better|or\\s+higher)\\s*$", "");
+        s = s.replaceAll("\\s+\\d+%\\s*[+]?\\s*$", "");
         return s.trim();
     }
 
     /**
-     * Returns a minimum depth hint for courses whose prerequisites are expressed as
-     * grade-level text ("Grade 11 or 12", "Tier 2 completion") rather than course names.
-     * Without this, those courses would be incorrectly placed at depth 0.
+     * Returns a minimum depth hint for courses whose prerequisites are expressed
+     * as grade-level text ("Grade 11 or 12", "Tier 2 completion", "Two years of science",
+     * "Precalculus or higher") rather than specific course names.
      */
     private int gradeHintDepth(Course c) {
         for (String p : c.prerequisites) {
@@ -346,12 +485,20 @@ public class FourYearPlannerController implements Initializable {
             if (low.equals("12") || low.matches(".*\\bgrade\\s*12\\b.*") || low.contains("senior")) {
                 return 3;
             }
-            if (low.equals("11") || low.matches(".*\\bgrade\\s*1[01]\\b.*") || low.contains("junior")) {
+            if (low.equals("11")
+                    || low.matches(".*\\bgrade\\s*1[01]\\b.*")
+                    || low.contains("junior")
+                    || low.contains("grade 11-12")) {
                 return 2;
             }
-            if (low.contains("tier 2") || low.contains("tier2")) {
-                return 2;
-            }
+            if (low.contains("tier 2") || low.contains("tier2")) return 2;
+            // Semester elective science courses require "two years of science"
+            if (low.contains("two years") || low.contains("2 years")) return 2;
+        }
+        // AP Statistics: "Precalculus or higher" spans multiple split tokens — check joined string
+        String all = String.join(" ", c.prerequisites).toLowerCase(Locale.ROOT);
+        if (all.contains("precalculus") && (all.contains("or higher") || all.contains("or above"))) {
+            return 4;
         }
         return 0;
     }
@@ -388,29 +535,46 @@ public class FourYearPlannerController implements Initializable {
         Status s = statusMap.getOrDefault(c.code, Status.NOT_STARTED);
         applyCardStyle(card, s, accent);
 
-        // Top row: colored code badge on the left, semester label on the right
+        // Top row: code badge  [AT/ACC badge if applicable]  spacer  semester
         HBox topRow = new HBox(4);
         topRow.setAlignment(Pos.CENTER_LEFT);
+
         Label codeLbl = new Label(c.code);
         codeLbl.setStyle(
             "-fx-font-size: 8; -fx-font-weight: bold; -fx-text-fill: white;" +
             "-fx-background-color: " + accent + ";" +
             "-fx-padding: 1 5; -fx-background-radius: 2;"
         );
+        topRow.getChildren().add(codeLbl);
+
+        // AT or Accelerated badge so advanced-track courses are immediately identifiable
+        boolean isAT  = c.name.startsWith("AT ");
+        boolean isAcc = !isAT && c.name.toLowerCase(Locale.ROOT).startsWith("accelerated");
+        if (isAT || isAcc) {
+            Label atBadge = new Label(isAT ? "AT" : "ACC");
+            atBadge.setStyle(
+                "-fx-font-size: 7; -fx-font-weight: bold;" +
+                "-fx-text-fill: " + accent + ";" +
+                "-fx-border-color: " + accent + "; -fx-border-width: 1;" +
+                "-fx-padding: 0 3; -fx-background-radius: 2; -fx-border-radius: 2;"
+            );
+            topRow.getChildren().add(atBadge);
+        }
+
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
         String semText = c.offeringSemesters.isEmpty() ? "" : c.offeringSemesters.get(0);
         Label semLbl = new Label(semText);
         semLbl.setStyle("-fx-font-size: 8; -fx-text-fill: #aaaaaa;");
-        topRow.getChildren().addAll(codeLbl, topSpacer, semLbl);
+        topRow.getChildren().addAll(topSpacer, semLbl);
 
-        // Course name — bold, wraps if long
+        // Course name
         Label nameLbl = new Label(c.name);
         nameLbl.setWrapText(true);
         nameLbl.setMaxWidth(CARD_W - 26);
         nameLbl.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #1a1a1a;");
 
-        // Status row: cycle indicator on left, credit count on right
+        // Status + credits row
         HBox statusRow = new HBox(4);
         statusRow.setAlignment(Pos.CENTER_LEFT);
         Label statusLbl = new Label(statusLabel(s));
@@ -423,11 +587,11 @@ public class FourYearPlannerController implements Initializable {
         credLbl.setStyle("-fx-font-size: 8; -fx-text-fill: #aaaaaa;");
         statusRow.getChildren().addAll(statusLbl, statusSpacer, credLbl);
 
-        // Flexible spacer pushes button flush to bottom
+        // Spacer pushes the button to the bottom of the fixed-height card
         Region vSpacer = new Region();
         VBox.setVgrow(vSpacer, Priority.ALWAYS);
 
-        // "More About This Class" button — placeholder, does nothing yet
+        // "More About This Class" — opens a detail dialog
         Button moreBtn = new Button("More About This Class");
         moreBtn.setMaxWidth(Double.MAX_VALUE);
         moreBtn.setStyle(
@@ -437,12 +601,14 @@ public class FourYearPlannerController implements Initializable {
             "-fx-background-radius: 3; -fx-border-radius: 3;" +
             "-fx-cursor: hand; -fx-padding: 3 6;"
         );
-        // Consume click so it doesn't cycle the card's status
-        moreBtn.setOnMouseClicked(javafx.event.Event::consume);
+        moreBtn.setOnMouseClicked(e -> {
+            e.consume();
+            showCourseDetail(c);
+        });
 
         card.getChildren().addAll(topRow, nameLbl, statusRow, vSpacer, moreBtn);
 
-        // Tooltip with full course details
+        // Tooltip
         String prereqText = c.prerequisites.isEmpty()
             ? "None" : String.join(", ", c.prerequisites);
         Tooltip tip = new Tooltip(
@@ -454,7 +620,13 @@ public class FourYearPlannerController implements Initializable {
         tip.setStyle("-fx-font-size: 11;");
         Tooltip.install(card, tip);
 
-        // Click on the card body cycles through status states
+        // Hover glow — brightens the shadow when the mouse enters the card
+        card.setOnMouseEntered(e ->
+            applyHoverStyle(card, statusMap.getOrDefault(c.code, Status.NOT_STARTED), accent));
+        card.setOnMouseExited(e ->
+            applyCardStyle(card, statusMap.getOrDefault(c.code, Status.NOT_STARTED), accent));
+
+        // Click cycles status
         card.setOnMouseClicked(e -> {
             Status cur = statusMap.getOrDefault(c.code, Status.NOT_STARTED);
             Status next;
@@ -501,6 +673,32 @@ public class FourYearPlannerController implements Initializable {
         }
     }
 
+    /** Brightened card style shown while the mouse hovers over a card. */
+    private void applyHoverStyle(VBox card, Status s, String accent) {
+        String base =
+            "-fx-background-radius: 8; -fx-border-radius: 8;" +
+            "-fx-border-width: 0 0 0 4; -fx-cursor: hand;";
+        switch (s) {
+            case IN_PROGRESS:
+                card.setStyle(base +
+                    "-fx-background-color: #fff9e0;" +
+                    "-fx-border-color: transparent transparent transparent #e6a817;" +
+                    "-fx-effect: dropshadow(gaussian, rgba(230,168,23,0.80), 20, 0, 0, 4);");
+                break;
+            case DONE:
+                card.setStyle(base +
+                    "-fx-background-color: #eaf6ea;" +
+                    "-fx-border-color: transparent transparent transparent " + accent + ";" +
+                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.28), 16, 0, 0, 4);");
+                break;
+            default:
+                card.setStyle(base +
+                    "-fx-background-color: #fafafa;" +
+                    "-fx-border-color: transparent transparent transparent " + accent + ";" +
+                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.24), 16, 0, 0, 4);");
+        }
+    }
+
     private String statusLabel(Status s) {
         switch (s) {
             case IN_PROGRESS: return "★ You are here";
@@ -517,7 +715,35 @@ public class FourYearPlannerController implements Initializable {
         }
     }
 
-    // ── Curved arrows (cubic bezier, center-bottom → center-top) ─────────────
+    // ── Course detail dialog ──────────────────────────────────────────────────
+
+    /** Opens an informational dialog with full course details. */
+    private void showCourseDetail(Course c) {
+        Alert dlg = new Alert(Alert.AlertType.INFORMATION);
+        dlg.setTitle("Course Details — " + c.code);
+        dlg.setHeaderText(c.name);
+
+        String prereqStr = c.prerequisites.isEmpty()
+            ? "None"
+            : "\n  • " + String.join("\n  • ", c.prerequisites);
+        String semStr = c.offeringSemesters.isEmpty()
+            ? "—"
+            : String.join(", ", c.offeringSemesters);
+        String credStr = c.credits == (int) c.credits
+            ? String.valueOf((int) c.credits)
+            : String.valueOf(c.credits);
+
+        dlg.setContentText(
+            "Code:        " + c.code + "\n" +
+            "Department:  " + c.department + "\n" +
+            "Credits:     " + credStr + "\n" +
+            "Offered:     " + semStr + "\n\n" +
+            "Prerequisites:" + prereqStr
+        );
+        dlg.showAndWait();
+    }
+
+    // ── Curved arrows (cubic bezier, bottom of prereq → top of dependent) ────
 
     private void drawCurvedArrow(double x1, double y1, double x2, double y2, String color) {
         double midY = (y1 + y2) / 2.0;
@@ -528,7 +754,6 @@ public class FourYearPlannerController implements Initializable {
         curve.setStrokeWidth(2.0);
         flowchartPane.getChildren().add(curve);
 
-        // Downward-pointing arrowhead at the destination card top
         double sz = 7.5;
         Polygon head = new Polygon(
             x2,      y2,

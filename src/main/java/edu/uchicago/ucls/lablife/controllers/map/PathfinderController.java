@@ -19,6 +19,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.LinkedHashSet;
 
 public class PathfinderController implements Initializable {
 
@@ -77,9 +78,10 @@ public class PathfinderController implements Initializable {
     );
     private static final String DEF_CLR = "#6b7280";
 
-    private static final double DOT_R = 6;
-    private static final double BIG_R = 16;
-    private static final double HIT_R = 18;
+    private static final double DOT_R     = 6;
+    private static final double BIG_R     = 16;
+    private static final double HIT_R     = 18;
+    private static final double STAIR_W   = 0.30;  // weight penalty per stair crossing
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
     @Override
@@ -100,12 +102,44 @@ public class PathfinderController implements Initializable {
         setFloor(1);
     }
 
-    // ── Room positions: mapX/mapY are already (0-1) fractions of the canvas ──
+    // ── Room positions: mapX/mapY are (0-1) fractions of the canvas ─────────
+    // Coordinates were entered at the room's door/hallway-entry point, not the
+    // room's geometric center.  We apply a small nudge to push each dot ~25 px
+    // away from the building's main corridor so it sits inside the room outline
+    // rather than on the corridor wall.
     private void computeRoomPositions() {
         for (Room r : allRooms) {
             if (r.mapX == null || r.mapY == null) continue;
-            roomPxMap.put(roomId(r), new double[]{ r.mapX * CW, r.mapY * CH });
+            double px = r.mapX * CW;
+            double py = r.mapY * CH;
+            py = nudgeAwayFromCorridor(py, r.building);
+            roomPxMap.put(roomId(r), new double[]{ px, py });
         }
+    }
+
+    private double nudgeAwayFromCorridor(double py, String building) {
+        if (building == null) return py;
+        double nudge = 25.0;
+        return switch (building) {
+            case "Judd" -> {
+                double corridor = 0.40 * CH;
+                // Only nudge rooms within 55px of the corridor — they sit on the hallway wall.
+                // Rooms further away are already clearly inside their space.
+                if (Math.abs(py - corridor) < 55.0)
+                    yield py <= corridor ? py - nudge : py + nudge;
+                yield py;
+            }
+            case "Gordon Parks" -> {
+                double corridor = 0.15 * CH;
+                if (Math.abs(py - corridor) < 55.0)
+                    yield py <= corridor ? py - nudge : py + nudge;
+                yield py;
+            }
+            case "Blaine" ->
+                // All Blaine rooms are stored at the hallway y — push south into room body.
+                py + nudge;
+            default -> py;
+        };
     }
 
     // ── Floor selection ───────────────────────────────────────────────────────
@@ -156,78 +190,118 @@ public class PathfinderController implements Initializable {
     }
 
     // ── Graph construction ────────────────────────────────────────────────────
+    //
+    // Campus layout (y increases south, x increases east):
+    //   Gordon Parks  y ≈ 0.09–0.26  (north wing, floors 1–3)
+    //   Judd          y ≈ 0.30–0.65  (central block, floors 0–4)
+    //   Blaine        y ≈ 0.67–0.86  (south wing, floors 1–4)
+    //   Kovler        independent athletic center (floors 1–3)
+    //
+    // Each building-floor slice gets: west / center / east hallway nodes + stairwell(s).
+    // Cross-building bridges at floor 1 connect the three main wings.
+    //
     private void buildGraph() {
-        // Corridor waypoints: normalized (0-1) coordinates, same reference frame as mapX/mapY
-        int[]      fls = {0,0, 1,1, 2,2, 3,3, 4,4, 1,1, 1,1, 2,2, 3,3, 1,1};
-        double[][] nxy = {
-            {0.15,0.50},{0.12,0.30},   // floor 0: be0_hall, be0_stairs
-            {0.15,0.24},{0.12,0.30},   // floor 1: be1_hall, be1_stairs
-            {0.15,0.53},{0.12,0.30},   // floor 2: be2_hall, be2_stairs
-            {0.15,0.74},{0.12,0.30},   // floor 3: be3_hall, be3_stairs
-            {0.15,0.40},{0.12,0.30},   // floor 4: be4_hall, be4_stairs
-            {0.25,0.30},{0.33,0.30},   // corridor_mid, corridor_east
-            {0.43,0.36},{0.43,0.44},   // gp1_hall, gp1_stairs
-            {0.43,0.51},{0.43,0.44},   // gp2_hall, gp2_stairs
-            {0.43,0.44},{0.43,0.44},   // gp3_hall, gp3_stairs
-            {0.72,0.50},{0.81,0.56}    // kv_entry, kv_hall
-        };
-        String[] ids = {
-            "be0_hall","be0_stairs",
-            "be1_hall","be1_stairs",
-            "be2_hall","be2_stairs",
-            "be3_hall","be3_stairs",
-            "be4_hall","be4_stairs",
-            "corridor_mid","corridor_east",
-            "gp1_hall","gp1_stairs",
-            "gp2_hall","gp2_stairs",
-            "gp3_hall","gp3_stairs",
-            "kv_entry","kv_hall"
-        };
-        String[] lbs = {
-            "Judd Hall","Judd Stairwell",
-            "Judd Hall","Judd Stairwell",
-            "Judd Hall","Judd Stairwell",
-            "Judd Hall","Judd Stairwell",
-            "Judd Hall","Judd Stairwell",
-            "Belfield Connector","Belfield Connector",
-            "Gordon Parks Hall","Gordon Parks Stairwell",
-            "Gordon Parks Hall","Gordon Parks Stairwell",
-            "Gordon Parks Hall","Gordon Parks Stairwell",
-            "Kovler Entry","Kovler Hall"
-        };
-        List<PathNode> list = new ArrayList<>();
-        for (int i = 0; i < ids.length; i++)
-            list.add(new PathNode(ids[i], nxy[i][0], nxy[i][1], fls[i], lbs[i]));
-        corridors = list;
+        corridors = new ArrayList<>();
 
+        // ── Judd building: floors 0–4 ──────────────────────────────────────
+        //
+        // The visible white hallway network forms a rectangular loop plus a
+        // south spur — matched to the actual corridor positions in the floor plans:
+        //
+        //   North ring    y ≈ 0.34  x 0.11 → 0.87   (below north offices)
+        //   Main E-W      y ≈ 0.40  x 0.11 → 0.87   (U-High centre corridor)
+        //   South spur    y ≈ 0.54  x 0.11 → 0.50   (serves Dining Hall / labs)
+        //   West N-S      x ≈ 0.11  y 0.34 → 0.54
+        //   East N-S      x ≈ 0.87  y 0.34 → 0.40
+        //
+        for (int f = 0; f <= 4; f++) {
+            // north ring ──────────────────────────────────────────────────────
+            corridors.add(new PathNode("j"+f+"_nw", 0.11, 0.34, f, "Judd NW Corridor"));
+            corridors.add(new PathNode("j"+f+"_nc", 0.50, 0.34, f, "Judd North Corridor"));
+            corridors.add(new PathNode("j"+f+"_ne", 0.87, 0.34, f, "Judd NE Corridor"));
+            // main E-W corridor ───────────────────────────────────────────────
+            corridors.add(new PathNode("j"+f+"_sw", 0.11, 0.40, f, "Judd West Stairwell"));
+            corridors.add(new PathNode("j"+f+"_w",  0.14, 0.40, f, "Judd West Hallway"));
+            corridors.add(new PathNode("j"+f+"_c",  0.50, 0.40, f, "Judd Center Hallway"));
+            corridors.add(new PathNode("j"+f+"_e",  0.84, 0.40, f, "Judd East Hallway"));
+            corridors.add(new PathNode("j"+f+"_se", 0.87, 0.40, f, "Judd East Stairwell"));
+            // south spur (Dining Hall / south-facing rooms) ───────────────────
+            corridors.add(new PathNode("j"+f+"_ws", 0.11, 0.54, f, "Judd West-South Hallway"));
+            corridors.add(new PathNode("j"+f+"_cs", 0.50, 0.54, f, "Judd South Hallway"));
+        }
+
+        // ── Gordon Parks: floors 1–3 ────────────────────────────────────────
+        for (int f = 1; f <= 3; f++) {
+            corridors.add(new PathNode("gp"+f+"_s", 0.16, 0.20, f, "Gordon Parks Stairwell"));
+            corridors.add(new PathNode("gp"+f+"_w", 0.22, 0.13, f, "Gordon Parks West"));
+            corridors.add(new PathNode("gp"+f+"_c", 0.50, 0.14, f, "Gordon Parks Center"));
+            corridors.add(new PathNode("gp"+f+"_e", 0.78, 0.13, f, "Gordon Parks East"));
+        }
+
+        // ── Blaine building: floors 1–4 ─────────────────────────────────────
+        for (int f = 1; f <= 4; f++) {
+            corridors.add(new PathNode("bl"+f+"_s", 0.13, 0.82, f, "Blaine Stairwell"));
+            corridors.add(new PathNode("bl"+f+"_w", 0.20, 0.83, f, "Blaine West Hallway"));
+            corridors.add(new PathNode("bl"+f+"_c", 0.55, 0.83, f, "Blaine Center Hallway"));
+            corridors.add(new PathNode("bl"+f+"_e", 0.80, 0.83, f, "Blaine East Hallway"));
+        }
+
+        // ── Kovler athletic center: floors 1–3 ─────────────────────────────
+        for (int f = 1; f <= 3; f++) {
+            corridors.add(new PathNode("kv"+f+"_s", 0.32, 0.48, f, "Kovler Stairwell"));
+            corridors.add(new PathNode("kv"+f+"_c", 0.50, 0.52, f, "Kovler Hallway"));
+        }
+
+        // ── Cross-building bridge nodes at floor 1 ──────────────────────────
+        corridors.add(new PathNode("bridge_gp", 0.13, 0.27, 1, "Judd–Gordon Parks Passage"));
+        corridors.add(new PathNode("bridge_bl", 0.35, 0.68, 1, "Judd–Blaine Passage"));
+        corridors.add(new PathNode("bridge_kv", 0.37, 0.40, 1, "Kovler Entry Passage"));
+
+        // Populate graph
         for (PathNode n : corridors) graph.put(n.id(), new ArrayList<>());
-        for (Room r : allRooms) if (r.mapX != null && r.mapY != null) graph.put(roomId(r), new ArrayList<>());
+        for (Room r : allRooms)
+            if (r.mapX != null && r.mapY != null) graph.put(roomId(r), new ArrayList<>());
 
-        // Judd Hall stairwell chain: floors 0–4
-        addEdge("be0_hall","be0_stairs",    cd("be0_hall","be0_stairs"),     false);
-        addEdge("be0_stairs","be1_stairs",  0.25,                            true);
-        addEdge("be1_hall","be1_stairs",    cd("be1_hall","be1_stairs"),     false);
-        addEdge("be1_stairs","be2_stairs",  0.25,                            true);
-        addEdge("be2_stairs","be2_hall",    cd("be2_stairs","be2_hall"),     false);
-        addEdge("be2_stairs","be3_stairs",  0.25,                            true);
-        addEdge("be3_stairs","be3_hall",    cd("be3_stairs","be3_hall"),     false);
-        addEdge("be3_stairs","be4_stairs",  0.25,                            true);
-        addEdge("be4_stairs","be4_hall",    cd("be4_stairs","be4_hall"),     false);
-        // Belfield connector (floor 1)
-        addEdge("be1_stairs","corridor_mid", cd("be1_stairs","corridor_mid"),false);
-        addEdge("corridor_mid","corridor_east",cd("corridor_mid","corridor_east"),false);
-        addEdge("corridor_east","gp1_hall", cd("corridor_east","gp1_hall"),  false);
-        // Gordon Parks stairwell chain: floors 1–3
-        addEdge("gp1_hall","gp1_stairs",    cd("gp1_hall","gp1_stairs"),     false);
-        addEdge("gp1_stairs","gp2_stairs",  0.25,                            true);
-        addEdge("gp2_stairs","gp2_hall",    cd("gp2_stairs","gp2_hall"),     false);
-        addEdge("gp2_stairs","gp3_stairs",  0.25,                            true);
-        addEdge("gp3_stairs","gp3_hall",    cd("gp3_stairs","gp3_hall"),     false);
-        // Kovler (connected at floor 1 via Gordon Parks)
-        addEdge("gp1_hall","kv_entry",      cd("gp1_hall","kv_entry"),       false);
-        addEdge("kv_entry","kv_hall",       cd("kv_entry","kv_hall"),        false);
+        // ── Wire within-floor corridors ──────────────────────────────────────
+        for (int f = 0; f <= 4; f++) {
+            linkFloor("j"+f+"_nw","j"+f+"_nc","j"+f+"_ne");              // north ring E-W
+            linkFloor("j"+f+"_sw","j"+f+"_w","j"+f+"_c","j"+f+"_e","j"+f+"_se"); // main E-W
+            linkFloor("j"+f+"_ws","j"+f+"_cs");                           // south spur E-W
+            linkFloor("j"+f+"_nw","j"+f+"_sw","j"+f+"_ws");              // west N-S
+            linkFloor("j"+f+"_ne","j"+f+"_se");                           // east N-S
+            linkFloor("j"+f+"_c", "j"+f+"_cs");                           // centre drop to south spur
+        }
+        for (int f = 1; f <= 3; f++)
+            linkFloor("gp"+f+"_s","gp"+f+"_w","gp"+f+"_c","gp"+f+"_e");
+        for (int f = 1; f <= 4; f++)
+            linkFloor("bl"+f+"_s","bl"+f+"_w","bl"+f+"_c","bl"+f+"_e");
+        for (int f = 1; f <= 3; f++)
+            linkFloor("kv"+f+"_s","kv"+f+"_c");
 
-        // Connect each room to its nearest corridor node on the same floor
+        // ── Stair chains ─────────────────────────────────────────────────────
+        for (int f = 0; f < 4; f++) {
+            addEdge("j"+f+"_sw", "j"+(f+1)+"_sw", STAIR_W, true);
+            addEdge("j"+f+"_se", "j"+(f+1)+"_se", STAIR_W, true);
+        }
+        for (int f = 1; f < 3; f++)
+            addEdge("gp"+f+"_s", "gp"+(f+1)+"_s", STAIR_W, true);
+        for (int f = 1; f < 4; f++)
+            addEdge("bl"+f+"_s", "bl"+(f+1)+"_s", STAIR_W, true);
+        for (int f = 1; f < 3; f++)
+            addEdge("kv"+f+"_s", "kv"+(f+1)+"_s", STAIR_W, true);
+
+        // ── Cross-building bridges at floor 1 ────────────────────────────────
+        // Judd NW corridor → Gordon Parks (via the NW passage)
+        addEdge("j1_nw",    "bridge_gp", euNodes("j1_nw",    "bridge_gp"), false);
+        addEdge("bridge_gp","gp1_s",     euNodes("bridge_gp","gp1_s"),     false);
+        // Judd south spur → Blaine (south passage)
+        addEdge("j1_cs",    "bridge_bl", euNodes("j1_cs",    "bridge_bl"), false);
+        addEdge("bridge_bl","bl1_s",     euNodes("bridge_bl","bl1_s"),     false);
+        // Gordon Parks center → Kovler
+        addEdge("gp1_c",    "bridge_kv", euNodes("gp1_c",    "bridge_kv"), false);
+        addEdge("bridge_kv","kv1_c",     euNodes("bridge_kv","kv1_c"),     false);
+
+        // ── Connect each room to its nearest same-floor corridor node ─────────
         for (Room r : allRooms) {
             if (r.mapX == null || r.mapY == null) continue;
             int rfl = r.floor != null ? r.floor : 1;
@@ -241,14 +315,24 @@ public class PathfinderController implements Initializable {
         }
     }
 
+    // ── Graph helpers ─────────────────────────────────────────────────────────
+
+    /** Wire a linear chain of corridor nodes on the same floor. */
+    private void linkFloor(String... ids) {
+        for (int i = 0; i < ids.length - 1; i++)
+            addEdge(ids[i], ids[i+1], euNodes(ids[i], ids[i+1]), false);
+    }
+
+    /** Euclidean distance between two named corridor nodes (default 0.20 if either is missing). */
+    private double euNodes(String a, String b) {
+        PathNode na = cn(a), nb = cn(b);
+        return (na == null || nb == null) ? 0.20 : euPt(na.x(), na.y(), nb.x(), nb.y());
+    }
+
     private String roomId(Room r) { return "room_" + r.id; }
 
     private double euPt(double x1, double y1, double x2, double y2) {
         double dx = x2-x1, dy = y2-y1; return Math.sqrt(dx*dx + dy*dy);
-    }
-    private double cd(String a, String b) {
-        PathNode na = cn(a), nb = cn(b);
-        return (na==null || nb==null) ? 0.25 : euPt(na.x(), na.y(), nb.x(), nb.y());
     }
     private PathNode cn(String id) {
         for (PathNode n : corridors) if (n.id().equals(id)) return n; return null;
@@ -378,16 +462,61 @@ public class PathfinderController implements Initializable {
             }
         }
 
-        // Path lines connecting all nodes (room + corridor) on this floor
+        // ── Path rendering ────────────────────────────────────────────────────
         if (path != null && path.size() > 1) {
-            gc.setLineWidth(4);
-            gc.setStroke(Color.web("#800000bb"));
+            // Phase 1: draw the path.
+            // Corridor-to-corridor segments: straight lines (already inside hallways).
+            // Room-to-corridor segments: L-shaped — exit the room perpendicular to the
+            // hallway wall, then travel along the corridor.  This prevents the line from
+            // cutting diagonally through other rooms.
+            gc.setLineWidth(3.5);
+            gc.setStroke(Color.web("#800000cc"));
             double[] prev = null;
+            boolean  prevIsRoom = false;
+            String   prevId     = null;
             for (PathNode n : path) {
-                if (n.floor() != fl) { prev = null; continue; }
+                if (n.floor() != fl) { prev = null; prevIsRoom = false; prevId = null; continue; }
+                double[] curr      = nodePx(n);
+                boolean  currIsRoom = n.id().startsWith("room_");
+                if (prev != null) {
+                    if (prevIsRoom != currIsRoom) {
+                        // One endpoint is a room, the other is a corridor node.
+                        // Build the L-shape corner so the path hugs the hallway.
+                        double[] room   = prevIsRoom ? prev : curr;
+                        double[] corr   = prevIsRoom ? curr : prev;
+                        String   corrId = prevIsRoom ? n.id() : prevId;
+                        double[] corner = corridorCorner(room, corr, corrId);
+                        gc.strokeLine(prev[0], prev[1], corner[0], corner[1]);
+                        gc.strokeLine(corner[0], corner[1], curr[0], curr[1]);
+                    } else {
+                        gc.strokeLine(prev[0], prev[1], curr[0], curr[1]);
+                    }
+                }
+                prev       = curr;
+                prevIsRoom = currIsRoom;
+                prevId     = n.id();
+            }
+            // Phase 2: mark stairwells (↕) and passage connectors (⇒)
+            for (PathNode n : path) {
+                if (n.floor() != fl) continue;
+                String nid = n.id();
+                boolean isStair = nid.endsWith("_sw") || nid.endsWith("_se")
+                               || (nid.endsWith("_s") && !nid.startsWith("bridge_"));
+                boolean isBridge = nid.startsWith("bridge_");
+                if (!isStair && !isBridge) continue;
                 double[] px = nodePx(n);
-                if (prev != null) gc.strokeLine(prev[0], prev[1], px[0], px[1]);
-                prev = px;
+                double sr = 8.5;
+                gc.setFill(Color.web(isStair ? "#800000ee" : "#1565C0ee"));
+                gc.fillOval(px[0]-sr, px[1]-sr, sr*2, sr*2);
+                gc.setStroke(Color.WHITE); gc.setLineWidth(1.5);
+                gc.strokeOval(px[0]-sr, px[1]-sr, sr*2, sr*2);
+                gc.setFill(Color.WHITE);
+                gc.setFont(Font.font("System", FontWeight.BOLD, 10));
+                gc.setTextAlign(TextAlignment.CENTER);
+                gc.fillText(isStair ? "↕" : "⇒", px[0], px[1] + 3.5);
+                gc.setTextAlign(TextAlignment.LEFT);
+                gc.setFont(Font.font("System", 9));
+                gc.setLineWidth(1);
             }
         }
 
@@ -437,17 +566,25 @@ public class PathfinderController implements Initializable {
     // ── Room dot ──────────────────────────────────────────────────────────────
     private void drawDot(GraphicsContext gc, double px, double py, Room r,
                          boolean onPath, boolean isStart, boolean isEnd, boolean hovered) {
-        String clr = CAT_CLR.getOrDefault(r.category != null ? r.category.toLowerCase() : "", DEF_CLR);
+        String clr   = CAT_CLR.getOrDefault(r.category != null ? r.category.toLowerCase() : "", DEF_CLR);
+        double baseR = dotRadius(r);
+
         if (hovered) {
+            // Outer hover ring scales with room size
+            double hR = Math.max(BIG_R, baseR * 2.2);
             gc.setFill(Color.WHITE);
-            gc.fillOval(px-BIG_R, py-BIG_R, BIG_R*2, BIG_R*2);
+            gc.fillOval(px-hR, py-hR, hR*2, hR*2);
             gc.setStroke(Color.web(clr)); gc.setLineWidth(2.5);
-            gc.strokeOval(px-BIG_R, py-BIG_R, BIG_R*2, BIG_R*2);
+            gc.strokeOval(px-hR, py-hR, hR*2, hR*2);
             gc.setFill(Color.web(clr));
-            gc.fillOval(px-4, py-4, 8, 8);
-            drawTooltip(gc, px, py, r, clr);
+            double innerR = Math.max(4.0, baseR * 0.7);
+            gc.fillOval(px-innerR, py-innerR, innerR*2, innerR*2);
+            drawTooltip(gc, px, py, r, clr, hR);
         } else {
-            double rad = onPath ? DOT_R + 1.5 : DOT_R;
+            // Scale dot to category; start/end always at least 10 px so "S"/"E" fits
+            double rad = (isStart || isEnd) ? Math.max(10.0, baseR + 2)
+                       : onPath             ? baseR + 2
+                       :                      baseR;
             Color fillClr = isStart ? Color.web("#22aa44")
                           : isEnd   ? Color.web("#cc2222")
                           : onPath  ? Color.web("#800000")
@@ -460,9 +597,10 @@ public class PathfinderController implements Initializable {
                 gc.setStroke(Color.WHITE); gc.setLineWidth(2);
                 gc.strokeOval(px-rad, py-rad, rad*2, rad*2);
                 gc.setFill(Color.WHITE);
-                gc.setFont(Font.font("System", FontWeight.BOLD, 7));
+                int labelPt = (int) Math.max(7, rad * 0.75);
+                gc.setFont(Font.font("System", FontWeight.BOLD, labelPt));
                 gc.setTextAlign(TextAlignment.CENTER);
-                gc.fillText(isStart ? "S" : "E", px, py+2.5);
+                gc.fillText(isStart ? "S" : "E", px, py + labelPt * 0.4);
                 gc.setTextAlign(TextAlignment.LEFT);
             } else {
                 gc.setStroke(Color.web(clr, 0.4)); gc.setLineWidth(1);
@@ -473,13 +611,29 @@ public class PathfinderController implements Initializable {
         gc.setFont(Font.font("System", 9));
     }
 
+    // ── Category-based dot radius ─────────────────────────────────────────────
+    // Larger rooms get bigger dots so they fill (and don't overflow) their drawn area.
+    private double dotRadius(Room r) {
+        if (r.category == null) return DOT_R;
+        return switch (r.category.toLowerCase()) {
+            case "gym"                        -> 13;
+            case "auditorium"                 -> 11;
+            case "cafeteria"                  -> 10;
+            case "library", "studio"          -> 9;
+            case "lab"                        -> 8;
+            case "classroom", "meeting"       -> 7;
+            case "office"                     -> 5;
+            default                           -> DOT_R;
+        };
+    }
+
     // ── Tooltip ───────────────────────────────────────────────────────────────
-    private void drawTooltip(GraphicsContext gc, double px, double py, Room r, String accentClr) {
+    private void drawTooltip(GraphicsContext gc, double px, double py, Room r, String accentClr, double outerR) {
         double tw = 150, th = 48;
         double tx = Math.max(8, Math.min(px - tw/2, CW - tw - 8));
-        double ty = py - BIG_R - th - 10;
+        double ty = py - outerR - th - 10;
         boolean above = ty > 8;
-        if (!above) ty = py + BIG_R + 8;
+        if (!above) ty = py + outerR + 8;
 
         gc.setFill(Color.web("#00000022"));
         gc.fillRoundRect(tx+2, ty+2, tw, th, 7, 7);
@@ -567,6 +721,23 @@ public class PathfinderController implements Initializable {
         gc.setLineWidth(1);
     }
 
+    // ── L-shape corner for room → corridor transitions ────────────────────────
+    private double[] corridorCorner(double[] room, double[] corr, String corrId) {
+        if (isOnVerticalCorridor(corrId)) {
+            return new double[]{ corr[0], room[1] };
+        } else {
+            return new double[]{ room[0], corr[1] };
+        }
+    }
+
+    private boolean isOnVerticalCorridor(String nodeId) {
+        if (nodeId == null) return false;
+        return nodeId.endsWith("_sw") || nodeId.endsWith("_se")
+            || nodeId.endsWith("_nw") || nodeId.endsWith("_ne")
+            || nodeId.endsWith("_ws")
+            || (nodeId.endsWith("_s") && !nodeId.startsWith("bridge_"));
+    }
+
     // ── Node → canvas pixel ───────────────────────────────────────────────────
     private double[] nodePx(PathNode n) {
         if (n.id().startsWith("room_")) {
@@ -588,41 +759,68 @@ public class PathfinderController implements Initializable {
     private void showDirections(List<PathNode> path) {
         directionsBox.getChildren().clear();
         if (path == null || path.isEmpty()) return;
+
+        // Collect all floors in the route so user knows what to look at
+        Set<Integer> floors = new LinkedHashSet<>();
+        for (PathNode n : path) floors.add(n.floor());
+
         for (String step : buildSteps(path)) {
             Label l = new Label(step); l.setWrapText(true);
-            l.setStyle("-fx-font-size:12;-fx-text-fill:#333333;-fx-padding:4 6;"
+            l.setStyle("-fx-font-size:12;-fx-text-fill:#333333;-fx-padding:5 8;"
                 + "-fx-background-color:#f9f9f9;-fx-border-color:#eeeeee;-fx-border-width:0 0 1 0;");
             directionsBox.getChildren().add(l);
         }
+
+        // Travel time estimate
         double td = 0; int fc = 0;
         for (int i = 0; i < path.size()-1; i++) {
             PathNode a = path.get(i), b = path.get(i+1);
             td += euPt(a.x(), a.y(), b.x(), b.y());
             if (a.floor() != b.floor()) fc++;
         }
-        int est = Math.max(1, (int)Math.ceil(td/0.15 + fc*0.5));
-        Label tl = new Label("Est. ~" + est + " min");
-        tl.setStyle("-fx-font-size:11;-fx-text-fill:#800000;-fx-font-weight:bold;-fx-padding:6 6 2 6;");
+        int est = Math.max(1, (int) Math.ceil(td / 0.15 + fc * 0.5));
+        Label tl = new Label("Est. ~" + est + " min walk");
+        tl.setStyle("-fx-font-size:11;-fx-text-fill:#800000;-fx-font-weight:bold;-fx-padding:6 8 2 8;");
         directionsBox.getChildren().add(0, tl);
+
+        // Floor hint if route spans multiple floors
+        if (floors.size() > 1) {
+            String floorList = floors.stream().map(Object::toString)
+                .reduce((a, b) -> a + ", " + b).orElse("");
+            Label hint = new Label("Use the floor buttons to see each level: " + floorList);
+            hint.setWrapText(true);
+            hint.setStyle("-fx-font-size:10;-fx-text-fill:#888888;-fx-padding:2 8 6 8;-fx-font-style:italic;");
+            directionsBox.getChildren().add(1, hint);
+        }
     }
 
     private List<String> buildSteps(List<PathNode> path) {
         List<String> s = new ArrayList<>();
         if (path.isEmpty()) return s;
         PathNode first = path.get(0), last = path.get(path.size()-1);
-        s.add("Start at " + displayName(first) + " (Floor " + first.floor() + ")");
+        s.add("① Start: " + displayName(first) + "  [Floor " + first.floor() + "]");
         String prevB = buildingOf(first.id());
+        int stepNum = 2;
         for (int i = 1; i < path.size(); i++) {
             PathNode cur = path.get(i), prev = path.get(i-1);
             if (cur.floor() != prev.floor()) {
-                s.add("Take stairs " + (cur.floor() > prev.floor() ? "up" : "down")
-                    + " to Floor " + cur.floor());
+                String dir = cur.floor() > prev.floor() ? "up ↑" : "down ↓";
+                s.add(stepNum++ + "  Take stairs " + dir + " to Floor " + cur.floor());
+                prevB = buildingOf(cur.id());
+                continue;
+            }
+            // Bridge passage (building-to-building connector)
+            if (cur.id().startsWith("bridge_")) {
+                s.add(stepNum++ + "  Walk through " + cur.label());
                 continue;
             }
             String curB = buildingOf(cur.id());
-            if (curB != null && !curB.equals(prevB)) { s.add("Walk into " + curB); prevB = curB; }
+            if (curB != null && !curB.equals(prevB)) {
+                s.add(stepNum++ + "  Enter " + curB + "  [Floor " + cur.floor() + "]");
+                prevB = curB;
+            }
         }
-        s.add("Arrive at " + displayName(last) + " (Floor " + last.floor() + ")");
+        s.add(stepNum + "  Arrive: " + displayName(last) + "  [Floor " + last.floor() + "]");
         return s;
     }
 
@@ -638,15 +836,21 @@ public class PathfinderController implements Initializable {
                 int rid = Integer.parseInt(id.substring(5));
                 for (Room r : allRooms) if (r.id == rid) {
                     String b = r.building;
-                    return (b != null && (b.equals("Belfield")||b.equals("Judd")||b.equals("Blaine")))
-                        ? "Judd Hall" : b;
+                    if (b == null) return null;
+                    if (b.equals("Judd") || b.equals("Belfield")) return "Judd Hall";
+                    if (b.equals("Gordon Parks"))                  return "Gordon Parks";
+                    if (b.equals("Blaine"))                        return "Blaine";
+                    if (b.equals("Kovler") || b.equals("Sunny"))   return "Kovler";
+                    return b;
                 }
             } catch (NumberFormatException ignored) {}
+            return null;
         }
-        if (id.startsWith("be") || id.startsWith("corridor")) return "Judd Hall";
-        if (id.startsWith("gp")) return "Gordon Parks";
-        if (id.startsWith("kv")) return "Kovler";
-        return null;
+        if (id.startsWith("j"))   return "Judd Hall";
+        if (id.startsWith("gp"))  return "Gordon Parks";
+        if (id.startsWith("bl"))  return "Blaine";
+        if (id.startsWith("kv"))  return "Kovler";
+        return null;  // bridge nodes have no building label
     }
 
     // ── Load floor plan images ────────────────────────────────────────────────
