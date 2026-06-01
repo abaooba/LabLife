@@ -52,7 +52,15 @@
                                                    -fx-font-weight: bold; -fx-padding: 7 14;
                                                    -fx-border-color: #800000; -fx-border-radius: 4;
                                                    -fx-background-radius: 4; -fx-cursor: hand;"/>
+                                    <Button text="Import from Plan" onAction="#onImportFromPlan"
+                                            style="-fx-background-color: white; -fx-text-fill: #800000;
+                                                   -fx-font-weight: bold; -fx-padding: 7 14;
+                                                   -fx-border-color: #800000; -fx-border-radius: 4;
+                                                   -fx-background-radius: 4; -fx-cursor: hand;"/>
                                 </HBox>
+                                <Label text="Pulls courses marked Completed in your Four Year Plan. Set each grade after importing."
+                                       wrapText="true"
+                                       style="-fx-font-size: 11; -fx-text-fill: #888888;"/>
 
                                 <TableView fx:id="courseTable" prefHeight="245"
                                            style="-fx-border-color: #e1e1e1;">

@@ -1147,7 +1147,6 @@ public class PlannerController implements Initializable {
     @FXML private void onAssignmentCompletion() { loadFeatureView("planner/assignment-completion.fxml"); }
     @FXML private void onOverdueWork()          { loadFeatureView("planner/overdue-work.fxml"); }
     @FXML private void onAssessmentCalendar()   { loadFeatureView("planner/assessment-calendar.fxml"); }
-    @FXML private void onDueDateReminders()     { System.out.println("[LabLife] Opening feature: Due Date Reminders"); }
     @FXML private void onColorPlanner()         { loadFeatureView("planner/color-coded-planner.fxml"); }
     @FXML private void onFocusTimer()           { loadFeatureView("planner/focus-timer.fxml"); }
     @FXML private void onLABRetreats()          { loadFeatureView("planner/lab-retreats.fxml"); }
@@ -1155,10 +1154,7 @@ public class PlannerController implements Initializable {
     @FXML private void onNotes()                { loadFeatureView("planner/notes.fxml"); }
     @FXML private void onAssignmentNotes()      { loadFeatureView("planner/assignment-notes.fxml"); }
     @FXML private void onSchoologySync()        { loadFeatureView("planner/schoology-sign-in.fxml"); }
-    @FXML private void onHighSchoolSchedule()   { loadFeatureView("planner/high-school-schedule.fxml"); }
     @FXML private void onHighSchoolAttendance() { loadFeatureView("planner/high-school-attendance.fxml"); }
-    @FXML private void onWriterCenter()         { loadFeatureView("planner/writer-center.fxml"); }
-    @FXML private void onLaptopRequest()        { loadFeatureView("planner/laptop-request.fxml"); }
     @FXML private void onCourseCatalog()        { loadFeatureView("planner/course-catalog.fxml"); }
     @FXML private void onFourYearPlan()         { loadFeatureView("planner/four-year-plan.fxml"); }
     @FXML private void onGradeCalculator()      { loadFeatureView("planner/grade-calculator.fxml"); }
