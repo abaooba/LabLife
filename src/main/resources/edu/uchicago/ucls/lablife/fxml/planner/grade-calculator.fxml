@@ -106,6 +106,21 @@
                                 </HBox>
                                 <Label fx:id="lblWhatIf" text="Add a future course to preview your GPA."
                                        style="-fx-font-size: 14; -fx-text-fill: #333333;"/>
+
+                                <Separator/>
+
+                                <Label text="Minimum grade needed"
+                                       style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT">
+                                    <TextField fx:id="txtWhatIfTargetGpa" promptText="Target GPA, e.g. 3.5" prefWidth="180"/>
+                                    <Button text="Calculate Minimum Grade" onAction="#onCalcMinGrade"
+                                            style="-fx-background-color: #800000; -fx-text-fill: white;
+                                                   -fx-font-weight: bold; -fx-padding: 7 18;
+                                                   -fx-background-radius: 4; -fx-cursor: hand;"/>
+                                </HBox>
+                                <Label fx:id="lblMinGrade" wrapText="true"
+                                       text="Enter the future course's credits above and a target GPA to see the lowest grade that gets you there."
+                                       style="-fx-font-size: 14; -fx-text-fill: #333333;"/>
                             </VBox>
                         </VBox>
                     </ScrollPane>

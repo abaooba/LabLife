@@ -77,6 +77,9 @@ public class GradeCalculatorController implements Initializable {
     @FXML private ComboBox<String> cmbWhatIfGrade;
     @FXML private Label lblWhatIf;
 
+    @FXML private TextField txtWhatIfTargetGpa;
+    @FXML private Label lblMinGrade;
+
     @FXML private TextField txtAssignmentName;
     @FXML private TextField txtAssignmentScore;
     @FXML private TextField txtAssignmentWeight;
@@ -426,6 +429,68 @@ public class GradeCalculatorController implements Initializable {
             ? "that course"
             : txtWhatIfName.getText().trim();
         lblWhatIf.setText("With " + label + ", your projected GPA would be " + format(projected) + ".");
+    }
+
+    /**
+     * Works the What-If sandbox backwards: given the future course's credits and
+     * a target overall GPA, finds the lowest letter grade in that course that
+     * still lands you at or above the target.
+     */
+    @FXML
+    private void onCalcMinGrade() {
+        double futureCredits = parsePositive(txtWhatIfCredits.getText());
+        if (futureCredits <= 0) {
+            lblMinGrade.setText("Enter the future course's credits in the field above first.");
+            return;
+        }
+        double targetGpa = parseGpa(txtWhatIfTargetGpa.getText());
+        if (targetGpa < 0) {
+            lblMinGrade.setText("Enter a target GPA between 0 and 4.0.");
+            return;
+        }
+
+        double currentQuality   = qualityPoints(courses);
+        double projectedCredits = totalCredits(courses) + futureCredits;
+        double requiredPoints   = (targetGpa * projectedCredits - currentQuality) / futureCredits;
+
+        String label = txtWhatIfName.getText().trim().isEmpty()
+            ? "that course"
+            : txtWhatIfName.getText().trim();
+
+        if (requiredPoints <= 0) {
+            lblMinGrade.setText("Even an F in " + label
+                + " keeps your GPA at or above " + format(targetGpa) + ".");
+            return;
+        }
+
+        String grade = minGradeForPoints(requiredPoints);
+        if (grade == null) {
+            double maxProjected = (currentQuality + futureCredits * 4.0) / projectedCredits;
+            lblMinGrade.setText("A " + format(targetGpa) + " GPA isn't reachable — even an A in "
+                + label + " only gets you to " + format(maxProjected) + ".");
+            return;
+        }
+        lblMinGrade.setText("You need at least a " + grade + " in " + label
+            + " to reach a " + format(targetGpa) + " GPA.");
+    }
+
+    /** Lowest letter grade whose GPA points clear {@code requiredPoints}, or null if even an A falls short. */
+    private static String minGradeForPoints(double requiredPoints) {
+        List<String> ascending = new ArrayList<>(GRADES);
+        java.util.Collections.reverse(ascending); // F (0.0) → A (4.0)
+        for (String grade : ascending) {
+            if (gpaPoints(grade) >= requiredPoints - 1e-9) return grade;
+        }
+        return null;
+    }
+
+    private static double parseGpa(String text) {
+        try {
+            double value = Double.parseDouble(text.trim());
+            return (value < 0 || value > 4.0) ? -1 : value;
+        } catch (Exception e) {
+            return -1;
+        }
     }
 
     private void updateWeightedGrade() {
