@@ -1,6 +1,7 @@
 package edu.uchicago.ucls.lablife.controllers;
 
 import edu.uchicago.ucls.lablife.auth.AuthConfig;
+import edu.uchicago.ucls.lablife.auth.AuthSession;
 import edu.uchicago.ucls.lablife.auth.FirebaseAuthService;
 import edu.uchicago.ucls.lablife.auth.FirebaseUser;
 import javafx.application.Platform;
@@ -25,6 +26,7 @@ import java.util.ResourceBundle;
 public class LoginController implements Initializable {
 
     @FXML private Button            btnGoogle;
+    @FXML private Button            btnSkip;
     @FXML private ProgressIndicator spinner;
     @FXML private Label             lblStatus;
 
@@ -79,6 +81,17 @@ public class LoginController implements Initializable {
         }));
 
         new Thread(task, "firebase-sign-in").start();
+    }
+
+    /**
+     * Skips Google sign-in and continues as a local-only guest. The planner,
+     * grades, and schedule all work offline; only cross-device sync is
+     * unavailable until the user signs in later.
+     */
+    @FXML
+    private void onSkip() {
+        AuthSession.signOut();
+        if (onSignedIn != null) onSignedIn.run();
     }
 
     private void setBusy(boolean busy) {

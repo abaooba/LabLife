@@ -35,6 +35,14 @@
                        -fx-font-size: 15; -fx-font-weight: bold; -fx-padding: 12 0;
                        -fx-background-radius: 6; -fx-cursor: hand;"/>
 
+        <Button fx:id="btnSkip" text="Continue without signing in" onAction="#onSkip"
+                maxWidth="Infinity"
+                style="-fx-background-color: transparent; -fx-text-fill: #800000;
+                       -fx-font-size: 13; -fx-padding: 10 0; -fx-cursor: hand;
+                       -fx-underline: true;">
+            <VBox.margin><Insets top="10"/></VBox.margin>
+        </Button>
+
         <ProgressIndicator fx:id="spinner" visible="false" managed="false"
                            prefWidth="28" prefHeight="28">
             <VBox.margin><Insets top="18"/></VBox.margin>
