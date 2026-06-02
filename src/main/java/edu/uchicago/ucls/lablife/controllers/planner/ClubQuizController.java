@@ -488,7 +488,7 @@ public class ClubQuizController implements Initializable {
 
     private String iconFor(String category) {
         if (category.contains("STEM")) return "⚙";
-        if (category.contains("Creative")) return "🎬";
+        if (category.contains("Creative")) return "✎";
         if (category.contains("Cultural")) return "✦";
         if (category.contains("Service")) return "★";
         return "◆";
