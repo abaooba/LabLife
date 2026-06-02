@@ -1,13 +1,13 @@
 package edu.uchicago.ucls.lablife.controllers;
 
 import edu.uchicago.ucls.lablife.auth.AuthConfig;
+import edu.uchicago.ucls.lablife.auth.AuthSession;
 import edu.uchicago.ucls.lablife.auth.FirebaseAuthService;
 import edu.uchicago.ucls.lablife.auth.FirebaseUser;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import edu.uchicago.ucls.lablife.auth.AuthSession;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -36,6 +36,7 @@ public class LoginController implements Initializable {
     @FXML private Button            btnSignIn;
     @FXML private Button            btnCreate;
     @FXML private Button            btnGoogle;
+    @FXML private Button            btnSkip;
     @FXML private ProgressIndicator spinner;
     @FXML private Label             lblStatus;
 
@@ -133,6 +134,17 @@ public class LoginController implements Initializable {
         }));
 
         new Thread(task, "firebase-sign-in").start();
+    }
+
+    /**
+     * Skips sign-in and continues as a local-only guest. The planner, grades,
+     * and schedule all work offline; only cross-device sync is unavailable
+     * until the user signs in later.
+     */
+    @FXML
+    private void onSkip() {
+        AuthSession.signOut();
+        if (onSignedIn != null) onSignedIn.accept(false);
     }
 
     /** Turns raw Firebase error codes into something a student can act on. */
