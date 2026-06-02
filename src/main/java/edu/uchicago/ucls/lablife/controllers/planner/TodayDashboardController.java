@@ -215,13 +215,7 @@ public class TodayDashboardController implements Initializable {
  String base = "-fx-cursor: hand; -fx-border-color: #f0f0f0; -fx-border-width: 0 0 1 0;";
  row.setStyle(base + " -fx-background-color: white;");
 
- String icon = switch (r.category()) {
- case "Rooms" -> "📍";
- case "Assignments" -> "📋";
- case "My Schedule" -> "📅";
- default -> "•";
- };
- Label iconLbl = new Label(icon);
+ Label iconLbl = new Label("•");
  iconLbl.setStyle("-fx-font-size: 15;");
 
  VBox text = new VBox(1);
@@ -687,8 +681,11 @@ public class TodayDashboardController implements Initializable {
          + borderBottom + " transparent; -fx-border-width: 0 0 1 0;";
      row.setStyle(baseStyle + " -fx-background-color: white;");
 
-     Label iconLbl = new Label(entry.icon());
-     iconLbl.setStyle("-fx-font-size: 16; -fx-min-width: 24;");
+     Label iconLbl = null;
+     if (entry.icon() != null && !entry.icon().isBlank()) {
+         iconLbl = new Label(entry.icon());
+         iconLbl.setStyle("-fx-font-size: 16; -fx-min-width: 24;");
+     }
 
      VBox text = new VBox(1);
      HBox.setHgrow(text, Priority.ALWAYS);
@@ -704,7 +701,8 @@ public class TodayDashboardController implements Initializable {
      Label arrow = new Label("›");
      arrow.setStyle("-fx-font-size: 18; -fx-text-fill: " + accent + "; -fx-font-weight: bold;");
 
-     row.getChildren().addAll(iconLbl, text, arrow);
+     if (iconLbl != null) row.getChildren().add(iconLbl);
+     row.getChildren().addAll(text, arrow);
      row.setOnMouseEntered(e -> row.setStyle(baseStyle + " -fx-background-color: #f5f8ff;"));
      row.setOnMouseExited(e -> row.setStyle(baseStyle + " -fx-background-color: white;"));
      row.setOnMouseClicked(e -> {
@@ -736,36 +734,36 @@ public class TodayDashboardController implements Initializable {
 
  private List<NavEntry> academicsEntries() {
      return List.of(
-         new NavEntry("🎓", "Faculty Directory", "Find teachers and staff", this::onOpenDirectory),
-         new NavEntry("🌟", "New Student Hub", "Orientation checklist and tips", this::onOpenOrientationHub),
-         new NavEntry("📊", "Course Flowchart", "Plan your path through departments", this::onOpenCourseFlowchart),
-         new NavEntry("🏫", "College Prep", "College planning checklist", this::onOpenCollegePrep)
+         new NavEntry("", "Faculty Directory", "Find teachers and staff", this::onOpenDirectory),
+         new NavEntry("", "New Student Hub", "Orientation checklist and tips", this::onOpenOrientationHub),
+         new NavEntry("", "Course Flowchart", "Plan your path through departments", this::onOpenCourseFlowchart),
+         new NavEntry("", "College Prep", "College planning checklist", this::onOpenCollegePrep)
      );
  }
 
  private List<NavEntry> cultureEntries() {
      return List.of(
-         new NavEntry("🌳", "Hyde Park", "Explore the neighborhood", this::onOpenNeighborhood),
-         new NavEntry("🎭", "Clubs & Activities", "Find a club or interest group", this::onOpenClubs),
-         new NavEntry("🧭", "Club Match Quiz", "Find clubs that fit you", this::onOpenClubQuiz),
+         new NavEntry("", "Hyde Park", "Explore the neighborhood", this::onOpenNeighborhood),
+         new NavEntry("", "Clubs & Activities", "Find a club or interest group", this::onOpenClubs),
+         new NavEntry("", "Club Match Quiz", "Find clubs that fit you", this::onOpenClubQuiz),
          new NavEntry("☀", "Summer at Lab", "Summer programs and offerings", this::onOpenSummerLab)
      );
  }
 
  private List<NavEntry> plannerEntries() {
      return List.of(
-         new NavEntry("📅", "My Schedule", "View and edit your class schedule", this::onOpenSchedule),
-         new NavEntry("🔔", "Bell Schedule", "Daily period times", this::onOpenBellSchedule),
-         new NavEntry("📋", "Planner", "Assignments, tests, and projects", this::onOpenPlanner)
+         new NavEntry("", "My Schedule", "View and edit your class schedule", this::onOpenSchedule),
+         new NavEntry("", "Bell Schedule", "Daily period times", this::onOpenBellSchedule),
+         new NavEntry("", "Planner", "Assignments, tests, and projects", this::onOpenPlanner)
      );
  }
 
  private List<NavEntry> mapsEntries() {
      return List.of(
-         new NavEntry("🗺", "School Map & Pathfinder", "Find rooms and navigate campus", this::onOpenMap),
-         new NavEntry("🚇", "CTA Transit", "Train and bus routes near Lab", this::onOpenTransit),
-         new NavEntry("🚌", "Complimentary Bus", "Lab school bus routes", this::onOpenComplimentaryBus),
-         new NavEntry("🍽", "Cafeteria Menu", "Today's lunch options", this::onOpenCafeteria)
+         new NavEntry("", "School Map & Pathfinder", "Find rooms and navigate campus", this::onOpenMap),
+         new NavEntry("", "CTA Transit", "Train and bus routes near Lab", this::onOpenTransit),
+         new NavEntry("", "Complimentary Bus", "Lab school bus routes", this::onOpenComplimentaryBus),
+         new NavEntry("", "Cafeteria Menu", "Today's lunch options", this::onOpenCafeteria)
      );
  }
 
@@ -1573,9 +1571,6 @@ public class TodayDashboardController implements Initializable {
         Region spacer = new Region();
         spacer.setMinWidth(6);
 
-        Label pin = new Label("📍");
-        pin.setStyle("-fx-font-size: 14;");
-
         VBox text = new VBox(1);
         Label roomLbl = new Label(room);
         roomLbl.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #222222;");
@@ -1584,7 +1579,7 @@ public class TodayDashboardController implements Initializable {
         text.getChildren().addAll(roomLbl, classesLbl);
         HBox.setHgrow(text, Priority.ALWAYS);
 
-        card.getChildren().addAll(spacer, pin, text);
+        card.getChildren().addAll(spacer, text);
 
         if (isCurrent || isNext) {
             Label badge = new Label(isCurrent ? "NOW" : "NEXT");

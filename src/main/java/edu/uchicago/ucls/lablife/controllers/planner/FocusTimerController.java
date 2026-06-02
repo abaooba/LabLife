@@ -279,7 +279,7 @@ public class FocusTimerController implements Initializable {
         int weekGoal = WeeklyStudyGoal.getGoal();
         if (lblSessionCount != null) {
             lblSessionCount.setText(completedSessions + " session" + (completedSessions == 1 ? "" : "s") + " today"
-                    + "  🔥 " + streak + "-day streak"
+                    + "  · " + streak + "-day streak"
                     + "  · " + weekly + "/" + weekGoal + " this week");
         }
  

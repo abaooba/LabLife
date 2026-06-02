@@ -225,7 +225,7 @@ public class NotesController implements Initializable {
         timestamp.setStyle("-fx-font-size: 11; -fx-text-fill: #777777;");
 
         HBox topRow = new HBox(10, timestamp, spacer(), iconButton("Edit", "Edit note", () -> openEditDialog(note)),
-                iconButton("🗑", "Delete note", () -> deleteNote(note)));
+                iconButton("Delete", "Delete note", () -> deleteNote(note)));
         topRow.setAlignment(Pos.CENTER_LEFT);
 
         FlowPane tags = new FlowPane(6, 6);
