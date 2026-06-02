@@ -38,6 +38,8 @@ public class PathfinderController implements Initializable {
     @FXML private Button           btnFloor4;
     @FXML private Button           btnMain;
     @FXML private Button           btnKovler;
+    @FXML private Button           btnSwap;
+    @FXML private Button           btnClear;
 
     record PathNode(String id, double x, double y, int floor, String label) {}
 
@@ -97,6 +99,7 @@ public class PathfinderController implements Initializable {
 
         mapCanvas.setOnMouseMoved(e -> { hoverX = e.getX(); hoverY = e.getY(); drawFloor(currentPath); });
         mapCanvas.setOnMouseExited(e -> { hoverX = -1; hoverY = -1; drawFloor(currentPath); });
+        mapCanvas.setOnMouseClicked(e -> onCanvasClick(e.getX(), e.getY(), e.getButton()));
 
         setBuilding(true);
         setFloor(1);
@@ -389,7 +392,8 @@ public class PathfinderController implements Initializable {
             }
             String lo = val.toLowerCase();
             List<String> m = allRooms.stream()
-                .filter(r -> r.name != null && r.name.toLowerCase().contains(lo))
+                .filter(r -> (r.name != null && r.name.toLowerCase().contains(lo))
+                          || (r.roomNumber != null && r.roomNumber.toLowerCase().contains(lo)))
                 .map(r -> r.name).limit(8).toList();
             if (m.isEmpty()) { list.setVisible(false); list.setManaged(false); }
             else { list.getItems().setAll(m); list.setVisible(true); list.setManaged(true); }
@@ -424,6 +428,60 @@ public class PathfinderController implements Initializable {
         } else {
             fromField.requestFocus(); fromField.selectAll();
         }
+    }
+
+    // ── Swap / Clear ──────────────────────────────────────────────────────────
+    @FXML
+    private void onSwap() {
+        Room tmp = selectedFrom; selectedFrom = selectedTo; selectedTo = tmp;
+        String t = fromField.getText();
+        fromField.setText(toField.getText()); toField.setText(t);
+        fromList.setVisible(false); fromList.setManaged(false);
+        toList.setVisible(false);   toList.setManaged(false);
+        if (selectedFrom != null && selectedTo != null) onFindRoute();
+        else { currentPath = null; drawFloor(null); }
+    }
+
+    @FXML
+    private void onClear() {
+        selectedFrom = null; selectedTo = null;
+        fromField.clear(); toField.clear();
+        fromList.setVisible(false); fromList.setManaged(false);
+        toList.setVisible(false);   toList.setManaged(false);
+        currentPath = null;
+        directionsBox.getChildren().clear();
+        statusLabel.setText("");
+        drawFloor(null);
+    }
+
+    // ── Click-to-select on canvas ─────────────────────────────────────────────
+    // Left-click: set destination (or origin if destination already chosen).
+    // Right-click: always set origin.
+    private void onCanvasClick(double cx, double cy, javafx.scene.input.MouseButton btn) {
+        Room closest = null; double bestD = HIT_R * 2.5;
+        for (Room r : allRooms) {
+            int rfl = r.floor != null ? r.floor : 1;
+            if (rfl != currentFloor || !roomMatchesView(r) || r.mapX == null || r.mapY == null) continue;
+            double[] px = roomPxMap.get(roomId(r));
+            if (px == null) continue;
+            double dx = cx - px[0], dy = cy - px[1];
+            double d = Math.sqrt(dx * dx + dy * dy);
+            if (d < bestD) { bestD = d; closest = r; }
+        }
+        if (closest == null) return;
+        boolean setFrom = (btn == javafx.scene.input.MouseButton.SECONDARY)
+                       || (selectedTo != null && selectedFrom == null);
+        if (setFrom) {
+            selectedFrom = closest;
+            fromField.setText(closest.name != null ? closest.name : "");
+            fromList.setVisible(false); fromList.setManaged(false);
+        } else {
+            selectedTo = closest;
+            toField.setText(closest.name != null ? closest.name : "");
+            toList.setVisible(false); toList.setManaged(false);
+        }
+        if (selectedFrom != null && selectedTo != null) onFindRoute();
+        else drawFloor(currentPath);
     }
 
     // ── Find Route ────────────────────────────────────────────────────────────
@@ -532,6 +590,28 @@ public class PathfinderController implements Initializable {
                 gc.setTextAlign(TextAlignment.LEFT);
                 gc.setFont(Font.font("System", 9));
                 gc.setLineWidth(1);
+            }
+        }
+
+        // Pending selection markers (shown before route is computed)
+        if (path == null) {
+            for (int si = 0; si < 2; si++) {
+                Room pr = si == 0 ? selectedFrom : selectedTo;
+                if (pr == null || pr.mapX == null || pr.mapY == null) continue;
+                int rfl = pr.floor != null ? pr.floor : 1;
+                if (rfl != fl || !roomMatchesView(pr)) continue;
+                double[] ppx = roomPxMap.get(roomId(pr));
+                if (ppx == null) continue;
+                double rad = 11;
+                gc.setFill(si == 0 ? Color.web("#22aa44bb") : Color.web("#cc2222bb"));
+                gc.fillOval(ppx[0]-rad, ppx[1]-rad, rad*2, rad*2);
+                gc.setStroke(Color.WHITE); gc.setLineWidth(2);
+                gc.strokeOval(ppx[0]-rad, ppx[1]-rad, rad*2, rad*2);
+                gc.setFill(Color.WHITE);
+                gc.setFont(Font.font("System", FontWeight.BOLD, 9));
+                gc.setTextAlign(TextAlignment.CENTER);
+                gc.fillText(si == 0 ? "S" : "E", ppx[0], ppx[1] + 3.5);
+                gc.setTextAlign(TextAlignment.LEFT);
             }
         }
 
@@ -786,7 +866,7 @@ public class PathfinderController implements Initializable {
             directionsBox.getChildren().add(l);
         }
 
-        // Travel time estimate
+        // Travel time + step count summary
         double td = 0; int fc = 0;
         for (int i = 0; i < path.size()-1; i++) {
             PathNode a = path.get(i), b = path.get(i+1);
@@ -794,7 +874,9 @@ public class PathfinderController implements Initializable {
             if (a.floor() != b.floor()) fc++;
         }
         int est = Math.max(1, (int) Math.ceil(td / 0.15 + fc * 0.5));
-        Label tl = new Label("Est. ~" + est + " min walk");
+        int stepCount = directionsBox.getChildren().size();
+        String fcStr = fc == 0 ? "same floor" : fc + " floor change" + (fc != 1 ? "s" : "");
+        Label tl = new Label("~" + est + " min  ·  " + stepCount + " steps  ·  " + fcStr);
         tl.setStyle("-fx-font-size:11;-fx-text-fill:#800000;-fx-font-weight:bold;-fx-padding:6 8 2 8;");
         directionsBox.getChildren().add(0, tl);
 
@@ -813,30 +895,71 @@ public class PathfinderController implements Initializable {
         List<String> s = new ArrayList<>();
         if (path.isEmpty()) return s;
         PathNode first = path.get(0), last = path.get(path.size()-1);
-        s.add("① Start: " + displayName(first) + "  [Floor " + first.floor() + "]");
+        s.add(numStr(1) + "Start at " + displayName(first) + "  [Floor " + first.floor() + "]");
         String prevB = buildingOf(first.id());
+        PathNode prevDir = first;
         int stepNum = 2;
         for (int i = 1; i < path.size(); i++) {
             PathNode cur = path.get(i), prev = path.get(i-1);
             if (cur.floor() != prev.floor()) {
                 String dir = cur.floor() > prev.floor() ? "up ↑" : "down ↓";
-                s.add(stepNum++ + "  Take stairs " + dir + " to Floor " + cur.floor());
+                s.add(numStr(stepNum++) + "Take stairs " + dir + "  →  Floor " + cur.floor());
                 prevB = buildingOf(cur.id());
+                prevDir = cur;
                 continue;
             }
-            // Bridge passage (building-to-building connector)
             if (cur.id().startsWith("bridge_")) {
-                s.add(stepNum++ + "  Walk through " + cur.label());
+                s.add(numStr(stepNum++) + "Walk through " + cur.label());
+                prevDir = cur;
                 continue;
             }
             String curB = buildingOf(cur.id());
-            if (curB != null && !curB.equals(prevB)) {
-                s.add(stepNum++ + "  Enter " + curB + "  [Floor " + cur.floor() + "]");
+            if (curB != null && !curB.equals(prevB) && prevB != null) {
+                String dh = dirHint(prevDir, cur);
+                String suffix = dh.isEmpty() ? "" : " heading " + dh;
+                s.add(numStr(stepNum++) + "Enter " + curB + suffix + "  [Floor " + cur.floor() + "]");
                 prevB = curB;
+                prevDir = cur;
+                continue;
+            }
+            prevB = curB;
+            // Detect significant turn at corridor junctions and emit a direction step
+            if (!cur.id().startsWith("room_") && i < path.size() - 1) {
+                PathNode next = path.get(i + 1);
+                if (next.floor() == cur.floor() && !next.id().startsWith("room_")) {
+                    double inDx = cur.x() - prevDir.x(), inDy = cur.y() - prevDir.y();
+                    double outDx = next.x() - cur.x(), outDy = next.y() - cur.y();
+                    double cross  = inDx * outDy - inDy * outDx;
+                    double inLen  = Math.sqrt(inDx*inDx + inDy*inDy);
+                    double outLen = Math.sqrt(outDx*outDx + outDy*outDy);
+                    if (inLen > 0.05 && outLen > 0.05 && Math.abs(cross) / (inLen * outLen) > 0.55) {
+                        String turn = cross < 0 ? "Turn right" : "Turn left";
+                        String dh   = dirHint(cur, next);
+                        if (!dh.isEmpty()) {
+                            s.add(numStr(stepNum++) + turn + " and head " + dh);
+                            prevDir = cur;
+                        }
+                    }
+                }
             }
         }
-        s.add(stepNum + "  Arrive: " + displayName(last) + "  [Floor " + last.floor() + "]");
+        s.add(numStr(stepNum) + "Arrive at " + displayName(last) + "  [Floor " + last.floor() + "]");
         return s;
+    }
+
+    private String numStr(int n) {
+        String[] c = {"①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮"};
+        return (n >= 1 && n <= c.length) ? c[n-1] + " " : n + ". ";
+    }
+
+    private String dirHint(PathNode from, PathNode to) {
+        double dx = to.x() - from.x(), dy = to.y() - from.y();
+        double adx = Math.abs(dx), ady = Math.abs(dy);
+        if (adx < 0.02 && ady < 0.02) return "";
+        if (adx > ady * 1.5) return dx > 0 ? "east →" : "west ←";
+        if (ady > adx * 1.5) return dy > 0 ? "south ↓" : "north ↑";
+        if (dx > 0)          return dy > 0 ? "southeast" : "northeast";
+        return dy > 0 ? "southwest" : "northwest";
     }
 
     private String displayName(PathNode n) {

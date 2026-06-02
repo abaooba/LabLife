@@ -12,9 +12,11 @@ import edu.uchicago.ucls.lablife.controllers.NeighborhoodController;
 import edu.uchicago.ucls.lablife.controllers.OrientationHubController;
 import edu.uchicago.ucls.lablife.controllers.SummerLabController;
 import edu.uchicago.ucls.lablife.controllers.TransitController;
+import edu.uchicago.ucls.lablife.controllers.WeatherService;
 import edu.uchicago.ucls.lablife.controllers.map.MapDashboardController;
 import edu.uchicago.ucls.lablife.controllers.map.Room;
 import edu.uchicago.ucls.lablife.controllers.map.RoomRepository;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -130,6 +132,7 @@ public class TodayDashboardController implements Initializable {
  lblDayName.setText(today.format(FRIENDLY_FMT));
  lblDate.setText(today.format(YEAR_FMT));
  loadPhoenixHeroImage();
+ addWeatherWidget();
  addDailyFunFact(today);
  addDailyMotivationalQuote(today);
 
@@ -431,6 +434,64 @@ public class TodayDashboardController implements Initializable {
  } catch (Exception ex) {
  imgPhoenix.setStyle("-fx-background-color: rgba(255,255,255,0.15); -fx-border-color: #ffe5ea; -fx-border-radius: 8;");
  }
+ }
+
+ // ── Weather widget ────────────────────────────────────────────────────────
+
+ private void addWeatherWidget() {
+  if (lblDate == null || !(lblDate.getParent() instanceof VBox dateCol)) return;
+
+  Label header = new Label("Hyde Park Weather");
+  header.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #800000;"
+   + "-fx-padding: 14 0 2 0;");
+
+  Label loading = new Label("Fetching weather…");
+  loading.setStyle("-fx-font-size: 12; -fx-text-fill: #aaaaaa; -fx-font-style: italic;");
+
+  dateCol.getChildren().addAll(header, loading);
+
+  Thread t = new Thread(() -> {
+   try {
+    WeatherService.WeatherData data = WeatherService.fetch();
+    Platform.runLater(() -> {
+     dateCol.getChildren().remove(loading);
+     dateCol.getChildren().add(buildWeatherCard(data));
+    });
+   } catch (Exception ex) {
+    Platform.runLater(() -> {
+     loading.setText("Weather unavailable offline");
+     loading.setStyle("-fx-font-size: 11; -fx-text-fill: #aaaaaa;");
+    });
+   }
+  });
+  t.setDaemon(true);
+  t.start();
+ }
+
+ private HBox buildWeatherCard(WeatherService.WeatherData d) {
+  HBox card = new HBox(14);
+  card.setAlignment(Pos.CENTER_LEFT);
+  card.setPadding(new Insets(6, 0, 0, 0));
+
+  // Large weather icon
+  Label icon = new Label(d.icon());
+  icon.setStyle("-fx-font-size: 30;");
+
+  // Right-side details
+  VBox details = new VBox(3);
+
+  String tempStr = String.format("%.0f°F", d.tempF());
+  Label tempLbl = new Label(tempStr + "   " + d.condition());
+  tempLbl.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #1a1a1a;");
+
+  Label metaLbl = new Label(
+   "Wind " + d.windMph() + " mph  ·  Humidity " + d.humidity() + "%"
+   + "  ·  " + d.feelsLikeLabel());
+  metaLbl.setStyle("-fx-font-size: 11; -fx-text-fill: #888888;");
+
+  details.getChildren().addAll(tempLbl, metaLbl);
+  card.getChildren().addAll(icon, details);
+  return card;
  }
 
  private void addDailyFunFact(LocalDate date) {
