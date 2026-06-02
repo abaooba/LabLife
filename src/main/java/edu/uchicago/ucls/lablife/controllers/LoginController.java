@@ -17,6 +17,7 @@ import javafx.scene.control.TextField;
 import java.net.URL;
 import java.util.ResourceBundle;
 import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 
 /**
  * The sign-in screen shown at launch when nobody is signed in.
@@ -38,11 +39,16 @@ public class LoginController implements Initializable {
     @FXML private ProgressIndicator spinner;
     @FXML private Label             lblStatus;
 
-    private Runnable onSignedIn;
-    private boolean  googleAvailable;
+    private Consumer<Boolean> onSignedIn;
+    private boolean           googleAvailable;
 
-    /** Called once the user is signed in and persisted to the session. */
-    public void setOnSignedIn(Runnable callback) { this.onSignedIn = callback; }
+    /**
+     * Called once the user is signed in and persisted to the session. The
+     * argument is {@code true} when this was a brand-new account ("Create
+     * account") and {@code false} for a returning sign-in, so {@code App} can
+     * route new users through first-run setup.
+     */
+    public void setOnSignedIn(Consumer<Boolean> callback) { this.onSignedIn = callback; }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -73,7 +79,7 @@ public class LoginController implements Initializable {
             return;
         }
         AuthConfig config = AuthConfig.load();
-        runAuth("Signing in…", () -> FirebaseAuthService.signInWithEmail(config, email, pass));
+        runAuth("Signing in…", false, () -> FirebaseAuthService.signInWithEmail(config, email, pass));
     }
 
     @FXML
@@ -89,17 +95,18 @@ public class LoginController implements Initializable {
             return;
         }
         AuthConfig config = AuthConfig.load();
-        runAuth("Creating your account…", () -> FirebaseAuthService.signUpWithEmail(config, email, pass));
+        runAuth("Creating your account…", true, () -> FirebaseAuthService.signUpWithEmail(config, email, pass));
     }
 
     @FXML
     private void onSignIn() {
         AuthConfig config = AuthConfig.load();
-        runAuth("Opening your browser to sign in…", () -> FirebaseAuthService.signInWithGoogle(config));
+        // Google sign-in may be a first-time or returning user; treat as returning.
+        runAuth("Opening your browser to sign in…", false, () -> FirebaseAuthService.signInWithGoogle(config));
     }
 
     /** Shared driver: run an auth call on a worker thread and route the result. */
-    private void runAuth(String statusMessage, Callable<FirebaseUser> authCall) {
+    private void runAuth(String statusMessage, boolean isNewUser, Callable<FirebaseUser> authCall) {
         setBusy(true);
         lblStatus.setText(statusMessage);
 
@@ -117,7 +124,7 @@ public class LoginController implements Initializable {
                 return;
             }
             lblStatus.setText("Welcome, " + user.shortName() + "!");
-            if (onSignedIn != null) onSignedIn.run();
+            if (onSignedIn != null) onSignedIn.accept(isNewUser);
         }));
 
         task.setOnFailed(e -> Platform.runLater(() -> {

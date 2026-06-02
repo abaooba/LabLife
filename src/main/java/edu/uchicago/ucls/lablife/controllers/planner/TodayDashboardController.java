@@ -869,6 +869,19 @@ public class TodayDashboardController implements Initializable {
  }
 
  @FXML
+ private void onOpenSettings() {
+ try {
+ FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/settings-view.fxml"));
+ Parent root = loader.load();
+ Stage stage = (Stage) rootPane.getScene().getWindow();
+ stage.setScene(new Scene(root, 1000, 680));
+ stage.setTitle("LabLife — Settings");
+ } catch (IOException e) {
+ e.printStackTrace();
+ }
+ }
+
+ @FXML
  private void onOpenBellSchedule() {
  try {
  FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/bell-schedule.fxml"));

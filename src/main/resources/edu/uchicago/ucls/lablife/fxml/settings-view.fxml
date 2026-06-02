@@ -16,6 +16,12 @@
                    style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
             <Label text="/ Settings"
                    style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: transparent; -fx-text-fill: white;
+                           -fx-font-size: 13; -fx-font-weight: bold; -fx-cursor: hand;
+                           -fx-border-color: #ffffff80; -fx-border-width: 1;
+                           -fx-border-radius: 4; -fx-padding: 6 14;"/>
         </HBox>
     </top>
 
@@ -27,6 +33,25 @@
 
                 <Label text="Settings"
                        style="-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: #222222;"/>
+
+                <!-- Account section -->
+                <VBox spacing="10"
+                      style="-fx-background-color: white; -fx-padding: 20 24;
+                             -fx-border-color: #e0e0e0; -fx-border-width: 1;
+                             -fx-background-radius: 4; -fx-border-radius: 4;">
+                    <Label text="Account"
+                           style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #800000;"/>
+                    <Label fx:id="lblAccount"
+                           wrapText="true"
+                           style="-fx-font-size: 12; -fx-text-fill: #666666;"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 6 0 0 0;">
+                        <Button fx:id="btnLogout" text="Log out"
+                                onAction="#onLogout"
+                                style="-fx-background-color: #800000; -fx-text-fill: white;
+                                       -fx-font-size: 13; -fx-font-weight: bold;
+                                       -fx-padding: 8 20; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                    </HBox>
+                </VBox>
 
                 <!-- Data section -->
                 <VBox spacing="10"

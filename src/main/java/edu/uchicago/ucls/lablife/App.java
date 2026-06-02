@@ -1,6 +1,8 @@
 package edu.uchicago.ucls.lablife;
 
 import edu.uchicago.ucls.lablife.auth.AuthSession;
+import edu.uchicago.ucls.lablife.auth.FirebaseUser;
+import edu.uchicago.ucls.lablife.auth.UserProfiles;
 import edu.uchicago.ucls.lablife.controllers.LoginController;
 import edu.uchicago.ucls.lablife.controllers.UiMotionEnhancer;
 import edu.uchicago.ucls.lablife.controllers.planner.ScheduleSetupController;
@@ -25,7 +27,8 @@ public class App extends Application {
         // straight through; otherwise show the login screen first.
         AuthSession.load();
         if (AuthSession.isSignedIn()) {
-            routeSignedIn(stage);
+            // A cached session is a returning user.
+            routeSignedIn(stage, false);
         } else {
             showLogin(stage);
         }
@@ -34,12 +37,12 @@ public class App extends Application {
     }
 
     /** Login screen → on success, continue to setup or the dashboard. */
-    private void showLogin(Stage stage) throws IOException {
+    public static void showLogin(Stage stage) throws IOException {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/login.fxml"));
         Parent root = loader.load();
         LoginController ctrl = loader.getController();
-        ctrl.setOnSignedIn(() -> {
-            try { routeSignedIn(stage); }
+        ctrl.setOnSignedIn(isNewUser -> {
+            try { routeSignedIn(stage, isNewUser); }
             catch (IOException ex) { ex.printStackTrace(); }
         });
         Scene scene = new Scene(root, 900, 640);
@@ -48,16 +51,25 @@ public class App extends Application {
         stage.setScene(scene);
     }
 
-    /** Routes a signed-in user to first-run setup or the main dashboard. */
-    private void routeSignedIn(Stage stage) throws IOException {
-        if (!Files.exists(ScheduleSetupController.SETUP_MARKER)) {
+    /**
+     * Routes a signed-in user. A brand-new account always goes through
+     * first-run setup; a returning user goes to the dashboard, unless this
+     * machine has never completed setup yet (then set it up here too).
+     */
+    private static void routeSignedIn(Stage stage, boolean isNewUser) throws IOException {
+        // Swap in this account's own data (clean slate for a new account)
+        // before any screen reads the planner files.
+        FirebaseUser user = AuthSession.currentUser();
+        if (user != null) UserProfiles.activate(user.localId);
+
+        if (isNewUser || !Files.exists(ScheduleSetupController.SETUP_MARKER)) {
             showSetup(stage);
         } else {
             showDashboard(stage);
         }
     }
 
-    private void showSetup(Stage stage) throws IOException {
+    private static void showSetup(Stage stage) throws IOException {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/schedule-setup.fxml"));
         Parent root = loader.load();
         ScheduleSetupController ctrl = loader.getController();
@@ -71,7 +83,7 @@ public class App extends Application {
         stage.setScene(scene);
     }
 
-    private void showDashboard(Stage stage) throws IOException {
+    private static void showDashboard(Stage stage) throws IOException {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
         Scene scene = new Scene(loader.load(), 900, 640);
         UiMotionEnhancer.enhanceScene(scene);
