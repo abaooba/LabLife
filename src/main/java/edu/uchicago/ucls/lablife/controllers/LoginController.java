@@ -117,13 +117,8 @@ public class LoginController implements Initializable {
 
         task.setOnSucceeded(e -> Platform.runLater(() -> {
             FirebaseUser user = task.getValue();
-            if (!user.isLabEmail()) {
-                // Not a Lab account — refuse and clear the just-created session.
-                AuthSession.signOut();
-                setBusy(false);
-                lblStatus.setText("Please use your @ucls.uchicago.edu Lab account.");
-                return;
-            }
+            // Anyone can sign in with any email; their account (password) lives
+            // in Firebase and their work is saved per-account via UserProfiles.
             lblStatus.setText("Welcome, " + user.shortName() + "!");
             if (onSignedIn != null) onSignedIn.accept(isNewUser);
         }));
