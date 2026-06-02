@@ -270,6 +270,35 @@ button:disabled {
   justify-content: center;
   padding-bottom: 6px;
 }
+.match-launch {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px auto 8px;
+  max-width: 760px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.match-launch-text strong {
+  display: block;
+  color: var(--text);
+  font-size: 16px;
+  margin-bottom: 3px;
+}
+.match-launch-text span {
+  display: block;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.match-launch button {
+  min-width: 170px;
+  padding: 13px 20px;
+  font-size: 16px;
+}
 .side-note {
   color: var(--muted);
   text-align: center;
@@ -330,7 +359,8 @@ body.match-mode .match-game {
 }
 .match-tile {
   position: absolute;
-  width: min(220px, 32vw);
+  width: 220px;
+  max-width: 32%;
   min-height: 72px;
   display: flex;
   align-items: center;
@@ -438,7 +468,13 @@ body.review-mode .face-content {
         <button id="prevBtn">Previous</button>
         <button id="flipBtn" class="primary">Flip</button>
         <button id="nextBtn">Next</button>
-        <button id="matchBtn">Match game</button>
+      </div>
+      <div class="match-launch">
+        <div class="match-launch-text">
+          <strong>Match game</strong>
+          <span>Scatter every question and answer, then pair them as fast as you can. Wrong matches add time.</span>
+        </div>
+        <button id="matchBtn" class="primary">Play match</button>
       </div>
       <p class="side-note">Cards are saved locally in this device's browser storage.</p>
     </div>
@@ -693,34 +729,47 @@ function exitMatchGame() {
   selectedTile = null;
   window.clearInterval(matchTimerId);
   matchTimerId = null;
-  matchBoard.querySelectorAll(".match-tile").forEach(tile => tile.remove());
+  removeMatchTiles();
   matchComplete.classList.remove("show");
 }
 
 function buildMatchBoard() {
-  matchBoard.querySelectorAll(".match-tile").forEach(tile => tile.remove());
+  removeMatchTiles();
   const shuffledCards = shuffle(cards.slice());
-  matchItems = shuffle(shuffledCards.flatMap(card => [
-    { pairId: card.id, side: "question", text: card.question },
-    { pairId: card.id, side: "answer", text: card.answer }
-  ]));
+  matchItems = [];
+  for (let i = 0; i < shuffledCards.length; i++) {
+    const card = shuffledCards[i];
+    matchItems.push({ pairId: card.id, side: "question", text: card.question });
+    matchItems.push({ pairId: card.id, side: "answer", text: card.answer });
+  }
+  matchItems = shuffle(matchItems);
 
   const boardHeight = Math.max(470, Math.ceil(matchItems.length / 3) * 118);
   matchBoard.style.minHeight = boardHeight + "px";
   const positions = scatteredPositions(matchItems.length);
 
-  matchItems.forEach((item, itemIndex) => {
+  for (let itemIndex = 0; itemIndex < matchItems.length; itemIndex++) {
+    const item = matchItems[itemIndex];
     const tile = document.createElement("button");
     tile.className = "match-tile " + item.side;
     tile.type = "button";
     tile.textContent = item.text;
-    tile.dataset.pairId = item.pairId;
-    tile.dataset.side = item.side;
+    tile.setAttribute("data-pair-id", item.pairId);
+    tile.setAttribute("data-side", item.side);
     tile.style.left = positions[itemIndex].left + "%";
     tile.style.top = positions[itemIndex].top + "%";
-    tile.addEventListener("click", () => chooseMatchTile(tile));
+    tile.onclick = function() {
+      chooseMatchTile(tile);
+    };
     matchBoard.appendChild(tile);
-  });
+  }
+}
+
+function removeMatchTiles() {
+  const tiles = matchBoard.querySelectorAll(".match-tile");
+  for (let i = 0; i < tiles.length; i++) {
+    tiles[i].parentNode.removeChild(tiles[i]);
+  }
 }
 
 function scatteredPositions(count) {
@@ -754,8 +803,8 @@ function chooseMatchTile(tile) {
     return;
   }
 
-  const samePair = selectedTile.dataset.pairId === tile.dataset.pairId;
-  const oppositeSides = selectedTile.dataset.side !== tile.dataset.side;
+  const samePair = selectedTile.getAttribute("data-pair-id") === tile.getAttribute("data-pair-id");
+  const oppositeSides = selectedTile.getAttribute("data-side") !== tile.getAttribute("data-side");
   if (samePair && oppositeSides) {
     selectedTile.classList.remove("selected");
     selectedTile.classList.add("matched");
@@ -799,7 +848,9 @@ function matchElapsedSeconds() {
 function shuffle(items) {
   for (let i = items.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [items[i], items[j]] = [items[j], items[i]];
+    const temp = items[i];
+    items[i] = items[j];
+    items[j] = temp;
   }
   return items;
 }
@@ -815,7 +866,7 @@ restartMatchBtn.addEventListener("click", startMatchGame);
 exitMatchBtn.addEventListener("click", exitMatchGame);
 
 document.addEventListener("keydown", event => {
-  if (event.target.matches("textarea")) return;
+  if (event.target && event.target.tagName === "TEXTAREA") return;
   if (document.body.classList.contains("match-mode")) {
     if (event.key === "Escape") exitMatchGame();
     return;
