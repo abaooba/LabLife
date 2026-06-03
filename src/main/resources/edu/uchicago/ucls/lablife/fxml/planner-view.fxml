@@ -32,10 +32,15 @@
     </top>
 
     <!-- ── Left sidebar: hero CTA + grouped feature list ─────────────── -->
+    <!-- Wrapped in a ScrollPane so every feature stays reachable when the
+         window is too short to show the full list. -->
     <left>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                    style="-fx-background: white; -fx-background-color: white;
+                           -fx-border-color: #e0e0e0; -fx-border-width: 0 1 0 0;
+                           -fx-padding: 0;">
         <VBox spacing="4" minWidth="210"
-              style="-fx-background-color: white; -fx-padding: 18 12;
-                     -fx-border-color: #e0e0e0; -fx-border-width: 0 1 0 0;">
+              style="-fx-background-color: white; -fx-padding: 18 12;">
 
             <!-- Hero CTA: primary action, visually dominant -->
             <Button fx:id="btnHomeworkEntry" text="+  Add Assignment"
@@ -187,6 +192,7 @@
                            -fx-alignment: CENTER_LEFT; -fx-padding: 9 12;
                            -fx-cursor: hand; -fx-border-radius: 4; -fx-background-radius: 4;"/>
         </VBox>
+        </ScrollPane>
     </left>
 
     <!-- ── Center: focused month-navigation row + calendar ───────────── -->

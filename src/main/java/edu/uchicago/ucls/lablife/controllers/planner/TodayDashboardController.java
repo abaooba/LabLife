@@ -627,6 +627,26 @@ public class TodayDashboardController implements Initializable {
  }
  }
 
+ @FXML
+ private void onOpenChatbot() {
+ try {
+ FXMLLoader loader = new FXMLLoader(App.class.getResource("fxml/chatbot-view.fxml"));
+ Parent root = loader.load();
+ edu.uchicago.ucls.lablife.controllers.ChatbotController ctrl = loader.getController();
+ Stage stage = (Stage) rootPane.getScene().getWindow();
+ ctrl.setOnBack(() -> {
+ try {
+ FXMLLoader homeLoader = new FXMLLoader(App.class.getResource("fxml/planner/today-dashboard.fxml"));
+ Parent homeRoot = homeLoader.load();
+ stage.setScene(new Scene(homeRoot, 900, 640));
+ stage.setTitle("LabLife — Today's Overview");
+ } catch (IOException ex) { ex.printStackTrace(); }
+ });
+ stage.setScene(new Scene(root, 900, 680));
+ stage.setTitle("LabLife — Assistant");
+ } catch (IOException e) { e.printStackTrace(); }
+ }
+
  // ── Category nav popup infrastructure ────────────────────────────────────
 
  private record NavEntry(String icon, String label, String sub, Runnable action) {}

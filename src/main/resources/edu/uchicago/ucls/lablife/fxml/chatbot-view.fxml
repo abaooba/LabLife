@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
+            fx:controller="edu.uchicago.ucls.lablife.controllers.ChatbotController"
+            style="-fx-background-color: #f4f4f4;">
+
+    <!-- ── Header ── -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #800000; -fx-padding: 12 20;">
+            <Button text="← Back" onAction="#onBack"
+                    style="-fx-background-color: rgba(0,0,0,0.2); -fx-text-fill: white;
+                           -fx-font-size: 12; -fx-padding: 5 12; -fx-background-radius: 4;
+                           -fx-cursor: hand; -fx-border-color: transparent;"/>
+            <Label text="LabLife"
+                   style="-fx-text-fill: white; -fx-font-size: 21; -fx-font-weight: bold;"/>
+            <Label text="/ Assistant"
+                   style="-fx-text-fill: #ffcccc; -fx-font-size: 14;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblStatus" text=""
+                   style="-fx-text-fill: rgba(255,255,255,0.8); -fx-font-size: 11;"/>
+        </HBox>
+    </top>
+
+    <!-- ── Conversation ── -->
+    <center>
+        <ScrollPane fx:id="scrollPane" fitToWidth="true"
+                    style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;
+                           -fx-border-color: transparent;">
+            <VBox fx:id="messagesBox" spacing="12"
+                  style="-fx-padding: 22 26;"/>
+        </ScrollPane>
+    </center>
+
+    <!-- ── Composer ── -->
+    <bottom>
+        <HBox spacing="10" alignment="CENTER"
+              style="-fx-background-color: white; -fx-padding: 14 20;
+                     -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0;">
+            <TextField fx:id="tfInput" promptText="Ask about your assignments, schedule, the map…"
+                       onAction="#onSend" HBox.hgrow="ALWAYS"
+                       style="-fx-font-size: 14; -fx-padding: 11 14; -fx-background-radius: 8;
+                              -fx-border-color: #d0d0d0; -fx-border-radius: 8;"/>
+            <Button fx:id="btnSend" text="Send" onAction="#onSend"
+                    style="-fx-background-color: #800000; -fx-text-fill: white;
+                           -fx-font-size: 14; -fx-font-weight: bold; -fx-padding: 11 22;
+                           -fx-background-radius: 8; -fx-cursor: hand;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>
